@@ -4,7 +4,16 @@ import { useApp } from "../App.jsx";
 import { Btn, Field, Icon, Loading, Notice, Panel, Seg, Switch, chars, num, useToast } from "../components/ui.jsx";
 import { DetectorFull, DetectorMetrics, applyHits } from "../components/detector.jsx";
 import { LENGTHS, RewriteMeta, VoiceFields } from "./Workbench.jsx";
-import { t, tf } from "../i18n.js";
+import { getLang, t, tf } from "../i18n.js";
+
+// 英文稿按词数算篇幅（LENGTHS 是中文字数，用在英文稿上会被当成字符数）。auto = 跟着原文定。
+const LENGTHS_EN = [
+  ["auto", "跟原文差不多长"],
+  ["150-250 words", "简讯 · 150–250 词"],
+  ["400-600 words", "短文 · 400–600 词"],
+  ["800-1100 words", "长文 · 800–1,100 词"],
+];
+const lengthsFor = (lang) => (lang === "en" ? LENGTHS_EN : LENGTHS);
 
 // 中文原文原样存着，渲染时才 t()
 const TABS = [
@@ -19,7 +28,8 @@ export default function Rewrite() {
   const toast = useToast();
   const [s, setS] = useState({
     tab: "article", text: "", busy: false, result: null, kind: "",
-    voiceId: "", toneId: "", lang: "zh", length: LENGTHS[1][0],
+    voiceId: "", toneId: "", lang: getLang() === "en" ? "en" : "zh",
+    length: getLang() === "en" ? LENGTHS_EN[0][0] : LENGTHS[1][0],
     dir: "roundtrip", keepTerms: true, polish: true, useModel: true,
   });
   const set = (p) => setS((x) => ({ ...x, ...p }));
@@ -70,10 +80,9 @@ export default function Rewrite() {
       <div style={{ display: "flex", alignItems: "flex-start", gap: 20 }}>
         <div style={{ flex: 1 }}>
           <p className="sm muted" style={{ margin: 0, lineHeight: 1.65, maxWidth: 780 }}>
-            {t("粘贴任意文章，选一种处理方式。四种能力共用同一段正文，可以连着跑。")}
+            {t("编辑手边的工具：粘贴一段文字，选一种处理方式，四种能力可以连着跑。要走查重、审核、发布的整套流程，用「编辑部流程」页的「粘贴来稿」。")}
           </p>
         </div>
-        <Btn onClick={() => navigate("workbench")}>{t("去写作工作台")}</Btn>
       </div>
 
       <div className="tabs">
@@ -83,14 +92,14 @@ export default function Rewrite() {
       </div>
 
       <div className="split-wide">
-        <Panel title={t("原文")} sub="Input" right={<span className="xs faint">{num(chars(s.text))} {t("字")}</span>}>
+        <Panel title={t("原文")} sub={getLang() === "en" ? "" : "Input"} right={<span className="xs faint">{num(chars(s.text))} {t("字")}</span>}>
           <textarea value={s.text} onChange={(e) => set({ text: e.target.value })} style={{ minHeight: 230 }} placeholder={t("把文章粘到这里。")} />
           <div className="sm faint" style={{ marginTop: 8 }}>{t(tab[2])}</div>
           <div className="actions">
             <Btn kind="primary" busy={s.busy} onClick={run}>{s.busy ? t("处理中…") : t(tab[1])}</Btn>
             {s.result && s.kind !== "detect" && (
               <>
-                <Btn onClick={() => navigate("workbench", { body: resultText, srcText: s.text, articleId: null, draftId: s.result.draft_id || null, mode: "paste" })}>{t("送去工作台")}</Btn>
+                {s.result.draft_id && <Btn onClick={() => navigate("review", { selectedId: s.result.draft_id })}>{t("查看草稿")}</Btn>}
                 <Btn onClick={async () => {
                   try { await navigator.clipboard.writeText(resultText); toast("已复制", "ok"); }
                   catch { toast("复制失败，请手动选择文本", "err"); }
@@ -130,11 +139,11 @@ export default function Rewrite() {
               <>
                 <Field label={t("目标篇幅")}>
                   <select value={s.length} onChange={(e) => set({ length: e.target.value })}>
-                    {LENGTHS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+                    {lengthsFor(s.lang).map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
                   </select>
                 </Field>
                 <Field label={t("输出语言")}>
-                  <select value={s.lang} onChange={(e) => set({ lang: e.target.value })}>
+                  <select value={s.lang} onChange={(e) => set({ lang: e.target.value, length: lengthsFor(e.target.value)[e.target.value === "en" ? 0 : 1][0] })}>
                     <option value="zh">{t("中文")}</option><option value="en">{t("英文")}</option>
                   </select>
                 </Field>

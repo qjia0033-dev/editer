@@ -1,0 +1,24 @@
+# 密钥和本机数据绝不进镜像
+**/.env
+**/.env.*
+!backend/.env.example
+backend/data/
+backend/exports/
+backend/train/
+evaluation/
+data/
+exports/
+
+# 依赖和构建产物（镜像里重新装、重新构建）
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+frontend/dist/
+site/
+
+# 其他
+.git/
+.claude/
+**/.DS_Store
+**/*.log

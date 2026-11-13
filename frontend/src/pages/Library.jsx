@@ -187,10 +187,12 @@ export default function Library() {
                 {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer">{t("原文链接 ↗")}</a>}
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-                <Btn kind="primary" onClick={() => navigate("workbench", {
-                  articleId: a.id, title: a.title || "", body: a.full_text || a.summary || "",
-                  srcText: a.full_text || a.summary || "", srcTitle: a.title || "", srcUrl: a.url || "", mode: "paste", draftId: null,
-                })}>{t("送去工作台")}</Btn>
+                {!draft && a.status !== "ignored" && (
+                  <Btn kind="primary" onClick={async () => {
+                    if (a.status === "new") await act("confirm", a.id);
+                    navigate("pipeline", { articleId: a.id });
+                  }}>{t("开始编辑部流程")}</Btn>
+                )}
                 {a.status === "new" && <Btn kind="good" onClick={() => act("confirm", a.id)}>{t("确认")}</Btn>}
                 {draft && <Btn onClick={() => navigate("review", { selectedId: draft.id })}>{t("查看草稿")}</Btn>}
                 {a.status !== "ignored"

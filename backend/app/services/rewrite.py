@@ -1,5 +1,6 @@
 """重写、合写：提示词构建、调用模型、生成草稿（同步接口和后台任务共用）。"""
 from __future__ import annotations
+import logging
 import json
 import re
 import time
@@ -13,11 +14,14 @@ from ..models import Article, stable_id
 from ..schemas.rewrite import BatchRewriteReq, ComposeReq, RewriteReq
 from ..services import llm_call
 from ..services.articles import _article_status, _has_rewrite
-from ..services.rewrite_parse import (ARTICLE_REWRITE_KEYS, ARTICLE_STRICT_KEYS, JSON_SCHEMA_KEYS, _parse_article_rewrite_json, _parse_rewrite_json)
+from ..services.rewrite_parse import (ARTICLE_REWRITE_KEYS, ARTICLE_STRICT_KEYS, JSON_SCHEMA_KEYS, _parse_article_rewrite_json,
+                                      _parse_rewrite_json, published_date_words)
 from ..services.style import _brand_voice_preview, _resolve_brand_voice, _resolve_style
 from ..style_store import summarize_profile
 from ..textutil import _short_text
 
+
+log = logging.getLogger("rewrite")
 
 def _build_rewrite_instruction(article: dict, base_instruction: str,
                                style_examples: list[dict]) -> str:
@@ -504,9 +508,13 @@ def _rewrite_with_api(article: dict, messages: list[dict],
     for attempt in range(2):
         raw_content = llm_call._call_rewrite_api(current_messages, usage_type)
         try:
-            return parse(raw_content)
+            parsed = parse(raw_content)
+            if last_error and isinstance(parsed, dict):
+                parsed["revalidation_note"] = last_error  # 第一次为什么被打回（审核时能看到，评测能统计）
+            return parsed
         except RewriteValidationError as e:
             last_error = str(e)
+            log.info("rewrite output failed validation; re-asking once", extra={"reason": last_error[:300]})
             current_messages = messages + [
                 {"role": "assistant", "content": raw_content[:4000]},
                 {"role": "user", "content": (
@@ -540,7 +548,7 @@ def _draft_quality(content: str, structured: dict, style_ctx: dict,
     }
 
 
-def _perform_single_rewrite(req: RewriteReq) -> dict:
+def _perform_single_rewrite(req: RewriteReq, style_ctx: dict | None = None) -> dict:
     """重写核心逻辑：被 /rewrite、/rewrite/batch 和后台任务共用。
 
     前置条件不满足或 API 失败时抛 ServiceError（带 status_code），由调用方
@@ -574,13 +582,14 @@ def _perform_single_rewrite(req: RewriteReq) -> dict:
         "tone_id": tone_profile.get("id", ""),
     }
     source_text = article.get("full_text") or article.get("summary") or article.get("title") or ""
-    style_ctx = _resolve_style(
-        source_text,
-        req.use_style,
-        req.style_top_k,
-        req.style_library,
-        req.style_min_score,
-    )
+    if style_ctx is None:  # 编辑部工作流会在前一个节点先检索好再传进来，这里不重复检索
+        style_ctx = _resolve_style(
+            source_text,
+            req.use_style,
+            req.style_top_k,
+            req.style_library,
+            req.style_min_score,
+        )
     style_examples = style_ctx["examples"]
     style_status = style_ctx["status"]
     style_diagnostics = style_ctx["diagnostics"]
@@ -606,7 +615,8 @@ def _perform_single_rewrite(req: RewriteReq) -> dict:
     )
     structured = _rewrite_with_api(
         article, prompt_messages, expected_length,
-        parser=lambda raw: _parse_article_rewrite_json(raw, source_text, expected_length))
+        parser=lambda raw: _parse_article_rewrite_json(
+            raw, source_text, expected_length, reference_extra=published_date_words(article.get("published_at"))))
     content = str(structured.get("rewritten_text") or "").strip()
     quality = _draft_quality(content, structured, style_ctx, profile_summary)
     # 数字取舍如实上报：新增数字已在校验里拦掉，这里剩下的是"因篇幅丢掉的数字"。
@@ -616,6 +626,7 @@ def _perform_single_rewrite(req: RewriteReq) -> dict:
     quality["dropped_numbers"] = number_check.get("dropped", [])
     quality["fact_anchor_count"] = len(structured.get("fact_anchors") or [])
     quality["strict_self_check_passed"] = True
+    quality["reasked_reason"] = structured.get("revalidation_note", "")
     brand_voice_preview = _brand_voice_preview(
         brand_voice, tone_profile, style_confidence, lang)
     rewrite_result = {

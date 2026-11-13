@@ -3,20 +3,21 @@
 # ============================================================
 profile: business-curator
 
-# RSS 源（商业/财经类）。可加任意多个。
-# 开工已核实可用；若某个源失效，删掉或替换即可，不影响其他源。
+# RSS 源：马来西亚英文商业新闻（BMI / SME Magazine 的选题来源）。可加任意多个。
+# 2026-11-13 实测 RSS 可用、robots.txt 允许抓取（见 evaluation/README.md「新闻源现状」）。
+# 若某个源失效，删掉或替换即可，不影响其他源。
 sources:
-  - name: cnbc-business
-    url: "https://www.cnbc.com/id/10001147/device/rss/rss.html"
+  - name: malaymail-money
+    url: "https://www.malaymail.com/feed/rss/money"
     max_results: 25
-  - name: marketwatch-top
-    url: "http://feeds.marketwatch.com/marketwatch/topstories/"
+  - name: fmt-business
+    url: "https://www.freemalaysiatoday.com/category/business/feed/"
     max_results: 25
-  - name: entrepreneur
-    url: "https://www.entrepreneur.com/latest.rss"
+  - name: thesun-business
+    url: "https://thesun.my/rss/business"
     max_results: 25
-  - name: forbes-business
-    url: "https://www.forbes.com/business/feed/"
+  - name: businesstoday-business
+    url: "https://www.businesstoday.com.my/category/business/feed/"
     max_results: 25
 
 # 全文抓取 + 分块

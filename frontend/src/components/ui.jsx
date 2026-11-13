@@ -20,17 +20,20 @@ export const Icon = {
   down: (p) => <svg viewBox="0 0 24 24" width={p?.size || 16} height={p?.size || 16} {...S} strokeWidth="2"><path d="M12 4v13M6 12l6 6 6-6" /></svg>,
   save: (p) => <svg viewBox="0 0 24 24" width={p?.size || 15} height={p?.size || 15} {...S} strokeWidth="2"><path d="M5 4h11l3 3v13H5z" /><path d="M9 4v5h6V4M8 20v-6h8v6" /></svg>,
   up: (p) => <svg viewBox="0 0 24 24" width={p?.size || 15} height={p?.size || 15} {...S} strokeWidth="2"><path d="M12 20V7M6 12l6-6 6 6" /></svg>,
+  flow: (p) => <svg viewBox="0 0 24 24" width={p?.size || 18} height={p?.size || 18} {...S}><circle cx="5.5" cy="6" r="2.2" /><circle cx="18.5" cy="6" r="2.2" /><circle cx="12" cy="18" r="2.2" /><path d="M7.7 6h8.6M6.6 8l4.3 8M17.4 8l-4.3 8" /></svg>,
   rss: (p) => <svg viewBox="0 0 24 24" width={p?.size || 17} height={p?.size || 17} fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round"><path d="M4 11a9 9 0 0 1 9 9" /><path d="M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1.4" fill="#fff" stroke="none" /></svg>,
 };
 
-/** 品牌标志：一个对话气泡，里面三行字，最后一行是改好的那句（浅蓝）。 */
+/** 品牌标志：一张报纸（深蓝），标题栏 + 两栏正文，右下角一条改好的稿子（浅蓝）。 */
 export function Logo({ size = 28 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-label="人话" role="img" style={{ flex: "none" }}>
-      <path d="M8 3h16a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H14l-6.2 5.1c-.7.6-1.8.1-1.8-.8V24a5 5 0 0 1-3-4.6V8a5 5 0 0 1 5-5Z" fill="#0B4A7A" />
-      <rect x="8.5" y="8.5" width="15" height="2.6" rx="1.3" fill="#fff" />
-      <rect x="8.5" y="13" width="11" height="2.6" rx="1.3" fill="#fff" opacity=".7" />
-      <rect x="8.5" y="17.5" width="8" height="2.6" rx="1.3" fill="#89CFF0" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-label="Newsroom AI" role="img" style={{ flex: "none" }}>
+      <rect x="2" y="3" width="28" height="26" rx="6" fill="#0B4A7A" />
+      <rect x="7" y="8" width="18" height="3" rx="1.5" fill="#fff" />
+      <rect x="7" y="14" width="8" height="2" rx="1" fill="#fff" opacity=".7" />
+      <rect x="7" y="18" width="8" height="2" rx="1" fill="#fff" opacity=".7" />
+      <rect x="7" y="22" width="6" height="2" rx="1" fill="#fff" opacity=".7" />
+      <rect x="17" y="14" width="8" height="10" rx="2" fill="#89CFF0" />
     </svg>
   );
 }

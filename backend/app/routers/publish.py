@@ -9,7 +9,7 @@ import threading
 import time
 from fastapi import HTTPException
 
-from .. import platforms as platforms_mod, state
+from .. import platforms as platforms_mod, review_gate, state
 from ..config import settings
 from ..publishers import COPY_REASON, HANDOFF_PLATFORMS, PUBLISHERS, PublishError
 from ..schemas.publish import (PublishChannelReq, PublishCoverReq, PublishPreviewReq, PublishReq, PublishStatusReq)
@@ -153,8 +153,24 @@ def publish_to_platform(req: PublishReq):
         raise HTTPException(status_code=400, detail=f"{pub.name}不支持这种发布方式：{mode}")
     if not (req.version.body or "").strip():
         raise HTTPException(status_code=400, detail="正文为空，不能发布")
-    if req.draft_id and not state.draft_store.get(req.draft_id):
+    draft = state.draft_store.get(req.draft_id) if req.draft_id else None
+    if req.draft_id and not draft:
         raise HTTPException(status_code=404, detail="草稿不存在")
+    try:
+        review_gate.check(req.platform, draft, draft_id=req.draft_id, platform_name=pub.name)
+    except review_gate.GateError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+    with review_gate.lock_for(req.draft_id, req.platform):
+        return _publish_locked(req, pub, mode)
+
+
+def _publish_locked(req: PublishReq, pub, mode: str) -> dict:
+    """查重、发布、记录都在同一把锁里，同一篇草稿不会被并发请求发两次。"""
+    if req.draft_id:
+        prev = review_gate.previous_publish(state.draft_store.get(req.draft_id), req.platform, mode)
+        if prev:
+            return {"ok": True, "platform": req.platform, "mode": prev.get("mode"), "remote_id": prev.get("remote_id"),
+                    "url": prev.get("url"), "note": "这篇稿子已经用这种方式发过，没有重复发", "duplicate": True}
     version = req.version.model_dump()
     if req.media:
         version["media"] = req.media.model_dump()
@@ -176,7 +192,7 @@ def publish_to_platform(req: PublishReq):
     if res.get("creds_update"):
         state.publish_accounts.patch_creds(req.platform, res["creds_update"])
     at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    entry = {"platform": req.platform, "mode": res["mode"], "remote_id": res["remote_id"],
+    entry = {"platform": req.platform, "mode": res["mode"], "requested_mode": mode, "remote_id": res["remote_id"],
              "url": res["url"], "at": at}
     if req.draft_id:
         try:

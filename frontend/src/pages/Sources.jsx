@@ -95,7 +95,7 @@ function Feeds() {
                         {h.last_error && <div className="meta" style={{ color: "var(--red)" }}>{clip(h.last_error, 80)}</div>}
                       </td>
                       <td className="nowrap"><Pill kind={kind}>{HEALTH[h.status] ? t(label) : label}</Pill></td>
-                      <td className="nowrap meta">{relTime(h.last_success_at || h.last_fetch_at)}{h.last_count != null && <><br />{h.last_count} 篇</>}</td>
+                      <td className="nowrap meta">{relTime(h.last_success_at || h.last_fetch_at)}{h.last_count != null && <><br />{tf("{n} 篇", "{n} items", { n: h.last_count })}</>}</td>
                       <td className="nowrap meta">{h.consecutive_failures || 0}</td>
                       <td className="nowrap right"><Btn sm busy={busy === (s.name || s.url)} onClick={() => ingest(s.name || s.url)}>{t("采集")}</Btn></td>
                     </tr>

@@ -1,0 +1,6 @@
+# PostgreSQL：设了 DATABASE_URL=postgresql://... 才用（工作流检查点、运行记录、审计日志、账号）。
+#   pip install -r requirements-postgres.txt
+# 没设 DATABASE_URL 时用 SQLite（标准库自带），不需要这些。
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+langgraph-checkpoint-postgres==3.2.0

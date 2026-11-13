@@ -95,8 +95,11 @@ def fetch_source(source: dict) -> list[Article]:
 
 
 def _strip_html(text: str) -> str:
+    """去标签，再把实体还原成字符。有的源（Business Today、Malay Mail）摘要里的实体被转义了两次，
+    feedparser 解一次后还剩 &#8230; / &mdash; 这样的字面量。"""
+    import html
     import re
-    return re.sub(r"<[^>]+>", "", text or "").strip()
+    return html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
 
 
 def ingest_all(sources: list[dict]) -> list[Article]:

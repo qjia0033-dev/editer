@@ -122,6 +122,7 @@ class PublishOut(Out):
     remote_id: Any = None
     url: Any = None
     note: Any = None
+    duplicate: bool = False  # True：这篇草稿以前用同样方式发过，这次没有再调平台接口
 
 
 class AuthLinkOut(Out):

@@ -326,6 +326,11 @@ def load_sources(feeds_path: Path, include_backend: bool | None = None) -> tuple
             sources.append({"name": s["name"], "url": s["url"],
                             "outlet": STORE_OUTLETS.get(s["name"], s["name"])})
     sources.extend(cfg.get("sources") or [])
+    # 同一个地址只抓一次：产品订阅的源和 feeds.yaml 里的重复时，用 feeds.yaml 那条（带媒体名）
+    by_url: dict[str, dict] = {}
+    for s in sources:
+        by_url[s["url"]] = s
+    sources = list(by_url.values())
     for s in sources:
         s.setdefault("max_results", defaults.get("max_results", 60))
     return sources, defaults

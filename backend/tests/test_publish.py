@@ -1020,6 +1020,9 @@ r = client.post("/publish/channels/facebook/test")
 check("测试连接失败 502 且不带 token", r.status_code == 502 and TOKEN not in r.text and "授权失效" in r.text, r.text)
 
 draft = M.draft_store.create({"id": "a1", "title": "t", "url": "", "source": "文案矩阵"}, "正文", "m", "", [])
+r = client.post("/publish", json={"platform": "facebook", "version": {"body": "你好"}, "draft_id": draft["id"]})
+check("没审核通过的草稿不能发（不先发出去）", r.status_code == 400 and "审核" in r.text, r.text)
+M.draft_store.approve(draft["id"])
 stub(Resp(200, {"id": "123456_1"}))
 r = client.post("/publish", json={"platform": "facebook", "version": {"body": "你好", "hashtags": ["新品"]},
                                   "draft_id": draft["id"]})
@@ -1029,6 +1032,12 @@ check("POST /publish 成功", r.status_code == 200 and j["ok"] and j["remote_id"
 pt = M.draft_store.get(draft["id"]).get("published_to") or []
 check("草稿记下 published_to", len(pt) == 1 and pt[0]["platform"] == "facebook" and pt[0]["remote_id"] == "123456_1"
       and pt[0]["at"], pt)
+r = client.post("/publish", json={"platform": "facebook", "version": {"body": "你好"}, "draft_id": draft["id"]})
+check("同一草稿同一平台再发：返回上次结果，不再调接口", r.status_code == 200 and r.json()["duplicate"] is True
+      and r.json()["remote_id"] == "123456_1"
+      and len(M.draft_store.get(draft["id"]).get("published_to") or []) == 1, r.text)
+r = client.post("/publish", json={"platform": "website", "version": {"title": "t", "body": "hi"}})
+check("官网不带草稿不能发", r.status_code == 400 and "draft_id" in r.text, r.text)
 with open(M.settings.publish_log_path, encoding="utf-8") as fh:
     log_text = fh.read()
 check("发布日志追加一行且不含 token", log_text.count("\n") == 1 and TOKEN not in log_text and "123456_1" in log_text)

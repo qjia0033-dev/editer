@@ -273,18 +273,7 @@ screen -S rss -X quit
 - 正式部署建议用 Docker（见下）或进程管理器（systemd / supervisor / pm2）常驻。
 
 ## Docker
-镜像里不装 Node，前端用预构建产物，所以先构建前端再起镜像：
-```bash
-cp .env.example .env
-cd frontend && npm install && npm run build && cd ..
-docker compose up --build
-# http://localhost:8000
-```
-- 端口默认只绑本机（`127.0.0.1:8000:8000`）：容器里分不清请求是宿主机还是局域网设备来的（都从网桥进来），
-  所以 Docker 里默认信任私网段，靠端口只开给本机来挡局域网。
-- 要在 Docker 里用「发到手机」：把端口改成 `"8000:8000"`，在 `.env` 设 `HANDOFF_BASE_URL=http://电脑的局域网IP:8000`。
-  这样局域网设备也能调全部接口（Linux 上可把 `TRUSTED_CLIENTS` 设成网桥网关 IP，如 `172.17.0.1`，局域网设备就只能打开文案页；
-  Docker Desktop 上局域网请求也从网关进来，挡不住），只在可信 Wi-Fi 里这么做。
+用 Docker Compose 起 PostgreSQL + API + nginx 三个服务，带登录和角色权限。步骤见 `docs/bmi/deployment-guide.md`。
 
 ## 切换到 Pinecone（语义质量更好）
 1. **先在 Pinecone 后台重置/新建 API key**（旧项目里的 key 已泄露，务必作废）。
@@ -341,7 +330,26 @@ docker compose up --build
 | POST | `/drafts/{id}/publish` | 导出审定稿到 `exports/` |
 | GET | `/style/libraries` | 风格库列表 |
 | POST | `/style/ingest` | 导入风格样本 |
-| GET | `/health` | 状态 |
+| GET | `/health` | 状态（含编辑部数据库是否连得上） |
+
+### 编辑部流程（LangGraph，`app/agents/`）
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/workflow/runs` | 开始一次运行：`article_id`，可选 `output_language`（默认 en）、`humanize`（auto / always / never）、`publish_platform=website` + `publish_mode`、`faults`（只在 `WORKFLOW_FAULTS=on` 时生效） |
+| GET | `/workflow/runs`, `/workflow/runs/{id}` | 运行列表 / 详情（状态、停在哪一步、证据、每一步事件） |
+| POST | `/workflow/runs/{id}/decision` | 人工节点拍板：`continue` / `stop`（重复确认），`approve` / `reject`（审核，要审稿人）；有去 AI 腔版时可带 `version`（model / humanized） |
+| POST | `/workflow/runs/{id}/retry` | 失败或被打断的运行从断点重试 |
+| POST | `/workflow/runs/{id}/stop` | 停止 |
+| GET | `/workflow/graph` | 状态图（Mermaid）和节点名 |
+
+### 登录和审计（`app/auth.py`，`AUTH_MODE=on` 时生效）
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/auth/status` | 要不要登录 |
+| POST | `/auth/login`, `/auth/logout` | 登录换 token / 退出 |
+| GET | `/auth/me` | 当前账号和角色 |
+| GET / POST / PATCH | `/auth/users`, `/auth/users/{name}` | 账号管理（管理员） |
+| GET | `/audit` | 审计日志（管理员） |
 
 ## 重写配置
 所有模型调用都走 `app/llm` 的 Provider 层（总时限、重试、并发上限、用量记录），换厂商不用改业务代码。

@@ -33,6 +33,9 @@ def isolate(prefix: str = "renhua-test-") -> str:
     os.environ.setdefault("RERANK", "off")
     os.environ.setdefault("ENV_FILE", os.path.join(tmp, ".env"))
     os.environ.setdefault("EXPORT_DIR", os.path.join(tmp, "exports"))
+    # 编辑部数据库（工作流、审计、账号）：临时 SQLite；测试里不连 PostgreSQL
+    os.environ.setdefault("EDITORIAL_DB_PATH", os.path.join(tmp, "editorial.sqlite3"))
+    os.environ.pop("DATABASE_URL", None)
     # 添加来源 / 导入外部源会改写 clients.yaml：用一份副本，仓库里那份不动
     if "CONFIG_PATH" not in os.environ:
         config = os.path.join(tmp, "clients.yaml")

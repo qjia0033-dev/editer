@@ -24,17 +24,18 @@ from .logging_setup import setup_logging
 setup_logging()  # 结构化 JSON 日志，级别看 LOG_LEVEL；要在创建各类存储（会打日志）之前
 
 from . import handoff as handoff_mod  # noqa: E402  (兼容旧用法 M.handoff_mod)
-from . import errors, jobs, security, state, textutil  # noqa: E402  (导入 jobs 即注册后台任务)
+from . import auth, errors, jobs, security, state, textutil  # noqa: E402  (导入 jobs 即注册后台任务)
 from .api_errors import REQUEST_ID_HEADER, RequestContextMiddleware, install_exception_handlers  # noqa: E402
 from .routers import (articles, drafts, external, handoff, matrix, publish, rewrite,  # noqa: E402
-                      settings as settings_router, sources, style, system, texttools)
+                      settings as settings_router, sources, style, system, texttools, workflow)
+from .routers import auth as auth_router  # noqa: E402
 from .routers import jobs as jobs_router  # noqa: E402
 from .services.articles import _migrate_existing_rewrites  # noqa: E402
 
 log = logging.getLogger("main")
 
 ROUTERS = (system, articles, sources, style, drafts, rewrite, texttools, matrix,
-           publish, handoff, jobs_router, settings_router, external)
+           publish, handoff, jobs_router, settings_router, external, workflow, auth_router)
 
 
 class _WebFiles(StaticFiles):
@@ -60,6 +61,12 @@ async def _lifespan(app: FastAPI):
     # RETRIEVAL_MODE≠hash 或开了重排时，后台先加载模型、建索引；第一个请求不用等（hash 模式什么都不做）
     from .retrieval.engine import warm_in_background
     warm_in_background([getattr(state.store, "retrieval", None), getattr(state.style_store, "retrieval", None)])
+    # 编辑部数据库：建表、按需建第一个管理员、把上次没跑完的流程标成「被打断」（检查点还在，可以重试）
+    from .agents import runs as workflow_runs
+    auth.bootstrap_admin()
+    interrupted = workflow_runs.recover_on_startup()
+    if interrupted:
+        log.info("marked %d workflow runs as interrupted", interrupted)
     yield
 
 
@@ -69,10 +76,12 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=["null", "http://127.0.0.1:8000"],
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["content-type", "x-request-id"],
+        allow_headers=["content-type", "x-request-id", "authorization"],
         expose_headers=[REQUEST_ID_HEADER],
     )
     install_exception_handlers(app)  # ServiceError / LLMError / PublishError / 校验错误 → 统一错误体
+    # 登录和角色权限（AUTH_MODE=on 时生效）+ 审计日志；放在局域网限制里面
+    app.middleware("http")(auth.auth_guard)
     # 局域网访问限制：本机和 TRUSTED_CLIENTS 什么都能调，其他来源只能打开 /m/{token}
     app.middleware("http")(security._lan_guard)
     # 请求 ID 中间件最后加 = 最外层：局域网拦截的 403、未知异常的 500 也带 X-Request-ID

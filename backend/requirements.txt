@@ -9,3 +9,17 @@ requests==2.32.3
 python-dotenv==1.0.1
 numpy==2.3.4
 # 稠密向量 / 重排是可选的：RETRIEVAL_MODE=dense|hybrid 或 RERANK=on 才用，见 requirements-retrieval.txt
+# 编辑部工作流（阶段三）：LangGraph 状态图 + SQLite 检查点。
+# 注意：langchain-core 是 langgraph 的间接依赖，本项目代码不直接 import 它。
+langgraph==1.2.21
+langgraph-checkpoint==4.3.1
+langgraph-checkpoint-sqlite==3.1.3
+# 以下是 langgraph 的间接依赖，锁住版本让每台机器装出来一样
+langgraph-prebuilt==1.1.1
+langgraph-sdk==0.4.14
+langchain-core==1.8.0
+langsmith==0.14.17
+ormsgpack==1.13.1
+xxhash==4.1.0
+aiosqlite==0.22.1
+# PostgreSQL（DATABASE_URL=postgresql://... 时用；Docker Compose 部署用），见 requirements-postgres.txt

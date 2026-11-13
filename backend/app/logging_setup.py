@@ -20,6 +20,8 @@ import uuid
 from .llm.errors import redact as _redact_known
 
 request_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("request_id", default=None)
+# 编辑部工作流的运行 id：工作流线程里设上，模型用量和日志都能按运行归账
+run_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("run_id", default=None)
 
 # 进来的 X-Request-ID 只收这种形态，免得日志被注入换行或超长串
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:\-]{7,127}$")
@@ -88,6 +90,8 @@ class JsonFormatter(logging.Formatter):
         for key, value in vars(record).items():
             if key not in _STD_ATTRS and not key.startswith("_") and key not in entry:
                 entry[key] = _redact_value(value)
+        if "run_id" not in entry and run_id_var.get():
+            entry["run_id"] = run_id_var.get()  # 工作流线程里的日志自动带上运行 id
         if record.exc_info:
             entry["exc"] = redact(self.formatException(record.exc_info))
         return json.dumps(entry, ensure_ascii=False, default=str)

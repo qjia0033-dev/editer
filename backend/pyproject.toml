@@ -16,4 +16,5 @@ filterwarnings = [
     "ignore::DeprecationWarning:starlette.*",
     "ignore::DeprecationWarning:fastapi.*",
     "ignore::PendingDeprecationWarning:starlette.*",
+    "ignore::DeprecationWarning:langsmith.*",
 ]

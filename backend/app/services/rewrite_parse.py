@@ -57,6 +57,9 @@ def _source_capacity(source_text: str, target_is_cjk: bool) -> int:
         return int(len(src) * 0.55)
     if not target_is_cjk and src_is_cjk:
         return int(len(source_text.split()) or len(src) * 0.9)
+    if not target_is_cjk:
+        # 英文 → 英文：英文稿按词数量，原文也要按词数算（以前按字符数算，上限被放大约 6 倍）
+        return int(len(source_text.split()) * 1.2)
     return int(len(src) * 1.2)
 
 
@@ -188,7 +191,25 @@ def _length_note(text: str, expected_length: str, source_text: str) -> str:
             "这是刻意的：继续拉长只能靠编造原文没有的内容。")
 
 
-def _parse_article_rewrite_json(raw: str, source_text: str, expected_length: str = "") -> dict:
+def published_date_words(published_at: str | None) -> str:
+    """发布日期写成文字（"12 November 2026 Nov 12"），给数字核对当参照。
+
+    提示词里带了文章的发布日期，模型写新闻电头（"KUALA LUMPUR, Nov 12 —"）时会用上它。
+    这个日期有出处，不算编造；但它不在正文里，只拿正文比对会被当成「原文没有的数字」。
+    2026-11-13 真实模型跑 30 篇，5 次打回全是这个原因。
+    """
+    import datetime as _dt
+    if not published_at:
+        return ""
+    try:
+        d = _dt.datetime.fromisoformat(str(published_at).replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    return f"{d.day} {d:%B} {d.year} {d:%b} {d.day} {d.year}年{d.month}月{d.day}日"
+
+
+def _parse_article_rewrite_json(raw: str, source_text: str, expected_length: str = "",
+                                reference_extra: str = "") -> dict:
     """文章改写的硬校验。任何一条不过就抛错，由上层触发一次重写重试。
 
     校验清单（对应产品要求）：
@@ -238,6 +259,10 @@ def _parse_article_rewrite_json(raw: str, source_text: str, expected_length: str
     parsed["length_note"] = _length_note(text, expected_length, source_text)
 
     numbers = fact_check.compare(source_text, text)
+    if numbers["new"] and reference_extra:
+        # reference_extra：正文以外、模型也拿到了的事实（目前是发布日期）。只用来判断「有没有编造」，
+        # 不参与「原文数字有没有漏写」——不然稿子没写电头时，日期里的年、日都会被算成漏写。
+        numbers["new"] = fact_check.compare(source_text + "\n" + reference_extra, text)["new"]
     if numbers["new"]:
         raise RewriteValidationError(
             "改写稿出现了原文没有的数字（疑似编造数据）：" + "、".join(numbers["new"][:8]))

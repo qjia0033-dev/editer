@@ -1,15 +1,22 @@
-import { t } from "./i18n.js";
+import { getLang, t } from "./i18n.js";
 // 后端接口封装。构建后与后端同源，开发时由 vite.config.js 的 proxy 转发。
 const BASE = import.meta.env.DEV ? "" : "";
 
 export class ApiError extends Error {}
 
+// 登录（只有后端 AUTH_MODE=on 时用）：token 存在 localStorage，每个请求带上
+const TOKEN_KEY = "editer.token";
+export function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } }
+export function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch { /* 隐私模式 */ } }
+
 export async function request(path, opt = {}) {
-  const init = { method: opt.method || "GET" };
+  const init = { method: opt.method || "GET", headers: {} };
   if (opt.body !== undefined) {
-    init.headers = { "Content-Type": "application/json" };
+    init.headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(opt.body);
   }
+  const token = getToken();
+  if (token) init.headers.Authorization = `Bearer ${token}`;
   let timer = null;
   if (opt.timeoutMs) {
     const c = new AbortController();
@@ -25,12 +32,23 @@ export async function request(path, opt = {}) {
   } finally {
     if (timer) clearTimeout(timer);
   }
+  if (res.status === 401 && path !== "/auth/login") {
+    setToken("");
+    window.dispatchEvent(new Event("auth:required"));
+  }
   if (!res.ok) {
     let msg = await res.text();
     try {
       const body = JSON.parse(msg);
       // 422 的 detail 是 FastAPI 的校验列表，读不懂，改用后端给的那句中文
       msg = typeof body.detail === "string" ? body.detail : (body.error && body.error.message) || body.detail || msg;
+      // 登录和权限的报错由后端用中文给出；英文界面下换成英文
+      const kind = body.error && body.error.type;
+      if (getLang() === "en" && kind === "auth_required") msg = "Please sign in.";
+      if (getLang() === "en" && (kind === "forbidden" || res.status === 403) && /「(\w+)」.*「(\w+)」/.test(String(msg))) {
+        const [, need, have] = String(msg).match(/「(\w+)」.*「(\w+)」/);
+        msg = `This action needs the “${need}” role; you are “${have}”.`;
+      }
     } catch { /* 非 JSON 错误体，原样抛出 */ }
     throw new ApiError(String(msg));
   }
@@ -38,8 +56,37 @@ export async function request(path, opt = {}) {
   return res.json();
 }
 
+/** 下载导出文件：带上登录 token（直接用 <a href> 打开时浏览器不会带）。 */
+export async function downloadFile(path, filename) {
+  const token = getToken();
+  const res = await fetch(BASE + path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw new ApiError(t("下载失败") + ` (${res.status})`);
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename || path.split("/").pop();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export const api = {
   health: () => request("/health", { timeoutMs: 6000 }),
+
+  authStatus: () => request("/auth/status", { timeoutMs: 6000 }),
+  login: (body) => request("/auth/login", { method: "POST", body }),
+  logout: () => request("/auth/logout", { method: "POST" }),
+  me: () => request("/auth/me"),
+
+  workflowGraph: () => request("/workflow/graph"),
+  workflowStats: () => request("/workflow/stats"),
+  workflowRuns: () => request("/workflow/runs"),
+  workflowRun: (id) => request(`/workflow/runs/${encodeURIComponent(id)}`),
+  startWorkflow: (body) => request("/workflow/runs", { method: "POST", body }),
+  decideWorkflow: (id, body) => request(`/workflow/runs/${encodeURIComponent(id)}/decision`, { method: "POST", body }),
+  retryWorkflow: (id) => request(`/workflow/runs/${encodeURIComponent(id)}/retry`, { method: "POST" }),
+  stopWorkflow: (id) => request(`/workflow/runs/${encodeURIComponent(id)}/stop`, { method: "POST" }),
   articles: () => request("/articles"),
   article: (id) => request(`/articles/${encodeURIComponent(id)}`),
   pasteArticle: (body) => request("/articles/paste", { method: "POST", body }),

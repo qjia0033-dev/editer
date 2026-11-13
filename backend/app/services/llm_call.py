@@ -3,9 +3,11 @@ from __future__ import annotations
 import json
 import re
 
+from .. import faults
 from ..api_errors import ServiceError
 from ..config import settings
 from ..llm import LLMError, get_provider
+from ..llm.errors import LLMTimeout
 
 
 def _loads_model_json(raw: str):
@@ -39,6 +41,12 @@ def _call_rewrite_api(messages: list[dict], usage_type: str = "rewrite") -> str:
     失败统一转成 ServiceError(友好中文, 502)，原始错误只进用量日志，绝不带密钥。
     usage_type 区分用量类型：rewrite / compose / self_detect / translate / polish / humanize / matrix。
     """
+    # 故障注入（只在 WORKFLOW_FAULTS=on 且编辑部工作流登记过时生效，见 app/faults.py）
+    if faults.take("llm_timeout"):
+        err = LLMTimeout("模型超时（注入的故障，没有真的调用模型）")
+        raise ServiceError(err.message, 502) from err
+    if faults.take("bad_json"):
+        return "好的，这是改写后的文章：（注入的故障：模型没有按要求返回 JSON）"
     try:
         result = get_provider().chat(
             messages,

@@ -161,3 +161,41 @@ def test_md_to_html_empty(text):
 
 def test_md_to_html_list_then_paragraph():
     assert md_to_html("- 甲\n正文") == "<ul><li>甲</li></ul>\n<p>正文</p>"
+
+
+def test_source_capacity_english_to_english_counts_words():
+    """英文原文改写成英文稿：篇幅上限按词数，不按字符数（168 词的原文不能要求写 250 词）。"""
+    from app.services.rewrite_parse import _length_violation, _source_capacity
+    src = " ".join(["word"] * 168)
+    assert _source_capacity(src, target_is_cjk=False) == int(168 * 1.2)
+    assert _length_violation(src, "250-450 words", src) is None
+
+
+def test_rss_summary_entities_are_decoded():
+    from app.ingest import _strip_html
+    assert _strip_html("<p>KUALA LUMPUR, Nov 12 &mdash; Revenue rose [&#8230;]</p>") == "KUALA LUMPUR, Nov 12 — Revenue rose […]"
+
+
+def test_dateline_from_publish_date_is_not_an_invented_figure():
+    """模型用提示词里的发布日期写电头（Nov 12），不算编造数字；日期不对照样拦。"""
+    from app.fact_check import compare
+    from app.services.rewrite_parse import published_date_words
+    src = "The ringgit fell 0.22% to RM4.0817 against the US dollar."
+    draft = "KUALA LUMPUR, Nov 12 — The ringgit fell 0.22% to RM4.0817 against the US dollar."
+    assert compare(src, draft)["new"]                       # 只拿正文比：Nov、12 都算新增
+    ref = src + "\n" + published_date_words("2026-11-12T10:30:00+00:00")
+    assert compare(ref, draft)["new"] == []                 # 带上发布日期：通过
+    assert compare(ref, draft.replace("Nov 12", "Nov 15"))["new"] == ["15"]  # 写错日期：照样拦
+    assert published_date_words("") == "" and published_date_words("garbage") == ""
+
+
+def test_publish_date_does_not_count_as_dropped_figure():
+    """发布日期只用来判断有没有编造，不能让「原文数字漏写」的提示多出年份和日期。"""
+    import json
+    from app.services.rewrite_parse import ARTICLE_STRICT_KEYS, _parse_article_rewrite_json, published_date_words
+    src = ("The ringgit fell 0.22% to RM4.0817 against the US dollar on Thursday, " * 6).strip()
+    raw = json.dumps({"suggested_title": "Ringgit falls", "rewritten_text": src, "fact_anchors": ["fell 0.22%"],
+                      "omitted_facts": [], "editorial_review_notes": "",
+                      "strict_self_check": {k: True for k in ARTICLE_STRICT_KEYS}})
+    out = _parse_article_rewrite_json(raw, src, "", reference_extra=published_date_words("2026-11-12T10:30:00Z"))
+    assert out["number_check"]["new"] == [] and out["number_check"]["dropped"] == []

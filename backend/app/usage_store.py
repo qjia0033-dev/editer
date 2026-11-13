@@ -9,11 +9,12 @@ import threading
 import time
 import uuid
 
-from .logging_setup import request_id_var
+from .logging_setup import request_id_var, run_id_var
 from .storage import atomic_write_json, read_json
 
 _MAX_RECORDS = 500
-_TOKEN_KEYS = ("prompt_tokens", "completion_tokens", "total_tokens")
+# prompt_cache_hit/miss_tokens 是 DeepSeek 给的缓存命中拆分，算费用要用
+_TOKEN_KEYS = ("prompt_tokens", "completion_tokens", "total_tokens", "prompt_cache_hit_tokens", "prompt_cache_miss_tokens")
 
 
 def _now_iso() -> str:
@@ -60,6 +61,7 @@ class UsageStore:
             "error": (str(error)[:300] if error else None),
             "usage": self._clean_usage(usage),
             "request_id": request_id_var.get(),  # 哪次请求（或哪个后台任务的发起请求）调的
+            "run_id": run_id_var.get(),  # 编辑部工作流的哪次运行调的（不是工作流就是 None）
             "at": _now_iso(),
         }
         with self._lock:
@@ -68,6 +70,11 @@ class UsageStore:
                 self.records = self.records[-_MAX_RECORDS:]
             self._save_locked()
         return entry
+
+    def for_run(self, run_id: str) -> list[dict]:
+        """某次编辑部工作流运行的全部模型调用。"""
+        with self._lock:
+            return [dict(r) for r in self.records if r.get("run_id") == run_id]
 
     def summary(self) -> dict:
         with self._lock:

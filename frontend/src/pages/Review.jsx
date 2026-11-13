@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { api } from "../api.js";
+import { api, downloadFile } from "../api.js";
 import { useApp } from "../App.jsx";
 import { Btn, Empty, Field, Modal, Panel, Pill, clip, num, relTime, useToast } from "../components/ui.jsx";
 import { t } from "../i18n.js";
@@ -134,8 +134,8 @@ export default function Review() {
                 <>
                   <div className="divider" />
                   <div className="sm"><b>{t("导出：")}</b>
-                    <a href={selected.publish.json_url} target="_blank" rel="noopener noreferrer">JSON</a>{" · "}
-                    <a href={selected.publish.csv_url} target="_blank" rel="noopener noreferrer">CSV</a>
+                    <a href={selected.publish.json_url} onClick={(e) => { e.preventDefault(); downloadFile(selected.publish.json_url).catch((err) => toast(err.message, "err")); }}>JSON</a>{" · "}
+                    <a href={selected.publish.csv_url} onClick={(e) => { e.preventDefault(); downloadFile(selected.publish.csv_url).catch((err) => toast(err.message, "err")); }}>CSV</a>
                   </div>
                 </>
               )}
@@ -182,7 +182,7 @@ export default function Review() {
                 {exports.slice(0, 12).map((f) => (
                   <div className="qitem" key={f.name}>
                     <div className="qx"><div className="qt mono">{f.name}</div><div className="qm"><span>{(f.size / 1024).toFixed(1)} KB</span></div></div>
-                    <div className="qa"><a className="btn sm" href={f.url} target="_blank" rel="noopener noreferrer">{t("下载")}</a></div>
+                    <div className="qa"><Btn sm onClick={() => downloadFile(f.url, f.name).catch((err) => toast(err.message, "err"))}>{t("下载")}</Btn></div>
                   </div>
                 ))}
               </div>

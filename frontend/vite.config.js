@@ -14,7 +14,7 @@ export default defineConfig({
        "/settings","/jobs","/usage","/exports","/self-detector","/humanize","/translate",
        "/polish","/check","/naturalness","/rewrite","/compose","/confirm","/ignore",
        "/filter","/ingest","/external","/search","/publish","/m/","/platforms","/matrix",
-       "/training","/detector"].map((p) => [p, { target: "http://127.0.0.1:8000", changeOrigin: true }])
+       "/training","/detector","/workflow","/auth","/audit"].map((p) => [p, { target: "http://127.0.0.1:8000", changeOrigin: true }])
     ),
   },
 });
