@@ -1,0 +1,15 @@
+services:
+  renhua:
+    build: .
+    ports:
+      # 只给本机开端口。容器里分不清请求是宿主机还是局域网设备来的（都从网桥进来），
+      # 所以默认不对局域网开放。要用「发到手机」：改成 "8000:8000"，并在 .env 设
+      # HANDOFF_BASE_URL=http://电脑的局域网IP:8000（只在可信 Wi-Fi 里这么做）
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - backend/.env
+    volumes:
+      - ./backend/config:/app/config
+      - ./backend/data:/app/data
+      - ./backend/exports:/app/exports
+    restart: unless-stopped

@@ -1,0 +1,6 @@
+# 测试依赖：pip install -r requirements-dev.txt（会连带装运行依赖）
+-r requirements.txt
+# 测试和评测脚本也要跑稠密检索的代码路径（测试里只用桩，不加载真模型）
+-r requirements-retrieval.txt
+pytest==9.2.0
+httpx==0.28.1

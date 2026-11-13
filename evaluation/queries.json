@@ -1,0 +1,17 @@
+{
+  "_note": "主题检索的查询：编辑平时会在搜索框里打的词。这是任务定义，不是标注；哪篇相关只由人来判断。查询是看过语料标题后写的，保证每个查询在语料里大概有东西可找。",
+  "topic": [
+    {"id": "q01", "text": "令吉 兑美元 走势", "lang": "zh"},
+    {"id": "q02", "text": "Bursa Malaysia KLCI today", "lang": "en"},
+    {"id": "q03", "text": "黄仁勋 英伟达 丑闻", "lang": "zh"},
+    {"id": "q04", "text": "Fed rate hike inflation", "lang": "en"},
+    {"id": "q05", "text": "Bank Negara interest rate", "lang": "en"},
+    {"id": "q06", "text": "公司 季度 净利 派息", "lang": "zh"},
+    {"id": "q07", "text": "data centre investment Malaysia", "lang": "en"},
+    {"id": "q08", "text": "陆兆福 辞职", "lang": "zh"},
+    {"id": "q09", "text": "GST reintroduction Malaysia", "lang": "en"},
+    {"id": "q10", "text": "startup founder advice", "lang": "en"}
+  ],
+  "_style_note": "写法召回的范文从这些媒体里各挑一篇有全文的（体裁各不同）；Business Today、MarketWatch、The Sun 只有 RSS 摘要，看不出写法，不放。",
+  "style_outlets": ["Entrepreneur", "Forbes", "CNBC", "东方日报", "Malay Mail", "Utusan Malaysia"]
+}

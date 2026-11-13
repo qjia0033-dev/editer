@@ -1,0 +1,11 @@
+# 运行依赖（版本锁定；Python 3.11–3.14 都有现成 wheel）
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.14.3
+feedparser==6.0.11
+trafilatura==2.0.0
+pyyaml==6.0.3
+requests==2.32.3
+python-dotenv==1.0.1
+numpy==2.3.4
+# 稠密向量 / 重排是可选的：RETRIEVAL_MODE=dense|hybrid 或 RERANK=on 才用，见 requirements-retrieval.txt

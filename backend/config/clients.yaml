@@ -1,0 +1,47 @@
+# ============================================================
+# 选文工具配置。换主题/客户 = 改这个文件，不动代码。
+# ============================================================
+profile: business-curator
+
+# RSS 源（商业/财经类）。可加任意多个。
+# 开工已核实可用；若某个源失效，删掉或替换即可，不影响其他源。
+sources:
+  - name: cnbc-business
+    url: "https://www.cnbc.com/id/10001147/device/rss/rss.html"
+    max_results: 25
+  - name: marketwatch-top
+    url: "http://feeds.marketwatch.com/marketwatch/topstories/"
+    max_results: 25
+  - name: entrepreneur
+    url: "https://www.entrepreneur.com/latest.rss"
+    max_results: 25
+  - name: forbes-business
+    url: "https://www.forbes.com/business/feed/"
+    max_results: 25
+
+# 全文抓取 + 分块
+fetch:
+  full_text: true            # 抓正文；失败回退到 RSS 摘要
+  fallback_to_summary: true
+  chunk_chars: 800           # 每块约 800 字符
+  chunk_overlap: 100
+  timeout_seconds: 12
+
+# 选文引擎
+match:
+  top_n: 25                  # 最多返回多少条候选
+  min_score: 0.15            # 相关分下限（local 后端用余弦，阈值偏低；Pinecone 可调高）
+  keyword_boost: 0.1         # 关键词字面命中的加成权重
+
+# 向量库三命名空间
+vectordb:
+  candidate_namespace: candidate-pool
+  saved_namespace: saved
+  profile_namespace: interest-profile
+  candidate_ttl_days: 30
+
+# 改写（第二期，默认关）
+rewrite:
+  enabled: false
+  model: moonshot-v1-8k
+  temperature: 0.3

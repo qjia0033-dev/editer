@@ -1,0 +1,9 @@
+# 可选：稠密向量 / 重排 / 检索评测（onnxruntime，不要 torch）。默认的 hash 模式用不到。
+#   pip install -r requirements-retrieval.txt
+# 没装时 dense / hybrid 自动退回哈希向量、重排自动跳过，服务照常启动。
+# 主要的间接依赖也锁住，换机器装出来的版本一样（Python 3.11–3.14 都有现成 wheel）
+fastembed==0.9.1
+onnxruntime==1.31.1
+tokenizers==0.23.3
+huggingface-hub==1.33.0
+loguru==0.7.3

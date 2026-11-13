@@ -1,0 +1,9 @@
+{
+  "_note": "SYNTHETIC：合成玩具查询，只给 --synthetic 演练和单元测试用。",
+  "topic": [
+    {"id": "sq01", "text": "ringgit US dollar", "lang": "en"},
+    {"id": "sq02", "text": "founder advice", "lang": "en"},
+    {"id": "sq03", "text": "央行 利率", "lang": "zh"}
+  ],
+  "style_docs": ["syn-08", "syn-09"]
+}

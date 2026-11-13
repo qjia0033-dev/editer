@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>检索评测标注</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235aa9e6'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --card: #ffffff;
+    --line: #d6e6f5;
+    --accent: #5aa9e6;
+    --accent-soft: #e8f3fc;
+    --accent-softer: #f4f9fe;
+    --ink: #13283d;
+    --ink-2: #3f5266;
+    --btn-ink: #0b3d66;
+    --sel-ink: #062540;
+    --warn-bg: #fdf0e6;
+    --warn-ink: #7a3a06;
+    --err-bg: #fdecec;
+    --err-ink: #9b1c1c;
+    --ok-ink: #1d6b3a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC",
+          "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 12px; }
+  header h1 { font-size: 20px; margin: 0; }
+  .eta { color: var(--ink-2); font-size: 15px; }
+  .banner { padding: 10px 14px; border-radius: 10px; margin: 8px 0 12px; font-size: 15px; }
+  .banner.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .banner.err { background: var(--err-bg); color: var(--err-ink); }
+  .hidden { display: none !important; }
+
+  nav.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .tab {
+    border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px;
+    text-align: left; cursor: pointer; color: var(--ink); font: inherit;
+  }
+  .tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-softer); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tab .name { font-weight: 600; display: block; }
+  .tab .count { font-size: 14px; color: var(--ink-2); }
+  .tab .short { display: none; }
+  .bar { height: 6px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .2s; }
+
+  .help { background: var(--accent-softer); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+          font-size: 15px; color: var(--ink-2); margin-bottom: 12px; }
+  .help b { color: var(--ink); }
+  .help summary { cursor: pointer; color: var(--btn-ink); font-weight: 600; }
+  .help[open] summary { margin-bottom: 4px; }
+  .help .always { margin: 6px 0 0; }
+  .pos { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); margin-bottom: 8px; }
+  .query { border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: var(--accent-softer); }
+  .query .q { font-size: 20px; font-weight: 600; color: var(--ink); }
+  .query .k { font-size: 14px; color: var(--ink-2); }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cards.one { grid-template-columns: 1fr; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card); min-width: 0; }
+  .card .tag { font-size: 13px; font-weight: 600; color: var(--btn-ink); background: var(--accent-soft);
+               display: inline-block; padding: 1px 8px; border-radius: 99px; margin-bottom: 6px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .meta { font-size: 14px; color: var(--ink-2); margin-bottom: 8px; }
+  .meta .badge { color: var(--warn-ink); background: var(--warn-bg); border-radius: 6px; padding: 0 6px; margin-left: 4px; }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+  .card .row { display: flex; gap: 14px; margin-top: 8px; font-size: 14px; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--btn-ink); text-decoration: underline; cursor: pointer; font: inherit; }
+  .more.narrow-only { display: none; }
+  @media (max-width: 760px) { .cards:not(.one) .more.narrow-only { display: inline; } }
+  a { color: var(--btn-ink); }
+
+  .answer {
+    position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.97);
+    border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .answer .inner { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+  .answer .status { grid-column: 1 / -1; font-size: 14px; min-height: 1.5em; color: var(--ink-2); text-align: center; }
+  .answer .status.ok { color: var(--ok-ink); }
+  .answer .status.err { color: var(--err-ink); background: var(--err-bg); border-radius: 8px; padding: 4px 8px; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  button.choice, button.nav {
+    font: inherit; font-weight: 600; color: var(--btn-ink); background: var(--accent-soft);
+    border: 1px solid #b9d9f3; border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 46px;
+  }
+  button.choice:hover, button.nav:hover { background: #d9ecfb; }
+  button.choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sel-ink); }
+  button.choice:disabled { cursor: progress; opacity: .6; }
+  button.choice.saving { opacity: 1; outline: 2px dashed var(--btn-ink); outline-offset: -4px; }
+  button.nav { font-weight: 500; }
+  button:focus-visible, .tab:focus-visible, a:focus-visible { outline: 3px solid var(--btn-ink); outline-offset: 2px; }
+  kbd { font: 12px/1 ui-monospace, Menlo, monospace; border: 1px solid #b9d9f3; border-radius: 4px; padding: 2px 5px;
+        color: var(--btn-ink); background: #fff; margin-right: 6px; }
+  .done { text-align: center; padding: 40px 16px; border: 1px dashed var(--accent); border-radius: 12px; color: var(--ink-2); }
+  .done b { color: var(--ink); font-size: 18px; }
+
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    nav.tabs { gap: 6px; }
+    .tab { padding: 6px 8px; }
+    .tab .name { display: inline; margin-right: 4px; }
+    .tab .count { font-size: 13px; white-space: nowrap; }
+    .tab .bar { margin-top: 4px; }
+    .tab .long { display: none; }
+    .tab .short { display: inline; }
+    .help { font-size: 14px; padding: 8px 12px; }
+    /* 两篇对比时正文先收起一部分，文章 B 不至于在两屏之外；「展开更多」看全文 */
+    .cards:not(.one) .card:not(.open) .text { max-height: 9.6em; overflow: hidden; }
+    .card h2 { font-size: 17px; }
+    .answer .inner { grid-template-columns: 1fr 1fr; }
+    .answer .choices { grid-column: 1 / -1; order: -1; }
+    kbd { display: none; }
+    .wrap { padding-bottom: 170px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>检索评测 · 人工标注</h1>
+    <span class="eta" id="eta"></span>
+  </header>
+  <div class="banner warn hidden" id="synth">这是合成演练数据（SYNTHETIC），点着玩可以，答案不算数。</div>
+  <div class="banner err hidden" id="err" role="alert"></div>
+  <div id="notready" class="done hidden"></div>
+
+  <div id="app" class="hidden">
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <details class="help" id="help"><summary id="helpsum">怎么标</summary><div id="helptext"></div>
+      <p class="always">点一下就自动保存，随时可以关掉，下次接着标。点错了回到上一条重新选。</p></details>
+    <div class="pos"><span id="pos"></span><button class="linkbtn" id="jump" type="button">跳到下一条没标的</button></div>
+    <div id="item"></div>
+  </div>
+</div>
+
+<div class="answer hidden" id="answer">
+  <div class="inner">
+    <button class="nav" id="prev" type="button" aria-label="上一条"><kbd>←</kbd>上一条</button>
+    <div class="choices" id="choices"></div>
+    <button class="nav" id="next" type="button" aria-label="下一条">下一条<kbd style="margin:0 0 0 6px">→</kbd></button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var TASKS = ["dup", "topic", "style"];
+  var NAMES = { dup: "1 · 是不是同一件事", topic: "2 · 搜索结果相不相关", style: "3 · 写法像不像" };
+  var SHORT = { dup: "同一件事", topic: "相关", style: "写法" };
+  var BUTTONS = {
+    dup: [["same", "是同一件事"], ["different", "不是"], ["unsure", "说不准"]],
+    topic: [["relevant", "相关"], ["not_relevant", "不相关"], ["unsure", "说不准"]],
+    style: [["similar", "写法相近"], ["not_similar", "不相近"], ["unsure", "说不准"]]
+  };
+  var HELP = {
+    dup: "<b>两篇讲的是不是同一件事？</b> 同一个事件、同一条消息，换了标题、换了语言、换了媒体，都算「是」。" +
+         "同一家公司、但是不同的事（比如一篇讲业绩、一篇讲开新厂），算「不是」。每天都有的行情播报（比如两天的令吉开盘），不是同一天就算「不是」。",
+    topic: "<b>编辑搜这个词时，想不想看到这篇？</b> 想看到就是「相关」。只是顺带提了一句，算「不相关」。",
+    style: "<b>只看写法，不看话题。</b> 体裁和语气像不像：硬新闻、评论、清单文（几个技巧）、公司新闻稿、理财问答……" +
+           "话题完全不同、但写法一样，也算「写法相近」。"
+  };
+  var LANG = { zh: "中文", en: "英文", ms: "马来文", unknown: "语言不明" };
+
+  var data = null, lists = {}, labels = {}, cur = { task: "dup", i: 0 }, shownAt = 0;
+  var saving = false, statusTimer = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function buildLists() {
+    lists.dup = data.tasks.dup.items.map(function (it) { return { id: it.id, a: it.a, b: it.b }; });
+    ["topic", "style"].forEach(function (t) {
+      lists[t] = [];
+      data.tasks[t].queries.forEach(function (q) {
+        q.items.forEach(function (it) { lists[t].push({ id: it.id, doc: it.doc, q: q }); });
+      });
+    });
+  }
+  function labelOf(task, id) { var e = (labels[task] || {})[id]; return e ? e.label : null; }
+  function doneCount(task) { return lists[task].filter(function (it) { return labelOf(task, it.id); }).length; }
+  function nextUnlabelled(task, from) {
+    var L = lists[task];
+    for (var k = 0; k < L.length; k++) { var j = (from + k) % L.length; if (!labelOf(task, L[j].id)) return j; }
+    return -1;
+  }
+  function pace(task) {
+    var secs = Object.keys(labels[task] || {}).map(function (k) { return labels[task][k].seconds; })
+      .filter(function (s) { return typeof s === "number" && s > 0; })
+      .map(function (s) { return Math.min(s, 120); }).sort(function (a, b) { return a - b; });
+    if (secs.length >= 5) return secs[Math.floor(secs.length / 2)];
+    return data.seconds_per_item[task];
+  }
+
+  function renderTabs() {
+    var html = TASKS.map(function (t) {
+      var n = lists[t].length, d = doneCount(t), pct = n ? Math.round(100 * d / n) : 100;
+      return '<button class="tab" role="tab" type="button" data-task="' + t + '" aria-selected="' + (t === cur.task) + '">' +
+        '<span class="name"><span class="long">' + NAMES[t] + '</span><span class="short">' + SHORT[t] + "</span></span>" +
+        '<span class="count">已标 ' + d + " / " + n + "</span>" +
+        '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></button>';
+    }).join("");
+    $("tabs").innerHTML = html;
+    var mins = TASKS.reduce(function (s, t) { return s + (lists[t].length - doneCount(t)) * pace(t); }, 0) / 60;
+    var total = TASKS.reduce(function (s, t) { return s + lists[t].length - doneCount(t); }, 0);
+    $("eta").textContent = total ? "还剩 " + total + " 条，大约 " + Math.max(1, Math.round(mins)) + " 分钟" : "全部标完了，谢谢！";
+  }
+
+  function card(tag, docId) {
+    var d = data.docs[docId] || {};
+    // 没有更多正文时，「展开更多」只在窄屏出现（窄屏把正文收起了一部分）
+    var more = '<button class="linkbtn more' + (d.more ? "" : " narrow-only") + '" type="button">展开更多</button>';
+    return '<article class="card">' + (tag ? '<span class="tag">' + esc(tag) + "</span>" : "") +
+      "<h2>" + esc(d.title || "（没有标题）") + "</h2>" +
+      '<div class="meta">' + esc(d.outlet || "") + " · " + esc(d.date || "日期不明") + " · " + esc(LANG[d.language] || d.language || "") +
+      (d.text_kind === "summary" ? '<span class="badge">只有摘要</span>' : "") + "</div>" +
+      '<div class="text">' + esc(d.snippet || "（没有正文）") + '<span class="rest hidden">' + esc(d.more || "") + "</span>" +
+      (d.more ? "…" : "") + "</div>" +
+      '<div class="row">' + more + (d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">看原文 ↗</a>' : "") + "</div></article>";
+  }
+
+  function setStatus(text, kind, keepMs) {
+    var s = $("status");
+    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+    s.textContent = text; s.className = "status" + (kind ? " " + kind : "");
+    if (keepMs) statusTimer = setTimeout(function () { s.textContent = ""; s.className = "status"; }, keepMs);
+  }
+
+  function renderHelp() {
+    $("helptext").innerHTML = HELP[cur.task];
+    // 每一项第一次进来时展开说明，之后默认收起（省地方，手机上尤其）
+    var seenKey = "label.help." + cur.task;
+    $("help").open = !store(seenKey);
+    store(seenKey, "1");
+  }
+
+  function render() {
+    renderTabs();
+    var L = lists[cur.task], it = L[cur.i];
+    var choices = BUTTONS[cur.task];
+    if (!L.length) { $("item").innerHTML = '<div class="done">这一项没有要标的。</div>'; $("pos").textContent = ""; return; }
+    $("pos").textContent = "第 " + (cur.i + 1) + " / " + L.length + " 条";
+    var html = "";
+    if (cur.task === "dup") {
+      html = '<div class="cards">' + card("文章 A", it.a) + card("文章 B", it.b) + "</div>";
+    } else if (cur.task === "topic") {
+      html = '<div class="query"><div class="k">编辑在搜索框里打的是</div><div class="q">「' + esc(it.q.text) + "」</div></div>" +
+             '<div class="cards one">' + card("搜出来的文章", it.doc) + "</div>";
+    } else {
+      html = '<div class="cards">' + card("范文", it.q.doc) + card("要比的文章", it.doc) + "</div>";
+    }
+    $("item").innerHTML = html;
+    var chosen = labelOf(cur.task, it.id);
+    $("choices").innerHTML = choices.map(function (c, k) {
+      return '<button class="choice" type="button" data-label="' + c[0] + '" aria-pressed="' + (chosen === c[0]) + '"' +
+        (saving ? " disabled" : "") + ">" + "<kbd>" + (k + 1) + "</kbd>" + c[1] + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".more"), function (b) {
+      b.addEventListener("click", function () {
+        var c = b.closest(".card");
+        var open = !c.classList.contains("open");
+        c.classList.toggle("open", open);
+        c.querySelector(".rest").classList.toggle("hidden", !open);
+        b.textContent = open ? "收起" : "展开更多";
+      });
+    });
+    shownAt = performance.now();
+    window.scrollTo(0, 0);
+  }
+
+  function go(task, i) {
+    var changedTask = task !== cur.task || !$("helptext").innerHTML;
+    cur.task = task; cur.i = Math.max(0, Math.min(i, lists[task].length - 1));
+    store("label.task", task);
+    if (changedTask) renderHelp();
+    render();
+  }
+
+  function setChoicesBusy(busy, label) {
+    Array.prototype.forEach.call(document.querySelectorAll("button.choice"), function (b) {
+      b.disabled = busy;
+      b.classList.toggle("saving", busy && b.getAttribute("data-label") === label);
+    });
+  }
+
+  function answer(label) {
+    // 上一次保存还没回来：不收新答案（否则快速连按会把同一条的答案悄悄覆盖掉）
+    if (saving) return;
+    var it = lists[cur.task][cur.i];
+    if (!it) return;
+    var seconds = (performance.now() - shownAt) / 1000;
+    var task = cur.task, i = cur.i;
+    saving = true;
+    setChoicesBusy(true, label);
+    setStatus("保存中…");
+    fetch("/api/label", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task: task, id: it.id, label: label, seconds: seconds })
+    }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; });
+    }).then(function () {
+      saving = false;
+      labels[task] = labels[task] || {};
+      labels[task][it.id] = { label: label, seconds: seconds };
+      $("err").classList.add("hidden");
+      setStatus("已保存", "ok", 2500);
+      if (task !== cur.task || i !== cur.i) { setChoicesBusy(false); renderTabs(); return; }
+      var j = nextUnlabelled(task, i + 1);
+      if (j === -1) { renderTabs(); showDone(task); } else { go(task, j); }
+    }).catch(function (e) {
+      saving = false;
+      setChoicesBusy(false);
+      // 错误显示在底部按钮栏（一直看得见），不放页面顶上：手机上滚下去就看不到了
+      setStatus("没保存上（" + e.message + "），这一条还没记下，再点一次试试。", "err");
+    });
+  }
+
+  function showDone(task) {
+    render();
+    var other = TASKS.filter(function (t) { return t !== task && nextUnlabelled(t, 0) !== -1; })[0];
+    $("item").insertAdjacentHTML("afterbegin", '<div class="done" style="margin-bottom:12px"><b>这一项标完了。</b><br>' +
+      (other ? '还有「' + NAMES[other] + '」没标完，点上面的标签切过去。' : "三项都标完了，可以关掉页面了。") + "</div>");
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest(".tab");
+    if (t) { var task = t.getAttribute("data-task"); var j = nextUnlabelled(task, 0); go(task, j === -1 ? 0 : j); return; }
+    var c = e.target.closest("button.choice");
+    if (c) { answer(c.getAttribute("data-label")); }
+  });
+  $("prev").addEventListener("click", function () { go(cur.task, cur.i - 1); });
+  $("next").addEventListener("click", function () { go(cur.task, cur.i + 1); });
+  $("jump").addEventListener("click", function () {
+    var j = nextUnlabelled(cur.task, cur.i + 1);
+    if (j === -1) showDone(cur.task); else go(cur.task, j);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!data || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "1" || e.key === "2" || e.key === "3") {
+      var c = BUTTONS[cur.task][Number(e.key) - 1]; if (c) { e.preventDefault(); answer(c[0]); }
+    } else if (e.key === "ArrowLeft") { e.preventDefault(); go(cur.task, cur.i - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); go(cur.task, cur.i + 1); }
+  });
+
+  fetch("/api/data").then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.ready) { var n = $("notready"); n.textContent = d.message; n.classList.remove("hidden"); return; }
+    data = d; labels = d.labels || {};
+    buildLists();
+    if (d.synthetic) $("synth").classList.remove("hidden");
+    $("app").classList.remove("hidden"); $("answer").classList.remove("hidden");
+    var saved = store("label.task");
+    var task = TASKS.indexOf(saved) >= 0 ? saved : (TASKS.filter(function (t) { return nextUnlabelled(t, 0) !== -1; })[0] || "dup");
+    var j = nextUnlabelled(task, 0);
+    go(task, j === -1 ? 0 : j);
+  }).catch(function (e) {
+    var b = $("err"); b.textContent = "读不到数据（" + e.message + "）。标注服务还开着吗？"; b.classList.remove("hidden");
+  });
+})();
+</script>
+</body>
+</html>

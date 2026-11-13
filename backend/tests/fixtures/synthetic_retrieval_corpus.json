@@ -1,0 +1,22 @@
+{
+  "_note": "合成的玩具语料，只给检索层单元测试用；全部是手写的假句子，不是真实文章，也不是评测标注。",
+  "articles": [
+    {"id": "syn-solar", "title": "Synthetic: rooftop solar panel subsidy", "source": "SynWire", "published_at": "2026-01-05T08:00:00+00:00",
+     "summary": "Toy text about solar panels.",
+     "chunks": ["Rooftop solar panel installs rose as the subsidy for solar panel buyers was extended.",
+                "Installers said panel prices fell and battery storage demand grew."]},
+    {"id": "syn-ev-zh", "title": "合成：新能源汽车补贴延长", "source": "合成日报", "published_at": "2026-02-10T08:00:00+00:00",
+     "summary": "玩具文本：新能源汽车。",
+     "chunks": ["新能源汽车补贴延长到明年，车企计划扩大电池产能。", "经销商说新能源汽车的订单比去年多。"]},
+    {"id": "syn-rates", "title": "Synthetic: central bank holds interest rates", "source": "SynWire", "published_at": "2026-03-01T08:00:00+00:00",
+     "summary": "Toy text about interest rates.",
+     "chunks": ["The central bank held interest rates steady and said inflation is cooling."]},
+    {"id": "syn-coffee", "title": "Synthetic: coffee prices climb", "source": "SynMarkets", "published_at": "2026-03-15T08:00:00+00:00",
+     "summary": "Toy text about coffee.",
+     "chunks": ["Coffee bean prices climbed after a dry season; cafes may raise prices.",
+                "Some cafes switched suppliers to keep coffee prices stable."]},
+    {"id": "syn-ms", "title": "Sintetik: harga minyak sawit naik", "source": "SynMelayu", "published_at": "2026-04-01T08:00:00+00:00",
+     "summary": "Teks mainan tentang minyak sawit.",
+     "chunks": ["Harga minyak sawit naik minggu ini kerana permintaan eksport meningkat."]}
+  ]
+}

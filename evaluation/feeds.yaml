@@ -1,0 +1,57 @@
+# ============================================================
+# 评测语料的新闻源（build_corpus.py 读）。只放地址，文章本身不进仓库。
+# 2026-11-13 逐个实测过；是否真去抓由脚本运行时按 robots.txt 再判一次。
+# ============================================================
+
+# 除了下面的 sources，还会自动带上 backend/config/clients.yaml 里的源（产品自己订阅的那几个）。
+include_backend_sources: true
+
+defaults:
+  max_results: 60      # 每个源最多取多少条
+  min_delay_seconds: 1 # 同一域名两次请求至少隔多久；robots.txt 写了 Crawl-delay 就按更长的
+
+sources:
+  # —— 马来西亚英文 ——
+  - name: malaymail-money
+    outlet: Malay Mail
+    url: "https://www.malaymail.com/feed/rss/money"
+  - name: fmt-business
+    outlet: Free Malaysia Today
+    url: "https://www.freemalaysiatoday.com/category/business/feed/"
+  - name: thesun-business
+    outlet: The Sun
+    url: "https://thesun.my/rss/business"
+  - name: businesstoday-business
+    outlet: Business Today
+    url: "https://www.businesstoday.com.my/category/business/feed/"
+  - name: tmr-business
+    outlet: The Malaysian Reserve
+    url: "https://themalaysianreserve.com/category/business/feed/"
+  - name: borneopost-business
+    outlet: The Borneo Post
+    url: "https://www.theborneopost.com/category/business/feed/"
+  - name: bernama-latest
+    outlet: Bernama
+    url: "https://www.bernama.com/en/rssfeed.php"
+  - name: nst-latest
+    outlet: New Straits Times
+    url: "https://www.nst.com.my/feed"
+
+  # —— 马来西亚中文 ——
+  - name: oriental-business
+    outlet: 东方日报
+    url: "https://www.orientaldaily.com.my/feeds/rss/business"
+  - name: oriental-nation
+    outlet: 东方日报
+    url: "https://www.orientaldaily.com.my/feeds/rss/nation"
+    max_results: 40    # 国内综合新闻，和英文媒体同一事件的跨语言对主要从这里来
+
+  # —— 马来文 ——
+  - name: utusan-latest
+    outlet: Utusan Malaysia
+    url: "https://www.utusan.com.my/feed/"
+
+# 实测没有可用 RSS 的（2026-11-13）：
+#   The Star：/rss/* 全部 404，且 robots.txt 明文禁止文本和数据挖掘
+#   The Edge Malaysia：没有 RSS / 新闻 sitemap
+#   星洲日报、光华日报、南洋商报：/feed、/rss 都是 404；中国报 /feed 重定向死循环；光明日报 /feed 403

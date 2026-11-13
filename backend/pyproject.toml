@@ -1,0 +1,19 @@
+# 只放工具配置；依赖见 requirements.txt / requirements-dev.txt
+[project]
+name = "renhua-backend"
+version = "0.1.0"
+requires-python = ">=3.11"  # Dockerfile 用 python:3.11-slim；3.11 和 3.14 都跑过全部测试
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "live: 需要真实模型 key 的测试，默认跳过；RUN_LIVE=1 时才跑",
+]
+filterwarnings = [
+    # 第三方库自己的弃用提示，和本项目无关
+    "ignore::DeprecationWarning:feedparser.*",
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore::DeprecationWarning:fastapi.*",
+    "ignore::PendingDeprecationWarning:starlette.*",
+]

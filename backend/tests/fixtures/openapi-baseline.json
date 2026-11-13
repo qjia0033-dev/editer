@@ -1,0 +1,4309 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "RSS Curator",
+  "version": "0.1"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/articles": {
+   "get": {
+    "summary": "Articles",
+    "description": "返回已采集文章，供前端直接展示。",
+    "operationId": "articles_articles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sources": {
+   "get": {
+    "summary": "Sources",
+    "operationId": "sources_sources_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Add Source",
+    "description": "添加一个内容来源。URL 可以是 RSS/Atom，也可以是暴露 RSS 的网站。",
+    "operationId": "add_source_sources_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sources/search": {
+   "post": {
+    "summary": "Search Sources",
+    "description": "搜索可采集来源：行业推荐 + 公开 RSS 搜索。\n\n公开搜索失败不影响基础推荐结果；前端只展示用户能理解的推荐方式。",
+    "operationId": "search_sources_sources_search_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceSearchReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/articles/{article_id}": {
+   "get": {
+    "summary": "Article Detail",
+    "description": "返回单篇文章详情，包括正文和已保存的重写结果。",
+    "operationId": "article_detail_articles__article_id__get",
+    "parameters": [
+     {
+      "name": "article_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Article Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/articles/paste": {
+   "post": {
+    "summary": "Paste Article",
+    "description": "粘贴正文建成真实文章：入池 + 直接标记已确认，之后走标准改写管线。\n\nID 由内容哈希派生：同一篇内容重复粘贴幂等返回已有文章，不会刷池。",
+    "operationId": "paste_article_articles_paste_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasteArticleReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/style": {
+   "get": {
+    "summary": "Style Status",
+    "operationId": "style_status_style_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/style/documents": {
+   "get": {
+    "summary": "Style Documents",
+    "operationId": "style_documents_style_documents_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/style/libraries": {
+   "get": {
+    "summary": "Style Libraries",
+    "operationId": "style_libraries_style_libraries_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/style/libraries/{library_name}": {
+   "get": {
+    "summary": "Style Library",
+    "operationId": "style_library_style_libraries__library_name__get",
+    "parameters": [
+     {
+      "name": "library_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Library Name"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/style/documents/{document_id}": {
+   "get": {
+    "summary": "Style Document",
+    "operationId": "style_document_style_documents__document_id__get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/drafts": {
+   "get": {
+    "summary": "Drafts",
+    "operationId": "drafts_drafts_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/drafts/{draft_id}": {
+   "get": {
+    "summary": "Draft Detail",
+    "operationId": "draft_detail_drafts__draft_id__get",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Update Draft",
+    "description": "编辑草稿。改前改后的全文会记进修订日志——这是将来训练唯一的对齐信号。",
+    "operationId": "update_draft_drafts__draft_id__patch",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DraftUpdateReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/drafts/{draft_id}/approve": {
+   "post": {
+    "summary": "Approve Draft",
+    "operationId": "approve_draft_drafts__draft_id__approve_post",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DraftApproveReq"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/drafts/{draft_id}/reject": {
+   "post": {
+    "summary": "Reject Draft",
+    "description": "驳回草稿：记录驳回原因与审核备注，进入修订历史。",
+    "operationId": "reject_draft_drafts__draft_id__reject_post",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DraftRejectReq"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/drafts/{draft_id}/review": {
+   "post": {
+    "summary": "Review Draft",
+    "description": "只记录审核评分/备注，不改变草稿状态。",
+    "operationId": "review_draft_drafts__draft_id__review_post",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DraftReviewReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/drafts/{draft_id}/submit": {
+   "post": {
+    "summary": "Submit Draft",
+    "description": "送审：把草稿箱里的稿子推进审核队列。",
+    "operationId": "submit_draft_drafts__draft_id__submit_post",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/drafts/{draft_id}/publish": {
+   "post": {
+    "summary": "Publish Draft",
+    "operationId": "publish_draft_drafts__draft_id__publish_post",
+    "parameters": [
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Draft Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/style/ingest": {
+   "post": {
+    "summary": "Ingest Style",
+    "description": "导入风格样本。RSS/Atom 会批量导入；普通网页会按单篇导入。",
+    "operationId": "ingest_style_style_ingest_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exports": {
+   "get": {
+    "summary": "Exports",
+    "description": "列出已经发布导出的文件。",
+    "operationId": "exports_exports_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exports/{filename}": {
+   "get": {
+    "summary": "Download Export",
+    "description": "下载发布导出的 CSV/JSON 文件。",
+    "operationId": "download_export_exports__filename__get",
+    "parameters": [
+     {
+      "name": "filename",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Filename"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ingest": {
+   "post": {
+    "summary": "Ingest",
+    "description": "从所选 RSS 源采集 → 抓全文+分块 → 入候选池（同步接口，保持原行为）。",
+    "operationId": "ingest_ingest_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/IngestReq"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/search": {
+   "post": {
+    "summary": "Search",
+    "description": "关键词 → 排序候选列表。",
+    "operationId": "search_search_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SearchReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/filter": {
+   "post": {
+    "summary": "Filter Articles",
+    "description": "文章池筛选：主题召回后按来源、状态、排除词和重写状态收窄。",
+    "operationId": "filter_articles_filter_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FilterReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/tone/presets": {
+   "get": {
+    "summary": "Tone Presets",
+    "description": "语气库：返回 8 个可见语气预设（含说明、适合场景、提示词片段）。前端只读渲染。",
+    "operationId": "tone_presets_tone_presets_get",
+    "parameters": [
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "zh",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/brand-voices": {
+   "get": {
+    "summary": "Brand Voices",
+    "description": "品牌声音资产列表：每套对应一个样本库（library）。",
+    "operationId": "brand_voices_brand_voices_get",
+    "parameters": [
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "zh",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/brand-voices/{voice_id}": {
+   "get": {
+    "summary": "Brand Voice Detail",
+    "description": "单套品牌声音详情：声音指纹、Do/Don't、标志词汇、样本证据。",
+    "operationId": "brand_voice_detail_brand_voices__voice_id__get",
+    "parameters": [
+     {
+      "name": "voice_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Voice Id"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "zh",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/brand-voices/test": {
+   "post": {
+    "summary": "Brand Voice Test",
+    "description": "测试一段文字与某套品牌声音的贴合度。复用 style_store.search。",
+    "operationId": "brand_voice_test_brand_voices_test_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BrandVoiceTestReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/check": {
+   "post": {
+    "summary": "Human Check",
+    "description": "独立人话检测：写作模型给出自然度、AI 腔风险与逐句改写建议。\n\n声音贴合度复用 style_store 的真实向量检索；响应带 disclaimer，\n明确这是模型的编辑评估，不是第三方 AI 检测器分数。",
+    "operationId": "human_check_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HumanCheckReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/translate": {
+   "post": {
+    "summary": "Translate",
+    "description": "逐句翻译器：打散 AI 句式的可选增强档。往返模式最能打散原句式。",
+    "operationId": "translate_translate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TranslateReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/self-detector/scan": {
+   "post": {
+    "summary": "Self Detector Scan",
+    "description": "自研检测：本地规则引擎（九维）+ 可选的编辑模型建议层。\n\n规则层不依赖任何外部服务，因此没配模型也能返回完整检测结果。",
+    "operationId": "self_detector_scan_self_detector_scan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SelfDetectReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/naturalness": {
+   "post": {
+    "summary": "Naturalness",
+    "description": "本地启发式自然度信号（秒级、零依赖）。用于改写前后即时对比，非 AI 检测器。",
+    "operationId": "naturalness_naturalness_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HumanCheckReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/detector/status": {
+   "get": {
+    "summary": "Detector Status",
+    "description": "本地零样本检测器（Fast-DetectGPT）是否可用。前端据此决定显示与否。",
+    "operationId": "detector_status_detector_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/detector/scan": {
+   "post": {
+    "summary": "Detector Scan",
+    "description": "本地零样本 AI 检测（Fast-DetectGPT analytic）。可用则返回分数，不可用则降级说明。",
+    "operationId": "detector_scan_detector_scan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HumanCheckReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/polish": {
+   "post": {
+    "summary": "Polish",
+    "description": "顺句：翻译后的收尾档，只修时态/语病/翻译腔，保留打散后的句式节奏。",
+    "operationId": "polish_polish_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PolishReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/humanize": {
+   "post": {
+    "summary": "Humanize",
+    "description": "人话改写管线（同步接口）。整条管线要串 4-5 次模型调用，很慢；\n前端默认走 /jobs/humanize 后台任务版，避免长连接被浏览器或代理掐断。",
+    "operationId": "humanize_humanize_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HumanizeReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/humanize/save": {
+   "post": {
+    "summary": "Humanize Save",
+    "description": "把工作台的稿子存为草稿。\n\nsubmit=False 存进草稿箱，submit=True 直接送审。原文一并入池，保证稿子\n永远能追回它是从哪段素材改出来的。",
+    "operationId": "humanize_save_humanize_save_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HumanizeSaveReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/rewrite/brief": {
+   "post": {
+    "summary": "Rewrite Brief",
+    "description": "返回真实发送给后端的草稿要求摘要 + 本次风格匹配预览，用于前端实时预览。\n\n自动识别（输出类型 + 语气库）在这里就完成，并与真正生成时共用同一套\n_plan_context，所以前端预览到的 format/tone 就是生成时实际采用的。",
+    "operationId": "rewrite_brief_rewrite_brief_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RewriteReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/compose": {
+   "post": {
+    "summary": "Compose",
+    "description": "独立 AI 写作（同步接口）。前端一般走 /jobs/compose。",
+    "operationId": "compose_compose_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComposeReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/rewrite": {
+   "post": {
+    "summary": "Rewrite",
+    "description": "对已确认文章进行重写，并保存重写结果（同步接口，保持原行为）。",
+    "operationId": "rewrite_rewrite_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RewriteReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/rewrite/batch": {
+   "post": {
+    "summary": "Rewrite Batch",
+    "operationId": "rewrite_batch_rewrite_batch_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BatchRewriteReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/confirm": {
+   "post": {
+    "summary": "Confirm",
+    "description": "确认选题：存入 saved、回流画像。发布导出只走重写稿审核流程。",
+    "operationId": "confirm_confirm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ignore": {
+   "post": {
+    "summary": "Ignore",
+    "description": "负反馈：标记忽略，后续不再推荐。",
+    "operationId": "ignore_ignore_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IdsReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/platforms": {
+   "get": {
+    "summary": "Platforms List",
+    "operationId": "platforms_list_platforms_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/platforms/check": {
+   "post": {
+    "summary": "Platforms Check",
+    "operationId": "platforms_check_platforms_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlatformCheckReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/matrix": {
+   "post": {
+    "summary": "Jobs Matrix",
+    "operationId": "jobs_matrix_jobs_matrix_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MatrixReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/matrix/save": {
+   "post": {
+    "summary": "Matrix Save",
+    "description": "每个版本存一份草稿；素材只入池一次。路径同 /humanize/save。",
+    "operationId": "matrix_save_matrix_save_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MatrixSaveReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/channels": {
+   "get": {
+    "summary": "Publish Channels",
+    "operationId": "publish_channels_publish_channels_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/channels/{key}": {
+   "put": {
+    "summary": "Publish Channel Save",
+    "operationId": "publish_channel_save_publish_channels__key__put",
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublishChannelReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Publish Channel Delete",
+    "operationId": "publish_channel_delete_publish_channels__key__delete",
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/channels/{key}/test": {
+   "post": {
+    "summary": "Publish Channel Test",
+    "operationId": "publish_channel_test_publish_channels__key__test_post",
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/channels/wechat/cover": {
+   "post": {
+    "summary": "Publish Wechat Cover",
+    "description": "公众号封面：传成永久图片素材，media_id 自动存进账号。",
+    "operationId": "publish_wechat_cover_publish_channels_wechat_cover_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublishCoverReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/status": {
+   "post": {
+    "summary": "Publish Status",
+    "description": "查异步发布的结果（目前只有公众号 freepublish）；查到结果就记进草稿和日志。",
+    "operationId": "publish_status_publish_status_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublishStatusReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish": {
+   "post": {
+    "summary": "Publish To Platform",
+    "operationId": "publish_to_platform_publish_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublishReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/preview": {
+   "post": {
+    "summary": "Publish Preview",
+    "description": "覆盖前先看一眼：目前只有 Shopee（按商品 ID 读原商品名）。",
+    "operationId": "publish_preview_publish_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublishPreviewReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/channels/tiktok/creator-info": {
+   "post": {
+    "summary": "Publish Tiktok Creator Info",
+    "description": "TikTok 直接发布框用：账号昵称、可选可见范围、被关掉的互动、最长视频时长。",
+    "operationId": "publish_tiktok_creator_info_publish_channels_tiktok_creator_info_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/channels/{key}/auth-link": {
+   "get": {
+    "summary": "Publish Auth Link",
+    "description": "生成授权链接（只拼链接/签名，不发请求）：Shopee 店铺授权、抖音用户扫码授权。\n授权后回调地址里带 code，用户把 code 填回设置页，测试连接时换口令。",
+    "operationId": "publish_auth_link_publish_channels__key__auth_link_get",
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key"
+      }
+     },
+     {
+      "name": "redirect",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Redirect"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/lan-url": {
+   "get": {
+    "summary": "Publish Lan Url",
+    "operationId": "publish_lan_url_publish_lan_url_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/publish/handoff": {
+   "post": {
+    "summary": "Publish Handoff",
+    "description": "把这一版文案存 24 小时，返回手机页路径 /m/{token}。",
+    "operationId": "publish_handoff_publish_handoff_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HandoffReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/m/{token}": {
+   "get": {
+    "summary": "Handoff Page",
+    "operationId": "handoff_page_m__token__get",
+    "parameters": [
+     {
+      "name": "token",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/ingest": {
+   "post": {
+    "summary": "Jobs Ingest",
+    "operationId": "jobs_ingest_jobs_ingest_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/IngestReq"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/rewrite": {
+   "post": {
+    "summary": "Jobs Rewrite",
+    "operationId": "jobs_rewrite_jobs_rewrite_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RewriteReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/rewrite/batch": {
+   "post": {
+    "summary": "Jobs Rewrite Batch",
+    "operationId": "jobs_rewrite_batch_jobs_rewrite_batch_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BatchRewriteReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/humanize": {
+   "post": {
+    "summary": "Jobs Humanize",
+    "description": "人话改写的后台任务版：管线要串 4-5 次模型调用，前端默认走这个。",
+    "operationId": "jobs_humanize_jobs_humanize_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HumanizeReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/compose": {
+   "post": {
+    "summary": "Jobs Compose",
+    "operationId": "jobs_compose_jobs_compose_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComposeReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs": {
+   "get": {
+    "summary": "Jobs List",
+    "operationId": "jobs_list_jobs_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jobs/{job_id}": {
+   "get": {
+    "summary": "Jobs Get",
+    "operationId": "jobs_get_jobs__job_id__get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/training/stats": {
+   "get": {
+    "summary": "Training Stats",
+    "description": "训练数据攒了多少。数字全部来自真实的修订日志，没有估算。",
+    "operationId": "training_stats_training_stats_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/usage/summary": {
+   "get": {
+    "summary": "Usage Summary",
+    "operationId": "usage_summary_usage_summary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settings/status": {
+   "get": {
+    "summary": "Settings Status",
+    "description": "设置页数据：只暴露“是否配置 + 末 4 位脱敏”，绝不返回完整密钥。",
+    "operationId": "settings_status_settings_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settings/rewrite": {
+   "get": {
+    "summary": "Get Rewrite Settings",
+    "description": "读取当前重写配置（脱敏）。设置页表单据此回填。",
+    "operationId": "get_rewrite_settings_settings_rewrite_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Put Rewrite Settings",
+    "description": "保存重写配置：写回 .env（原子写、保留其它密钥）并立即对运行时生效。\n\n校验在后端做，不只靠前端。api_key 为空表示保持旧值；返回仍然脱敏。",
+    "operationId": "put_rewrite_settings_settings_rewrite_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RewriteSettingsReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settings/search": {
+   "get": {
+    "summary": "Get Search Settings",
+    "description": "读取外部搜索配置（脱敏）。设置页表单据此回填。",
+    "operationId": "get_search_settings_settings_search_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Put Search Settings",
+    "description": "保存外部搜索配置：原子写回 .env（保留其它密钥）并立即对运行时生效。\n\nprovider 允许置空表示停用；key 为空字符串/None 表示保持旧值。返回仍然脱敏。",
+    "operationId": "put_search_settings_settings_search_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SearchSettingsReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/external/search": {
+   "post": {
+    "summary": "External Search Articles",
+    "description": "按 query 搜外部文章。provider/key 未配置时返回 400，明确提示去设置页配置。",
+    "operationId": "external_search_articles_external_search_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExternalSearchReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/external/feedsearch": {
+   "post": {
+    "summary": "External Feedsearch",
+    "description": "按网站 URL 找 RSS/Atom/JSON feed。\n\n优先用 Feedsearch（免 key）；它被上游人机校验拦截时，回退到本地 feed 发现\n（抓站点 HTML 找 <link> feed），保证“按网站找 RSS”在 feedsearch.dev 不可用时仍可用。",
+    "operationId": "external_feedsearch_external_feedsearch_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedSearchReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/external/import": {
+   "post": {
+    "summary": "External Import",
+    "description": "把选中的外部搜索结果导入候选池：建 Article → enrich 抓全文（失败用 snippet）→ 去重入池。",
+    "operationId": "external_import_external_import_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExternalImportReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/external/add-feed": {
+   "post": {
+    "summary": "External Add Feed",
+    "description": "把 Feedsearch 找到的 feed 加入来源，复用 make_source/写来源逻辑，避免重复。",
+    "operationId": "external_add_feed_external_add_feed_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddFeedReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AddFeedReq": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "max_results": {
+      "type": "integer",
+      "title": "Max Results",
+      "default": 25
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "AddFeedReq"
+   },
+   "BatchRewriteReq": {
+    "properties": {
+     "article_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Article Ids"
+     },
+     "instruction": {
+      "type": "string",
+      "title": "Instruction",
+      "default": "写成一篇中文商业短文草稿，保留事实，不新增原文没有的信息。"
+     },
+     "use_style": {
+      "type": "boolean",
+      "title": "Use Style",
+      "default": true
+     },
+     "style_top_k": {
+      "type": "integer",
+      "title": "Style Top K",
+      "default": 3
+     },
+     "style_min_score": {
+      "type": "number",
+      "title": "Style Min Score",
+      "default": 0.18
+     },
+     "skip_existing": {
+      "type": "boolean",
+      "title": "Skip Existing",
+      "default": true
+     },
+     "style_library": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style Library"
+     },
+     "structured": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StructuredDraftReq"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "article_ids"
+    ],
+    "title": "BatchRewriteReq"
+   },
+   "BrandVoiceTestReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "voice_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice Id"
+     },
+     "lang": {
+      "type": "string",
+      "title": "Lang",
+      "default": "zh"
+     },
+     "top_k": {
+      "type": "integer",
+      "title": "Top K",
+      "default": 5
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "BrandVoiceTestReq",
+    "description": "测试一段文字与某套品牌声音的贴合度。voice_id 为空表示跨全部样本。"
+   },
+   "ComposeReq": {
+    "properties": {
+     "topic": {
+      "type": "string",
+      "title": "Topic"
+     },
+     "notes": {
+      "type": "string",
+      "title": "Notes",
+      "default": ""
+     },
+     "use_style": {
+      "type": "boolean",
+      "title": "Use Style",
+      "default": true
+     },
+     "style_top_k": {
+      "type": "integer",
+      "title": "Style Top K",
+      "default": 3
+     },
+     "style_min_score": {
+      "type": "number",
+      "title": "Style Min Score",
+      "default": 0.18
+     },
+     "style_library": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style Library"
+     },
+     "structured": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StructuredDraftReq"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "topic"
+    ],
+    "title": "ComposeReq",
+    "description": "独立 AI 写作：从主题 + 素材要点生成草稿。\n\n素材要点（notes）是事实边界：给了素材就只用素材里的事实；\n没给素材时允许模型用常识性背景，但必须在 editorial_review_notes\n里列出待人工核实的具体说法，不得伪装成有来源。"
+   },
+   "ConfirmReq": {
+    "properties": {
+     "article_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Article Ids"
+     },
+     "rewrite": {
+      "type": "boolean",
+      "title": "Rewrite",
+      "default": false
+     },
+     "export": {
+      "type": "boolean",
+      "title": "Export",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "article_ids"
+    ],
+    "title": "ConfirmReq"
+   },
+   "DraftApproveReq": {
+    "properties": {
+     "score": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "DraftApproveReq"
+   },
+   "DraftRejectReq": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "title": "Reason",
+      "default": ""
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     }
+    },
+    "type": "object",
+    "title": "DraftRejectReq"
+   },
+   "DraftReviewReq": {
+    "properties": {
+     "score": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "DraftReviewReq"
+   },
+   "DraftUpdateReq": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "content"
+    ],
+    "title": "DraftUpdateReq"
+   },
+   "ExternalImportItem": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "snippet": {
+      "type": "string",
+      "title": "Snippet",
+      "default": ""
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "published_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "ExternalImportItem"
+   },
+   "ExternalImportReq": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ExternalImportItem"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "ExternalImportReq"
+   },
+   "ExternalSearchReq": {
+    "properties": {
+     "query": {
+      "type": "string",
+      "title": "Query"
+     },
+     "topic": {
+      "type": "string",
+      "title": "Topic",
+      "default": "general"
+     },
+     "time_range": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Time Range"
+     },
+     "max_results": {
+      "type": "integer",
+      "title": "Max Results",
+      "default": 10
+     }
+    },
+    "type": "object",
+    "required": [
+     "query"
+    ],
+    "title": "ExternalSearchReq"
+   },
+   "FeedSearchReq": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "FeedSearchReq"
+   },
+   "FilterReq": {
+    "properties": {
+     "query": {
+      "type": "string",
+      "title": "Query",
+      "default": ""
+     },
+     "exclude_keywords": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Exclude Keywords"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "only_new": {
+      "type": "boolean",
+      "title": "Only New",
+      "default": true
+     },
+     "hide_rewritten": {
+      "type": "boolean",
+      "title": "Hide Rewritten",
+      "default": true
+     },
+     "top_n": {
+      "type": "integer",
+      "title": "Top N",
+      "default": 30
+     },
+     "min_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Score"
+     }
+    },
+    "type": "object",
+    "title": "FilterReq"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HandoffReq": {
+    "properties": {
+     "platform": {
+      "type": "string",
+      "title": "Platform"
+     },
+     "version": {
+      "$ref": "#/components/schemas/PublishVersionReq"
+     }
+    },
+    "type": "object",
+    "required": [
+     "platform",
+     "version"
+    ],
+    "title": "HandoffReq"
+   },
+   "HumanCheckReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "lang": {
+      "type": "string",
+      "title": "Lang",
+      "default": "zh"
+     },
+     "voice_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "HumanCheckReq",
+    "description": "独立人话检测：用已配置的写作模型评估一段文本。\n\n结果是模型的编辑评估（自然度、AI 腔风险、改写建议），\n不是第三方 AI 检测器分数——响应里带 disclaimer 讲清楚。"
+   },
+   "HumanizeReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "lang": {
+      "type": "string",
+      "title": "Lang",
+      "default": "zh"
+     },
+     "use_style": {
+      "type": "boolean",
+      "title": "Use Style",
+      "default": false
+     },
+     "style_library": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style Library"
+     },
+     "tone_id": {
+      "type": "string",
+      "title": "Tone Id",
+      "default": ""
+     },
+     "mode": {
+      "type": "string",
+      "title": "Mode",
+      "default": "full"
+     },
+     "translate_direction": {
+      "type": "string",
+      "title": "Translate Direction",
+      "default": "roundtrip"
+     },
+     "keep_terms": {
+      "type": "boolean",
+      "title": "Keep Terms",
+      "default": true
+     },
+     "polish": {
+      "type": "boolean",
+      "title": "Polish",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "HumanizeReq",
+    "description": "人话改写（核心功能）：把 AI 腔文本改写成自然人话。\n\n规则来自 research/ai-humanizer-tests 的实测结论：\n事实锁定 → 自然化改写 → 可选品牌声音/语气修正。\n红线：不承诺“保证去 AI 率”；数字/人名/日期等事实锚点不能丢、不能改。"
+   },
+   "HumanizeSaveReq": {
+    "properties": {
+     "original": {
+      "type": "string",
+      "title": "Original"
+     },
+     "rewritten": {
+      "type": "string",
+      "title": "Rewritten"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "submit": {
+      "type": "boolean",
+      "title": "Submit",
+      "default": false
+     },
+     "article_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Article Id"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "original",
+     "rewritten"
+    ],
+    "title": "HumanizeSaveReq",
+    "description": "把工作台里的稿子存成草稿。\n\nsubmit=False → 存进草稿箱，不进审核队列（\"保存草稿\"）；\nsubmit=True  → 直接送审（\"送审\"）。两者都会把原文入池，保证可溯源。\narticle_id 给出时不再新建来源文章，直接挂到已有文章上。"
+   },
+   "IdsReq": {
+    "properties": {
+     "article_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Article Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "article_ids"
+    ],
+    "title": "IdsReq"
+   },
+   "IngestReq": {
+    "properties": {
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "sources": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sources"
+     }
+    },
+    "type": "object",
+    "title": "IngestReq"
+   },
+   "MatrixReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "platforms": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Platforms"
+     },
+     "voice_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice Id"
+     },
+     "tone_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tone Id"
+     },
+     "output_language": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Output Language"
+     },
+     "requirements": {
+      "type": "string",
+      "title": "Requirements",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "platforms"
+    ],
+    "title": "MatrixReq"
+   },
+   "MatrixSaveReq": {
+    "properties": {
+     "source_text": {
+      "type": "string",
+      "title": "Source Text"
+     },
+     "source_title": {
+      "type": "string",
+      "title": "Source Title",
+      "default": ""
+     },
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/MatrixVersionReq"
+      },
+      "type": "array",
+      "title": "Versions"
+     },
+     "submit": {
+      "type": "boolean",
+      "title": "Submit",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "source_text",
+     "versions"
+    ],
+    "title": "MatrixSaveReq"
+   },
+   "MatrixVersionReq": {
+    "properties": {
+     "platform": {
+      "type": "string",
+      "title": "Platform"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     },
+     "hashtags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hashtags"
+     },
+     "digest": {
+      "type": "string",
+      "title": "Digest",
+      "default": ""
+     },
+     "bullets": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Bullets"
+     },
+     "seo_title": {
+      "type": "string",
+      "title": "Seo Title",
+      "default": ""
+     },
+     "seo_description": {
+      "type": "string",
+      "title": "Seo Description",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "platform",
+     "body"
+    ],
+    "title": "MatrixVersionReq"
+   },
+   "PasteArticleReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "url": {
+      "type": "string",
+      "title": "Url",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "PasteArticleReq",
+    "description": "粘贴文章入池：正文必填，标题/链接选填。\n\n入池后直接标记“已确认”，走与文章池完全相同的 brief/重写管线——\n预览即生成，不为粘贴路径单开一套逻辑。"
+   },
+   "PlatformCheckReq": {
+    "properties": {
+     "platform": {
+      "type": "string",
+      "title": "Platform"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "body": {
+      "type": "string",
+      "title": "Body",
+      "default": ""
+     },
+     "hashtags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hashtags"
+     },
+     "digest": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Digest"
+     },
+     "bullets": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bullets"
+     },
+     "seo_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seo Title"
+     },
+     "seo_description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seo Description"
+     }
+    },
+    "type": "object",
+    "required": [
+     "platform"
+    ],
+    "title": "PlatformCheckReq"
+   },
+   "PolishReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "lang": {
+      "type": "string",
+      "title": "Lang",
+      "default": "zh"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "PolishReq",
+    "description": "顺句：只修时态、语病、翻译腔，不重组句式、不换词、不改事实。\n\n用在逐句翻译之后——翻译打散了 AI 的规整节奏，polish 把生硬的翻译腔\n顺成通顺人话，但刻意保留打散后的句子结构（否则又顺回 AI 腔）。"
+   },
+   "PublishChannelReq": {
+    "properties": {
+     "creds": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Creds"
+     }
+    },
+    "type": "object",
+    "title": "PublishChannelReq"
+   },
+   "PublishCoverReq": {
+    "properties": {
+     "filename": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Filename"
+     },
+     "data_b64": {
+      "type": "string",
+      "maxLength": 14000000,
+      "title": "Data B64"
+     }
+    },
+    "type": "object",
+    "required": [
+     "filename",
+     "data_b64"
+    ],
+    "title": "PublishCoverReq"
+   },
+   "PublishMediaReq": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "maxLength": 16,
+      "title": "Type",
+      "default": ""
+     },
+     "urls": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 35,
+      "title": "Urls"
+     },
+     "cover_index": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cover Index"
+     }
+    },
+    "type": "object",
+    "title": "PublishMediaReq"
+   },
+   "PublishOptionsReq": {
+    "properties": {
+     "privacy_level": {
+      "type": "string",
+      "maxLength": 32,
+      "title": "Privacy Level",
+      "default": ""
+     },
+     "allow_comment": {
+      "type": "boolean",
+      "title": "Allow Comment",
+      "default": false
+     },
+     "allow_duet": {
+      "type": "boolean",
+      "title": "Allow Duet",
+      "default": false
+     },
+     "allow_stitch": {
+      "type": "boolean",
+      "title": "Allow Stitch",
+      "default": false
+     },
+     "brand_organic": {
+      "type": "boolean",
+      "title": "Brand Organic",
+      "default": false
+     },
+     "brand_content": {
+      "type": "boolean",
+      "title": "Brand Content",
+      "default": false
+     },
+     "music_confirmed": {
+      "type": "boolean",
+      "title": "Music Confirmed",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "PublishOptionsReq"
+   },
+   "PublishPreviewReq": {
+    "properties": {
+     "platform": {
+      "type": "string",
+      "title": "Platform"
+     },
+     "target": {
+      "$ref": "#/components/schemas/PublishTargetReq"
+     }
+    },
+    "type": "object",
+    "required": [
+     "platform",
+     "target"
+    ],
+    "title": "PublishPreviewReq"
+   },
+   "PublishReq": {
+    "properties": {
+     "platform": {
+      "type": "string",
+      "title": "Platform"
+     },
+     "mode": {
+      "type": "string",
+      "title": "Mode",
+      "default": ""
+     },
+     "version": {
+      "$ref": "#/components/schemas/PublishVersionReq"
+     },
+     "draft_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Draft Id"
+     },
+     "media": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PublishMediaReq"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "target": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PublishTargetReq"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "options": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PublishOptionsReq"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "platform",
+     "version"
+    ],
+    "title": "PublishReq"
+   },
+   "PublishStatusReq": {
+    "properties": {
+     "platform": {
+      "type": "string",
+      "title": "Platform"
+     },
+     "remote_id": {
+      "type": "string",
+      "title": "Remote Id"
+     },
+     "draft_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Draft Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "platform",
+     "remote_id"
+    ],
+    "title": "PublishStatusReq"
+   },
+   "PublishTargetReq": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "maxLength": 32,
+      "title": "Item Id",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "PublishTargetReq"
+   },
+   "PublishVersionReq": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "body": {
+      "type": "string",
+      "title": "Body",
+      "default": ""
+     },
+     "hashtags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hashtags"
+     },
+     "digest": {
+      "type": "string",
+      "title": "Digest",
+      "default": ""
+     },
+     "bullets": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Bullets"
+     },
+     "seo_title": {
+      "type": "string",
+      "title": "Seo Title",
+      "default": ""
+     },
+     "seo_description": {
+      "type": "string",
+      "title": "Seo Description",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "PublishVersionReq"
+   },
+   "RewriteReq": {
+    "properties": {
+     "article_id": {
+      "type": "string",
+      "title": "Article Id"
+     },
+     "instruction": {
+      "type": "string",
+      "title": "Instruction",
+      "default": "写成一篇中文草稿，保留事实，不新增原文没有的信息。"
+     },
+     "use_style": {
+      "type": "boolean",
+      "title": "Use Style",
+      "default": true
+     },
+     "style_top_k": {
+      "type": "integer",
+      "title": "Style Top K",
+      "default": 3
+     },
+     "style_min_score": {
+      "type": "number",
+      "title": "Style Min Score",
+      "default": 0.18
+     },
+     "style_library": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style Library"
+     },
+     "structured": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StructuredDraftReq"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "article_id"
+    ],
+    "title": "RewriteReq"
+   },
+   "RewriteSettingsReq": {
+    "properties": {
+     "enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Enabled"
+     },
+     "base_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Url"
+     },
+     "api_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Api Key"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "temperature": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Temperature"
+     },
+     "timeout_seconds": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Timeout Seconds"
+     },
+     "max_tokens": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Tokens"
+     }
+    },
+    "type": "object",
+    "title": "RewriteSettingsReq",
+    "description": "设置页保存重写配置。所有字段可选：只更新明确给出的字段。\n\napi_key 为空字符串/None 表示“保持旧值”；只有明确传非空字符串才替换。"
+   },
+   "SearchReq": {
+    "properties": {
+     "keywords": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Keywords"
+     },
+     "top_n": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Top N"
+     },
+     "min_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "keywords"
+    ],
+    "title": "SearchReq"
+   },
+   "SearchSettingsReq": {
+    "properties": {
+     "provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Provider"
+     },
+     "tavily_api_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tavily Api Key"
+     },
+     "brave_api_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brave Api Key"
+     }
+    },
+    "type": "object",
+    "title": "SearchSettingsReq",
+    "description": "设置页保存外部搜索配置。provider 可置空（停用）；key 为空表示保持旧值。"
+   },
+   "SelfDetectReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "lang": {
+      "type": "string",
+      "title": "Lang",
+      "default": "auto"
+     },
+     "voice_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice Id"
+     },
+     "use_model": {
+      "type": "boolean",
+      "title": "Use Model",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "SelfDetectReq",
+    "description": "自研检测请求。\n\nuse_model=False 时只跑本地规则引擎（零外部调用、秒级返回），\n用于前端改写过程中的即时复检；默认 True 会额外让编辑模型写替换句。"
+   },
+   "SourceReq": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "max_results": {
+      "type": "integer",
+      "title": "Max Results",
+      "default": 25
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "SourceReq"
+   },
+   "SourceSearchReq": {
+    "properties": {
+     "query": {
+      "type": "string",
+      "title": "Query"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit",
+      "default": 8
+     },
+     "max_results": {
+      "type": "integer",
+      "title": "Max Results",
+      "default": 25
+     }
+    },
+    "type": "object",
+    "required": [
+     "query"
+    ],
+    "title": "SourceSearchReq"
+   },
+   "StructuredDraftReq": {
+    "properties": {
+     "format": {
+      "type": "string",
+      "title": "Format",
+      "default": "auto"
+     },
+     "audience": {
+      "type": "string",
+      "title": "Audience",
+      "default": ""
+     },
+     "angle": {
+      "type": "string",
+      "title": "Angle",
+      "default": ""
+     },
+     "tone": {
+      "type": "string",
+      "title": "Tone",
+      "default": "auto"
+     },
+     "tone_id": {
+      "type": "string",
+      "title": "Tone Id",
+      "default": ""
+     },
+     "length": {
+      "type": "string",
+      "title": "Length",
+      "default": "600-900 中文字符"
+     },
+     "output_fields": {
+      "type": "string",
+      "title": "Output Fields",
+      "default": ""
+     },
+     "output_language": {
+      "type": "string",
+      "title": "Output Language",
+      "default": "zh"
+     }
+    },
+    "type": "object",
+    "title": "StructuredDraftReq"
+   },
+   "TranslateReq": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "direction": {
+      "type": "string",
+      "title": "Direction",
+      "default": "roundtrip"
+     },
+     "keep_terms": {
+      "type": "boolean",
+      "title": "Keep Terms",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "TranslateReq",
+    "description": "逐句翻译器（去 AI 腔的可选增强档）。\n\n核心：一句一句独立直译，故意不顾上下文与时态——这样会打散 AI 生成\n文本特有的流畅句式与规整节奏（研究结论：回译/翻译派生文本对中文检测\n尤其有效）。英文专有名词按 keep_terms 保留原文不翻。\n\ndirection:\n  zh2en  中文逐句 → 英文\n  en2zh  英文逐句 → 中文\n  roundtrip  中文 → 英文 → 中文（一次往返，最能打散原句式）"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "_note": "SYNTHETIC：给合成玩具语料手写的玩具答案，只用于 --synthetic 演练和单元测试，和真实语料无关，不是评测标注。",
+ "version": 1,
+ "synthetic": true,
+ "labels": {
+  "dup": {
+   "dup|syn-01|syn-02": {"label": "same"},
+   "dup|syn-01|syn-03": {"label": "same"},
+   "dup|syn-02|syn-03": {"label": "same"},
+   "dup|syn-01|syn-04": {"label": "different"},
+   "dup|syn-03|syn-04": {"label": "different"},
+   "dup|syn-05|syn-06": {"label": "different"},
+   "dup|syn-05|syn-07": {"label": "same"},
+   "dup|syn-06|syn-07": {"label": "different"},
+   "dup|syn-09|syn-10": {"label": "different"},
+   "dup|syn-11|syn-12": {"label": "same"},
+   "dup|syn-13|syn-14": {"label": "same"},
+   "dup|syn-08|syn-11": {"label": "different"},
+   "dup|syn-08|syn-15": {"label": "different"},
+   "dup|syn-02|syn-04": {"label": "unsure"}
+  },
+  "topic": {
+   "sq01|syn-01": {"label": "relevant"},
+   "sq01|syn-02": {"label": "relevant"},
+   "sq01|syn-03": {"label": "relevant"},
+   "sq01|syn-04": {"label": "relevant"},
+   "sq01|syn-12": {"label": "not_relevant"},
+   "sq01|syn-05": {"label": "not_relevant"},
+   "sq02|syn-09": {"label": "relevant"},
+   "sq02|syn-10": {"label": "relevant"},
+   "sq02|syn-15": {"label": "relevant"},
+   "sq02|syn-08": {"label": "not_relevant"},
+   "sq02|syn-06": {"label": "unsure"},
+   "sq03|syn-11": {"label": "relevant"},
+   "sq03|syn-12": {"label": "relevant"},
+   "sq03|syn-08": {"label": "relevant"},
+   "sq03|syn-01": {"label": "not_relevant"}
+  },
+  "style": {
+   "s01|syn-15": {"label": "similar"},
+   "s01|syn-12": {"label": "not_similar"},
+   "s01|syn-09": {"label": "not_similar"},
+   "s02|syn-10": {"label": "similar"},
+   "s02|syn-15": {"label": "not_similar"},
+   "s02|syn-01": {"label": "not_similar"}
+  }
+ }
+}
