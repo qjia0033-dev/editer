@@ -105,6 +105,7 @@ docker compose up -d --build
 | [Make.com 和 LangGraph 怎么选](docs/bmi/make-vs-langgraph.md) | 作业原型和这个版本差在哪、各自适合什么阶段 |
 | [评测报告](docs/bmi/evaluation-report.md) | 每个指标怎么测、测到哪一步 |
 | [部署手册](docs/bmi/deployment-guide.md) | 本机和 Docker Compose 两种跑法、账号、备份、排错 |
+| [用户手册](docs/bmi/user-manual.md) | 给编辑和审稿人：每天怎么采集、走流程、审稿、导出和发布 |
 | [录屏操作手册](docs/bmi/demo-runbook.md) | 录演示视频：准备、每一幕点哪里、会看到什么 |
 | [检索评测说明](evaluation/README.md) | 语料、标注、实验脚本 |
 

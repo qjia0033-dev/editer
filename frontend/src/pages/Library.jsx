@@ -167,7 +167,7 @@ export default function Library() {
             {list.length ? list.map((x) => (
               <div key={x.id} className={`arow ${selectedId === x.id ? "sel" : ""}`} onClick={() => setSelectedId(x.id)}>
                 <div className="at">{clip(x.title || t("(无标题)"), 96)}</div>
-                <div className="am"><span>{x.source || "—"}</span><span>{relTime(x.published_at)}</span><ArticlePill a={x} /></div>
+                <div className="am"><span>{t(x.source || "—")}</span><span>{relTime(x.published_at)}</span><ArticlePill a={x} /></div>
                 <div className="ax">{clip(x.summary || "", 150)}</div>
               </div>
             )) : <Empty title={t("没有符合条件的文章")} sub={t("换个筛选条件，或先去来源管理采集。")} />}
@@ -182,7 +182,7 @@ export default function Library() {
             <>
               <div style={{ fontSize: 20, fontWeight: 740, lineHeight: 1.35, letterSpacing: "-.2px" }}>{a.title || t("(无标题)")}</div>
               <div className="xs faint" style={{ display: "flex", gap: 12, flexWrap: "wrap", margin: "9px 0 14px" }}>
-                <span>{a.source || "—"}</span><span>{fmtDate(a.published_at)}</span>
+                <span>{t(a.source || "—")}</span><span>{fmtDate(a.published_at)}</span>
                 <span>{num((a.full_text || "").length)} {t("字符")}</span>
                 {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer">{t("原文链接 ↗")}</a>}
               </div>

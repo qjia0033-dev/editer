@@ -16,13 +16,14 @@ export function usePublishChannels() {
 export function PublishAccounts() {
   const [channels, load] = usePublishChannels();
   const [open, setOpen] = useState("");
-  const list = (channels || []).filter((c) => c.supported);
+  // 编辑部只发 WordPress；其他平台的发布器代码还在，只是这里不列出来
+  const list = (channels || []).filter((c) => c.supported && c.key === "website");
   return (
-    <Panel title={t("发布账号")} sub={tf("{n} 个平台", "{n} platforms", { n: list.length })} flush>
+    <Panel title={t("发布账号")} sub="WordPress" flush>
       {!channels ? <div className="pb"><Loading /></div> : list.map((c) => (
         <div key={c.key} className="pub-row">
           <div className="pub-head">
-            <b>{c.name}</b>
+            <b>{t(c.name)}</b>
             <span className="spacer" />
             {c.connected
               ? <Pill kind={c.account ? "green" : "amber"}>{c.account || t("已保存，未测试")}</Pill>
@@ -64,7 +65,7 @@ function ChannelForm({ c, onChanged }) {
   return (
     <form className="pub-form" onSubmit={save} autoComplete="off">
       {c.fields.map((f) => (
-        <Field key={f.name} label={f.label + (f.required ? "" : t("（选填）"))} hint={f.help}>
+        <Field key={f.name} label={t(f.label) + (f.required ? "" : t("（选填）"))} hint={t(f.help)}>
           <input type={f.secret ? "password" : "text"} value={form[f.name]} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
             placeholder={f.secret && c.values?.[f.name] ? tf("不变（{k}）", "Unchanged ({k})", { k: c.values[f.name] }) : f.placeholder} />
         </Field>

@@ -173,8 +173,8 @@ export default function Settings() {
             <div className="kv"><span className="k">{t("向量后端")}</span><span className="v">{core.status?.vector_backend || "local"}</span></div>
             <div className="kv"><span className="k">{t("RSS 来源")}</span><span className="v">{tf("{a} · 失败 {b}", "{a} · {b} failing", { a: num(src.total || 0), b: num(src.failing || 0) })}</span></div>
             <div className="kv"><span className="k">{t("草稿")}</span><span className="v">{tf("草稿箱 {a} · 待审 {b} · 已发布 {c}", "inbox {a} · in review {b} · published {c}", { a: num(ds.unsubmitted || 0), b: num(ds.pending_review || 0), c: num(ds.published || 0) })}</span></div>
-            <div className="kv"><span className="k">{t("发布方式")}</span><span className="v">{t("导出 CSV / JSON；10 个平台可走官方接口，小红书/抖音/TikTok 可扫码发到手机")}</span></div>
-            <div className="hint">{t("只有点「发到…」才会发，没有定时或生成完自动发。")}</div>
+            <div className="kv"><span className="k">{t("发布方式")}</span><span className="v">{t("审核通过的稿子可以导出 CSV / JSON，也可以发到 WordPress")}</span></div>
+            <div className="hint">{t("没审核通过的稿子发不出去；同一篇稿子不会重复发。")}</div>
           </Panel>
 
           <Panel title={t("外部搜索说明")}>

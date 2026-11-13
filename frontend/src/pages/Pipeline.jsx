@@ -25,7 +25,7 @@ STEP_LABEL.workflow = "工作流";
 const STATUS = {
   running: ["amber", "进行中"], waiting_duplicate: ["blue", "等重复确认"], waiting_review: ["blue", "等审核"],
   failed: ["red", "失败，等处理"], interrupted: ["red", "被打断，等处理"], stopped: ["", "已停止"],
-  dropped: ["", "判定重复"], rejected: ["red", "退回"], approved: ["green", "审核通过"], published: ["green", "已发布"],
+  dropped: ["", "判定重复"], rejected: ["red", "已退回"], approved: ["green", "审核通过"], published: ["green", "已发布"],
 };
 const KIND = { error: "red", retry: "amber", flag: "amber", decision: "blue", done: "green" };
 const LIVE = new Set(["running"]);
@@ -84,6 +84,9 @@ export default function Pipeline() {
   const candidates = useMemo(() => (core.articles?.articles || [])
     .filter((a) => a.status !== "ignored" && !a.has_rewrite && !busyArticles.has(a.id))
     .sort((a, b) => (a.status === "saved" ? 0 : 1) - (b.status === "saved" ? 0 : 1)), [core.articles, busyArticles]);
+  // 从文章库带过来的那篇（比如之前判过重复、现在想重新开始的）不在候选里，也要显示在下拉框里
+  const handed = form.article_id && !candidates.some((a) => a.id === form.article_id)
+    ? (core.articles?.articles || []).find((a) => a.id === form.article_id) || null : null;
   const titleOf = useCallback((id) => (core.articles?.articles || []).find((x) => x.id === id)?.title || "", [core.articles]);
 
   async function act(label, fn) {
@@ -130,6 +133,7 @@ export default function Pipeline() {
               <Field label={t("文章")}>
                 <select value={form.article_id} onChange={(e) => setForm({ ...form, article_id: e.target.value })}>
                   <option value="">{candidates.length ? t("选一篇") : t("没有可用的文章")}</option>
+                  {handed && <option value={handed.id}>{handed.possible_duplicate_of?.length ? "⚠ " : ""}{clip(handed.title, 70)}</option>}
                   {candidates.map((a) => <option key={a.id} value={a.id}>{a.possible_duplicate_of?.length ? "⚠ " : ""}{clip(a.title, 70)}</option>)}
                 </select>
               </Field>
@@ -261,12 +265,13 @@ function RunDetail({ run, busy, act }) {
             <div>
               <div className="pl-title">{title}</div>
               <div className="pl-meta">
-                {source?.source && <span>{source.source}</span>}
+                {source?.source && <span>{t(source.source)}</span>}
                 {article.words ? <span>{tf("{n} 字", "{n} words", { n: en() ? article.words : article.chars })}</span> : null}
                 <span>{run.options?.output_language === "zh" ? "→ 中文" : "→ English"}</span>
                 {run.created_by && <span>{tf("{u} 开始", "started by {u}", { u: run.created_by })}</span>}
                 <span>{relTime(run.created_at)}</span>
                 <span className="mono">{run.run_id}</span>
+                {st.publish?.url && <a href={st.publish.url} target="_blank" rel="noopener noreferrer">{t("看发布的文章")} ↗</a>}
               </div>
             </div>
             <StatusPill s={run.status} />
@@ -411,17 +416,16 @@ function Graph({ run, st }) {
 }
 
 /* ------------------------------------------------------------------ 原文 vs 稿子 */
-// 数字：12、18%、1,200、3.5。只是高亮给人看；真正的核对在后端 fact_check.py（按数值比，1 billion = 10 亿）
+// 数字：12、18%、1,200、3.5。只是标出来方便人对照，不在这里判断对错：
+// 真正的核对在后端 fact_check.py（按数值比，1 billion = 10 亿；发布日期写的电头也算有出处），不合格的稿子进不了审核。
 const NUM_RE = /\d(?:[\d,]*\d)?(?:\.\d+)?%?/g;  // 结尾的逗号（"2019,"）不算进数字
-const norm = (x) => x.replace(/,/g, "");
 
-function Highlighted({ text, known }) {
+function Highlighted({ text }) {
   const parts = [];
   let last = 0;
   for (const m of text.matchAll(NUM_RE)) {
     if (m.index > last) parts.push(text.slice(last, m.index));
-    const ok = !known || known.has(norm(m[0])) || known.has(norm(m[0]).replace(/%$/, ""));
-    parts.push(<mark key={m.index} className={ok ? "num" : "num new"}>{m[0]}</mark>);
+    parts.push(<mark key={m.index} className="num">{m[0]}</mark>);
     last = m.index + m[0].length;
   }
   parts.push(text.slice(last));
@@ -430,10 +434,8 @@ function Highlighted({ text, known }) {
 
 function Compare({ source, draft, hz, view, setView, finished }) {
   const srcText = source?.full_text || source?.summary || "";
-  const known = useMemo(() => new Set([...srcText.matchAll(NUM_RE)]
-    .flatMap((m) => [norm(m[0]), norm(m[0]).replace(/%$/, "")])), [srcText]);
   return (
-    <Panel title={t("原文和稿子")} sub={t("数字都标出来了：稿子里的每个数字都能在原文里找到")}>
+    <Panel title={t("原文和稿子")} sub={t("数字都标出来了，方便对照；系统已核对过，稿子里没有原文以外的数字")}>
       <div className="pl-compare">
         <div>
           <div className="pl-colh">{tf("原文", "Source")}{source?.url && <a href={source.url} target="_blank" rel="noopener noreferrer"> ↗</a>}</div>
@@ -451,7 +453,7 @@ function Compare({ source, draft, hz, view, setView, finished }) {
           {draft ? (
             <div className="pl-text">
               <div className="pl-dtitle">{draft.title}</div>
-              <Highlighted text={(hz && view === "humanized" && draft.status !== "approved" && draft.status !== "published") ? hz.text : (draft.content || "")} known={known} />
+              <Highlighted text={(hz && view === "humanized" && draft.status !== "approved" && draft.status !== "published") ? hz.text : (draft.content || "")} />
             </div>
           ) : <div className="pl-text faint">{finished ? t("这条流程没有生成稿子。") : t("改写完成后显示在这里。")}</div>}
         </div>

@@ -439,7 +439,6 @@ select { cursor: pointer; appearance: none; -webkit-appearance: none; padding-ri
 .pl-text { white-space: pre-wrap; font-size: 13.5px; line-height: 1.75; color: var(--text); max-height: 420px; overflow: auto; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
 .pl-dtitle { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px; white-space: normal; }
 mark.num { background: var(--baby-3); color: var(--deep); border-radius: 4px; padding: 0 3px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--baby-2); }
-mark.num.new { background: var(--red-bg); color: var(--red); box-shadow: inset 0 0 0 1px var(--red-bd); }
 .pl-evidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 1760px) { .pl-evidence { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pl-evidence .panel .pb { padding-top: 10px; }

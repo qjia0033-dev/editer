@@ -44,7 +44,7 @@
 - 右边流程图从左到右一格一格变成打勾：Load article → Dedup → House-style examples → Rewrite → Checks，最后停在「Human review」（深蓝、闪动）。真实模型约 6–10 秒。
 - 往下看：
   - 「Review this draft」：要重点看的地方（没有就写 Nothing flagged）。
-  - 「Source vs draft」：左边原文、右边稿子，所有数字都标成浅蓝。稿子里出现原文没有的数字会标红；校验已经保证这种稿子出不来，所以正常情况下看不到红色。
+  - 「Source vs draft」：左边原文、右边稿子，所有数字都标成浅蓝，方便对照。后端已经核对过，稿子里没有原文以外的数字，不合格的稿子进不了审核。
   - 四张证据卡：Dedup（库里有没有相似文章）、Style examples（用了哪几篇范文、相似度）、Checks（原文和稿子各有几个数字、事实锚点、第一次输出有没有被打回）、Cost（Token、模型耗时、这篇花了多少钱）。
   - 「Steps」：每一步的时间线。
 - 回到审核卡片，打个星，点「Approve」。状态变成 Approved，流程图全部打勾。

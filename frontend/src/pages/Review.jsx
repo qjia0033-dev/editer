@@ -81,7 +81,7 @@ export default function Review() {
               <div key={d.id} className={`arow ${selectedId === d.id ? "sel" : ""}`} onClick={() => setSelectedId(d.id)}>
                 <div className="at">{clip(d.title || t("(无标题)"), 80)}</div>
                 <div className="am">
-                  <span>{d.source || "—"}</span><span>{relTime(d.updated_at)}</span>
+                  <span>{t(d.source || "—")}</span><span>{relTime(d.updated_at)}</span>
                   <StatusPill s={d.status} />
                   {d.submitted === false && <Pill>{t("未送审")}</Pill>}
                   {d.quality?.self_detect_score != null && (
@@ -92,7 +92,7 @@ export default function Review() {
                   {d.review_score != null && <span className="tag">★ {d.review_score}/5</span>}
                 </div>
               </div>
-            )) : <Empty title={t("没有草稿")} sub={t("在写作工作台生成或保存草稿后会出现在这里。")} />}
+            )) : <Empty title={t("没有草稿")} sub={t("编辑部流程里生成的稿子会出现在这里。")} />}
           </div>
         </Panel>
 
@@ -152,7 +152,7 @@ export default function Review() {
               {approved.map((d) => (
                 <div className="qitem" key={d.id}>
                   <div className="qx"><div className="qt">{d.title}</div>
-                    <div className="qm"><span>{d.source || "—"}</span><span>{relTime(d.approved_at || d.updated_at)}</span></div></div>
+                    <div className="qm"><span>{t(d.source || "—")}</span><span>{relTime(d.approved_at || d.updated_at)}</span></div></div>
                   <div className="qa">
                     <Btn sm onClick={() => setSelectedId(d.id)}>{t("查看")}</Btn>
                     <Btn kind="primary" sm onClick={() => act(() => api.publishDraft(d.id), t("已发布并导出"))}>{t("发布并导出")}</Btn>

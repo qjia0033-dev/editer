@@ -52,15 +52,15 @@ export default function Voice() {
     <div className="stack">
       <div>
         <p className="sm muted" style={{ margin: 0, lineHeight: 1.65, maxWidth: 800 }}>
-          {t("导入你满意的代表作，系统会确定性地蒸馏出可读的写作身份：句长节奏、标点习惯、高频词、开头方式、语气。 改写时只学语气与节奏，绝不借用样本里的事实。")}
+          {t("放几篇编辑部自己的范文，系统会从里面量出写法：句子多长、怎么开头、常用哪些词、什么语气。改写时只学写法，不借用范文里的事实。")}
         </p>
       </div>
 
       <div className="split">
         <div className="stack">
-          <Panel title={t("声音列表")} sub={voices ? String(voices.length) : ""} flush>
+          <Panel title={t("风格库列表")} sub={voices ? String(voices.length) : ""} flush>
             {voices === null && <div style={{ padding: 16 }}><Loading /></div>}
-            {voices?.length === 0 && <Empty title={t("还没有品牌声音")} sub={t("用右侧的导入功能加入你的代表作。")} />}
+            {voices?.length === 0 && <Empty title={t("还没有风格库")} sub={t("用右侧的导入功能放几篇编辑部的范文。")} />}
             {voices?.map((x) => (
               <div key={x.id} className={`arow ${selected === x.id ? "sel" : ""}`} onClick={() => setSelected(x.id)}>
                 <div className="at">{x.name}</div>
@@ -73,11 +73,11 @@ export default function Voice() {
             ))}
           </Panel>
 
-          <Panel title={t("导入代表作")}>
+          <Panel title={t("导入范文")}>
             <Field label={t("RSS 地址或网站")} hint={t("会抓取该来源的文章作为风格样本，只学写法不学事实。")}>
               <input type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://example.com/feed" />
             </Field>
-            <Field label={t("声音名称（选填）")}>
+            <Field label={t("风格库名称（选填）")}>
               <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t("留空自动识别")} />
             </Field>
             <Field label={t("最多导入篇数")}>
@@ -88,7 +88,7 @@ export default function Voice() {
         </div>
 
         <div className="stack">
-          {!v ? <Panel><Empty title={t("选择一套品牌声音")} sub={t("左侧列表点开查看写作身份与样本。")} /></Panel> : (
+          {!v ? <Panel><Empty title={t("选择一个风格库")} sub={t("左侧点开，看这个库的写法画像和范文。")} /></Panel> : (
             <>
               <Panel title={v.name} sub={v.version} right={<Pill kind={READY[v.readiness?.level] || ""}>{v.readiness?.label_zh}</Pill>}>
                 <div className="kv"><span className="k">{t("用途")}</span><span className="v">{v.purpose}</span></div>
@@ -106,7 +106,7 @@ export default function Voice() {
               </Panel>
 
               {detail?.profile && (
-                <Panel title={t("声音画像")} sub={t("从样本确定性蒸馏")}>
+                <Panel title={t("写法画像")} sub={t("从样本确定性蒸馏")}>
                   <div className="sm faint" style={{ lineHeight: 1.75, marginBottom: 10 }}>{detail.profile_summary}</div>
                   <div className="kv"><span className="k">{t("平均句长")}</span><span className="v">{detail.profile.avg_sentence_length}</span></div>
                   <div className="kv"><span className="k">{t("平均段长")}</span><span className="v">{detail.profile.avg_paragraph_length}</span></div>
