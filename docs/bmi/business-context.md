@@ -28,7 +28,7 @@ BMI（Business Media International）是马来西亚的中小企业媒体，旗�
 | Fragmented AI use | ChatGPT 和生图工具各用各的，没接进 CMS |
 | No reusable memory | 查重和风格参考全凭个人判断，没有可复用的库 |
 | Scaling pressure | 高峰期人手、质量、时效同时吃紧 |
-| Governance gap | 需要人工审核、来源可追溯、成本可控 |
+| Governance gap | AI 产出需要人工审核，但缺少成体系的管控，带来质量、合规和成本风险 |
 
 另外，编辑把稿子贴进公网 AI，有知识产权外泄的风险。
 
