@@ -1,7 +1,7 @@
 """登录、角色权限、审计日志。
 
 AUTH_MODE=off（默认）：本机单人使用，不用登录，所有请求都当成本机管理员 local；局域网限制照旧（security.py）。
-AUTH_MODE=on（Docker Compose 部署时打开）：除健康检查、登录接口、前端静态文件和「发到手机」页以外，
+AUTH_MODE=on（Docker Compose 部署时打开）：除健康检查、登录接口和前端静态文件以外，
   每个接口都要带 `Authorization: Bearer <token>`；token 由 POST /auth/login 换取，默认 12 小时过期。
 
 角色（高的包含低的）：
@@ -38,7 +38,6 @@ _RANK = {r: i for i, r in enumerate(ROLES)}
 
 # 不用登录就能访问的接口
 PUBLIC = {("GET", "/health"), ("POST", "/auth/login"), ("GET", "/auth/status")}
-_HANDOFF = re.compile(r"^/m/[^/]+$")
 
 # (方法, 路径正则, 需要的角色)。没列到的接口：登录了就行（editor）。按顺序取第一个匹配的。
 RULES: tuple[tuple[str, re.Pattern, str], ...] = tuple((m, re.compile(p), r) for m, p, r in (
@@ -246,7 +245,7 @@ async def auth_guard(request: Request, call_next):
         if method not in ("GET", "HEAD", "OPTIONS") and _is_api(request):
             audit(LOCAL_USER, method, path, response.status_code)
         return response
-    if method == "OPTIONS" or (method, path) in PUBLIC or _HANDOFF.match(path) or not _is_api(request):
+    if method == "OPTIONS" or (method, path) in PUBLIC or not _is_api(request):
         return await call_next(request)
     user = user_for_token(_bearer(request))
     if user is None:

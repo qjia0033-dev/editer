@@ -1,9 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api, runJob } from "../api.js";
 import { useApp } from "../App.jsx";
-import { Btn, Empty, Field, Loading, Panel, Stat, clip, fmtDate, num, relTime, useToast } from "../components/ui.jsx";
-import { ArticlePill } from "./Workbench.jsx";
+import { Btn, Empty, Field, Loading, Panel, Pill, Stat, clip, fmtDate, num, relTime, useToast } from "../components/ui.jsx";
 import { t, tf } from "../i18n.js";
+
+function ArticlePill({ a }) {
+  if (a.in_draft) return <Pill kind="violet">{t("已入草稿")}</Pill>;
+  if (a.has_rewrite) return <Pill kind="violet">{t("已改写")}</Pill>;
+  if (a.status === "saved") return <Pill kind="green">{t("已确认")}</Pill>;
+  if (a.status === "ignored") return <Pill>{t("已忽略")}</Pill>;
+  return <Pill kind="blue">{t("待处理")}</Pill>;
+}
 
 export default function Library() {
   const { core, reload, trackJob, navigate } = useApp();

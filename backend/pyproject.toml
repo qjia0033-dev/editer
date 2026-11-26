@@ -1,6 +1,6 @@
 # 只放工具配置；依赖见 requirements.txt / requirements-dev.txt
 [project]
-name = "renhua-backend"
+name = "newsroom-backend"
 version = "0.1.0"
 requires-python = ">=3.11"  # Dockerfile 用 python:3.11-slim；3.11 和 3.14 都跑过全部测试
 

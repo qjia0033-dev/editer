@@ -14,8 +14,6 @@ const STEPS = [
   { id: "retrieve_style", label: "找风格样例", icon: "book" },
   { id: "generate", label: "改写", icon: "spark" },
   { id: "validate", label: "核对", icon: "shield" },
-  { id: "detect_ai_tone", label: "AI 腔检测", icon: "scan" },
-  { id: "humanize", label: "去 AI 腔", icon: "wand", branch: true },
   { id: "human_review", label: "人工审核", icon: "person", human: true },
   { id: "publish", label: "发布", icon: "send", optional: true },
 ];
@@ -54,7 +52,7 @@ export default function Pipeline() {
   const [stats, setStats] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [run, setRun] = useState(null);
-  const [form, setForm] = useState({ source: "library", article_id: "", title: "", text: "", lang: "en", humanize: "auto",
+  const [form, setForm] = useState({ source: "library", article_id: "", title: "", text: "", lang: "en",
     publish: "", mode: "draft", fault: "" });
   const [faultsOn, setFaultsOn] = useState(false);
   const [busy, setBusy] = useState("");
@@ -112,7 +110,7 @@ export default function Pipeline() {
         articleId = p.article.id;
       } else if (picked && picked.status === "new") await api.confirm([picked.id]);  // 后端只接已确认的文章
       return api.startWorkflow({
-      article_id: articleId, output_language: form.lang, humanize: form.humanize,
+      article_id: articleId, output_language: form.lang,
       ...(form.publish ? { publish_platform: form.publish, publish_mode: form.mode } : {}),
       ...(f ? { faults: { [f[0]]: f[1] } } : {}),
       });
@@ -149,13 +147,6 @@ export default function Pipeline() {
               <Field label={t("稿子语言")}>
                 <select value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value })}>
                   <option value="en">English</option><option value="zh">中文</option>
-                </select>
-              </Field>
-              <Field label={t("去 AI 腔")}>
-                <select value={form.humanize} onChange={(e) => setForm({ ...form, humanize: e.target.value })}>
-                  <option value="auto">{t("AI 腔分数高才做（≥ 32）")}</option>
-                  <option value="always">{t("总是做")}</option>
-                  <option value="never">{t("不做")}</option>
                 </select>
               </Field>
               <Field label={t("审核通过后")}>
@@ -239,10 +230,7 @@ function RunDetail({ run, busy, act }) {
   const [source, setSource] = useState(null);
   const [note, setNote] = useState("");
   const [score, setScore] = useState("");
-  const hz = st.humanized && st.humanized.ok ? st.humanized : null;
-  const [version, setVersion] = useState(hz ? "humanized" : "model");
-
-  useEffect(() => { setNote(""); setScore(""); setVersion(hz ? "humanized" : "model"); }, [run.run_id, run.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setNote(""); setScore(""); }, [run.run_id, run.status]);
   useEffect(() => { api.article(run.article_id).then((r) => setSource(r.article || r)).catch(() => setSource(null)); }, [run.article_id]);
   useEffect(() => {
     if (!draftId) { setDraft(null); return; }
@@ -250,7 +238,7 @@ function RunDetail({ run, busy, act }) {
   }, [draftId, run.status]);
 
   const decide = (decision) => act(decision, () => api.decideWorkflow(run.run_id, {
-    decision, note, ...(score ? { score: Number(score) } : {}), ...(decision === "approve" && hz ? { version } : {}),
+    decision, note, ...(score ? { score: Number(score) } : {}),
   }));
   const article = st.article || {};
   const title = article.title || source?.title || run.article_id;
@@ -310,14 +298,6 @@ function RunDetail({ run, busy, act }) {
           <div className="dq">{t("审核这篇稿子")}</div>
           {attention.length ? <ul className="attn">{attention.map((a) => <li key={a}>{a}</li>)}</ul>
             : <div className="sm faint" style={{ marginBottom: 8 }}>{t("没有需要特别注意的地方。")}</div>}
-          {hz && (
-            <div style={{ margin: "4px 0 10px" }}>
-              <Seg value={version} onChange={setVersion} options={[
-                ["humanized", tf("用去 AI 腔版（{n} 分）", "Use humanized (AI-tone {n})", { n: hz.score_after })],
-                ["model", tf("用模型初稿（{n} 分）", "Use model draft (AI-tone {n})", { n: hz.score_before })],
-              ]} />
-            </div>
-          )}
           <div className="pl-review">
             <textarea placeholder={t("意见（退回时必填）")} value={note} onChange={(e) => setNote(e.target.value)} />
             <select value={score} onChange={(e) => setScore(e.target.value)} aria-label={t("评分（可选）")}>
@@ -333,7 +313,7 @@ function RunDetail({ run, busy, act }) {
         </div>
       )}
 
-      {(draft || source) && <Compare source={source} draft={draft} hz={hz} view={version} setView={setVersion} finished={!LIVE.has(run.status) && !run.status.startsWith("waiting") && !["failed", "interrupted"].includes(run.status)} />}
+      {(draft || source) && <Compare source={source} draft={draft} finished={!LIVE.has(run.status) && !run.status.startsWith("waiting") && !["failed", "interrupted"].includes(run.status)} />}
       <Evidence st={st} metrics={run.metrics} />
       <Timeline events={run.events} />
     </div>
@@ -349,12 +329,9 @@ const GLYPH = {
   spark: <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5 10.1 12.8 4.5 10.9 10.1 9Z" />,
   shield: <path d="M12 3.5 19 6v6c0 4-3 7-7 8.5C8 19 5 16 5 12V6Z M9 12l2 2 4-4" />,
   send: <path d="M4 12 20 4l-5 16-3-7Z M12 13l8-9" />,
-  scan: <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8 M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8 M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16 M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16 M7.5 12h9" />,
-  wand: <path d="m5 19 10-10 M14 4.5v2 M18.5 9h-2 M17.2 6.8l1.4-1.4 M12 9l3 3" />,
 };
 
-function nodeState(run, id, evs, st) {
-  if (id === "humanize" && st?.ai_tone && !st.ai_tone.will_humanize) return "skip";
+function nodeState(run, id, evs) {
   if (run.current_node === id) {
     if (run.status === "failed" || run.status === "interrupted") return "bad";
     if (run.status !== "stopped") return "cur";
@@ -375,11 +352,6 @@ function nodeNote(id, run, st, evs) {
     case "validate": return st.checks ? tf("{n} 个数字", "{n} figures", { n: st.checks.numbers_in_draft }) : "";
     case "human_review": return st.review ? (st.review.by || "") : run.status === "waiting_review" ? t("等你") : "";
     case "publish": return st.publish ? (st.publish.duplicate ? t("没有重复发") : t("已发出")) : "";
-    case "detect_ai_tone": return st.ai_tone ? tf("{n} 分", "score {n}", { n: st.ai_tone.score }) : "";
-    case "humanize":
-      if (st.ai_tone && !st.ai_tone.will_humanize) return t("跳过");
-      if (st.humanized) return st.humanized.ok ? `${st.humanized.score_before} → ${st.humanized.score_after}` : t("没成功");
-      return "";
     default: return "";
   }
 }
@@ -389,17 +361,14 @@ function Graph({ run, st }) {
   const steps = STEPS.filter((s) => !s.optional
     || (s.id === "duplicate_gate" && (st.duplicates || []).length)
     || (s.id === "publish" && run.options?.publish_platform));
-  // 老的流程没有 AI 腔这两步：不显示，免得看起来像没跑
-  const hasTone = evs.some((e) => e.node === "detect_ai_tone") || ["running", "waiting_duplicate"].includes(run.status);
-  const shown = steps.filter((x) => hasTone || !["detect_ai_tone", "humanize"].includes(x.id));
   return (
     <div className="pl-graph">
-      {shown.map((s, i) => {
-        const state = nodeState(run, s.id, evs, st);
+      {steps.map((s, i) => {
+        const state = nodeState(run, s.id, evs);
         return (
           <React.Fragment key={s.id}>
             {i > 0 && <span className={`pl-edge ${state !== "todo" ? "on" : ""}`} />}
-            <div className={`pl-node ${state} ${s.human ? "human" : ""} ${s.branch ? "branch" : ""}`}>
+            <div className={`pl-node ${state} ${s.human ? "human" : ""}`}>
               <span className="pl-ico">
                 {state === "done" ? <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 12.5 4 4 8-9" /></svg>
                   : state === "bad" ? <b>!</b>
@@ -432,7 +401,7 @@ function Highlighted({ text }) {
   return <>{parts}</>;
 }
 
-function Compare({ source, draft, hz, view, setView, finished }) {
+function Compare({ source, draft, finished }) {
   const srcText = source?.full_text || source?.summary || "";
   return (
     <Panel title={t("原文和稿子")} sub={t("数字都标出来了，方便对照；系统已核对过，稿子里没有原文以外的数字")}>
@@ -444,16 +413,11 @@ function Compare({ source, draft, hz, view, setView, finished }) {
         <div>
           <div className="pl-colh" style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span>{t("稿子")}{draft && <span className="faint"> · {draft.model}</span>}</span>
-            {hz && draft && draft.status !== "approved" && draft.status !== "published" && (
-              <span style={{ marginLeft: "auto", textTransform: "none", letterSpacing: 0 }}>
-                <Seg value={view} onChange={setView} options={[["humanized", t("去 AI 腔版")], ["model", t("模型初稿")]]} />
-              </span>
-            )}
           </div>
           {draft ? (
             <div className="pl-text">
               <div className="pl-dtitle">{draft.title}</div>
-              <Highlighted text={(hz && view === "humanized" && draft.status !== "approved" && draft.status !== "published") ? hz.text : (draft.content || "")} />
+              <Highlighted text={draft.content || ""} />
             </div>
           ) : <div className="pl-text faint">{finished ? t("这条流程没有生成稿子。") : t("改写完成后显示在这里。")}</div>}
         </div>
@@ -491,21 +455,6 @@ function Evidence({ st, metrics }) {
                 {checks.reasked_reason ? t("被打回重做 1 次") : t("直接通过")}</span></div>
             {checks.reasked_reason && <div className="xs faint" style={{ marginTop: 4 }}>{checks.reasked_reason}</div>}
             <div className="pl-chips">{(checks.fact_anchors || []).slice(0, 6).map((a) => <span key={a} className="tag">{clip(a, 40)}</span>)}</div>
-          </>
-        ) : <div className="sm faint">—</div>}
-      </Panel>
-      <Panel title={t("AI 腔")} sub={st.ai_tone ? tf("阈值 {n}", "threshold {n}", { n: st.ai_tone.threshold }) : ""}>
-        {st.ai_tone ? (
-          <>
-            <div className="kv"><span className="k">{t("模型初稿")}</span>
-              <span className="v">{st.ai_tone.score} · {st.ai_tone.risk}</span></div>
-            {st.humanized?.ok && <div className="kv"><span className="k">{t("去 AI 腔版")}</span>
-              <span className="v" style={{ color: "var(--green)" }}>{st.humanized.score_after} · {st.humanized.risk_after}</span></div>}
-            {st.humanized && !st.humanized.ok && <div className="xs" style={{ color: "var(--amber)", marginTop: 4 }}>{t("去 AI 腔没成功，只有模型初稿")}</div>}
-            {(st.ai_tone.top_hits || []).slice(0, 3).map((h, i) => (
-              <div key={i} className="pl-hit"><b>{en() ? h.label_en : h.label}</b> {clip(h.quote, 90)}</div>
-            ))}
-            {!(st.ai_tone.top_hits || []).length && <div className="sm faint" style={{ marginTop: 6 }}>{t("没有命中模板化的句子。")}</div>}
           </>
         ) : <div className="sm faint">—</div>}
       </Panel>

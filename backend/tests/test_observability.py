@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _TMP = tempfile.mkdtemp(prefix="obs-test-")
 _BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _name in ("LOCAL_STORE_PATH", "STYLE_STORE_PATH", "DRAFT_STORE_PATH", "JOB_STORE_PATH",
-              "SOURCE_HEALTH_PATH", "USAGE_STORE_PATH", "PUBLISH_ACCOUNTS_PATH", "HANDOFF_PATH"):
+              "SOURCE_HEALTH_PATH", "USAGE_STORE_PATH", "PUBLISH_ACCOUNTS_PATH"):
     os.environ.setdefault(_name, os.path.join(_TMP, _name.lower() + ".json"))
 os.environ.setdefault("EDIT_LOG_PATH", os.path.join(_TMP, "edit_log.jsonl"))
 os.environ.setdefault("PUBLISH_LOG_PATH", os.path.join(_TMP, "publish_log.jsonl"))
@@ -66,7 +66,7 @@ RAISERS = {
     "service": lambda: (_ for _ in ()).throw(ServiceError("重写 API 还没配置", 400)),
     "service_llm": _service_from_llm,
     "http_service": _http_from_service,
-    "publish": lambda: (_ for _ in ()).throw(PublishError("Facebook 发帖失败（500）", 502)),
+    "publish": lambda: (_ for _ in ()).throw(PublishError("WordPress 发布失败（500）", 502)),
     "llm": lambda: (_ for _ in ()).throw(LLMError("模型服务出错（418），请稍后再试")),
     "llm_timeout": lambda: (_ for _ in ()).throw(LLMTimeout.after(30)),
     "llm_rate": lambda: (_ for _ in ()).throw(LLMRateLimited()),
@@ -141,7 +141,7 @@ def test_request_id_on_errors(client):
     ("service", 400, "service_error", "重写 API 还没配置"),
     ("service_llm", 502, "llm_timeout", "模型超时：等了 5 秒还没返回，稍后再试或在设置里换个快一点的模型"),
     ("http_service", 400, "service_error", "这篇文章没有可重写的正文"),
-    ("publish", 502, "publish_error", "Facebook 发帖失败（500）"),
+    ("publish", 502, "publish_error", "WordPress 发布失败（500）"),
     ("llm", 502, "llm_error", "模型服务出错（418），请稍后再试"),
     ("llm_timeout", 502, "llm_timeout", "模型超时：等了 30 秒还没返回，稍后再试或在设置里换个快一点的模型"),
     ("llm_rate", 502, "llm_rate_limited", LLMRateLimited.default_message),
@@ -246,12 +246,12 @@ def test_redact_patterns(monkeypatch):
 def test_main_app_wiring():
     """真实应用：响应带 X-Request-ID；ServiceError 转出来的 400 带统一错误体；参数校验 422 不变。"""
     c = TestClient(main.app)
-    r = c.post("/jobs/matrix", json={"text": "太短了", "platforms": ["wechat"]},
+    r = c.post("/jobs/rewrite/batch", json={"article_ids": []},
                headers={"X-Request-ID": "main-req-0000001"})
-    assert r.status_code == 400 and "太短" in r.json()["detail"]
-    assert r.json()["error"] == {"type": "service_error", "request_id": "main-req-0000001"}
+    assert r.status_code == 400 and "请选择" in r.json()["detail"]
+    assert r.json()["error"] == {"type": "bad_request", "request_id": "main-req-0000001"}
     assert r.headers["x-request-id"] == "main-req-0000001"
-    r = c.post("/jobs/matrix", json={"platforms": "nope"})
+    r = c.post("/jobs/rewrite/batch", json={"article_ids": "nope"})
     assert r.status_code == 422 and isinstance(r.json()["detail"], list)
     assert r.json()["error"]["type"] == "validation_error"
     r = c.get("/no-such-path")

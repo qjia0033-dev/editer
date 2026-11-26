@@ -6,7 +6,7 @@
 
 规矩：
 - 第三方文章全文只落在 evaluation/data/（已 gitignore），永远不进仓库。
-- 用自己的 UA（renhua-eval-corpus/1.0，不冒充浏览器，不带个人联系方式）请求 robots.txt、RSS 和正文。
+- 用自己的 UA（newsroom-eval-corpus/1.0，不冒充浏览器，不带个人联系方式）请求 robots.txt、RSS 和正文。
 - 只抓 robots.txt 允许的地址：通配规则、本工具的 UA、Claude 系爬虫（ClaudeBot / anthropic-ai /
   Claude-User）任何一个被禁就跳过；robots.txt 里写明禁止数据挖掘的整站跳过。
 - 不自动跟跳转：每一跳（含跨域名跳转）都重新过 robots.txt 和节流。
@@ -40,7 +40,7 @@ DEFAULT_FEEDS = ROOT / "evaluation" / "feeds.yaml"
 # 旧选文库 store.json 的位置因机器而异：用 --store 或环境变量 EVAL_STORE_PATH 给，都没有就跳过导入
 DEFAULT_STORE = Path(os.environ["EVAL_STORE_PATH"]) if os.environ.get("EVAL_STORE_PATH") else None
 # 本工具自己的 UA：如实说明是谁，不冒充浏览器
-CORPUS_UA = "renhua-eval-corpus/1.0"
+CORPUS_UA = "newsroom-eval-corpus/1.0"
 MAX_REDIRECTS = 5
 
 # 不读开发者的 .env：建语料用不到任何密钥

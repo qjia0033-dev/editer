@@ -1,15 +1,6 @@
 """BMI 编辑部工作流：LangGraph 状态图。
 
-    START → 读文章 → 查重 ─┬─(疑似重复)→ 重复确认（人）─┬─(继续)→ 找风格样例
-                         └──────────(没有重复)─────────┘            │
-                                                                    ↓
-          END ←(退回)─ 人工审核 ←─┬─ AI 腔检测 ←── 核对 ←── 改写（临时故障自动重试）
-                         ↑     └(分数高)→ 去 AI 腔（人话改写）─┐
-                         └──────────────────────────────────┘
-                         │(通过)
-                         ↓
-                 要发布？──是──→ 发布到 WordPress（防重复）→ END
-                         └─否─→ END
+    读文章 → 查重（必要时由编辑确认）→ 检索风格 → 改写 → 数字核对 → 人工审稿 → 可选 WordPress 发布
 
 每一步的状态都存进检查点（app/db.py 的 checkpointer），所以：
 - 人工节点用 interrupt() 停下，等编辑在工作台拍板后用 Command(resume=...) 接着跑；
@@ -72,9 +63,7 @@ class EditorialState(TypedDict, total=False):
     checks: dict             # 数字核对、事实锚点、提示词版本、模型
     attention: list          # 审核时要重点看的地方（中文）
     attention_en: list       # 同上，英文
-    ai_tone: dict            # 自研检测：分数、风险档、命中的句子、阈值、要不要去 AI 腔
-    humanized: dict          # 去 AI 腔的结果：另一版正文、前后分数；ok=False 时是没成功的原因
-    review: dict             # decision / by / note / score / version
+    review: dict             # decision / by / note / score
     publish: dict
     outcome: str             # dropped / rejected / approved / published
 
@@ -286,117 +275,15 @@ def validate(s: EditorialState) -> dict:
     return {"checks": checks, "attention": attention, "attention_en": attention_en}
 
 
-def humanize_threshold() -> int:
-    """AI 腔分数到这个值就自动去 AI 腔。默认 32：自研检测英文的中风险线
-    （2026-08 标定：模型写的英文平均 36.9 分，人写的最高 45；阈值 32 上 AI 命中 80%、人写误报 5%）。"""
-    try:
-        return int(os.getenv("WORKFLOW_HUMANIZE_AT", "32"))
-    except ValueError:
-        return 32
-
-
-def _tone_summary(scan: dict) -> dict:
-    hits = [{"rule": h.get("rule"), "label": h.get("rule_label"), "label_en": h.get("rule_label_en"),
-             "severity": h.get("severity"), "quote": (h.get("quote") or "")[:220]} for h in (scan.get("hits") or [])[:4]]
-    return {"score": scan.get("ai_pattern_score", 0), "risk": scan.get("risk_level", ""),
-            "naturalness": scan.get("naturalness_pct"), "rule_hits": scan.get("rule_hits") or {}, "top_hits": hits}
-
-
-def detect_ai_tone(s: EditorialState) -> dict:
-    """AI 腔检测：用自研规则引擎给稿子打分（本地规则，不调模型、不花钱）。分数决定要不要去 AI 腔。"""
-    from .. import self_detector
-    draft = app_state.draft_store.get(s["draft_id"]) or {}
-    lang = (s.get("options") or {}).get("output_language") or "en"
-    tone = _tone_summary(self_detector.scan(draft.get("content", ""), lang))
-    mode = (s.get("options") or {}).get("humanize") or "auto"
-    cut = humanize_threshold()
-    tone["threshold"] = cut
-    tone["mode"] = mode
-    go = mode == "always" or (mode == "auto" and tone["score"] >= cut)
-    tone["will_humanize"] = go
-    if go:
-        why_zh = "设置为总是去 AI 腔" if mode == "always" else f"达到 {cut} 分"
-        why_en = "set to always humanize" if mode == "always" else f"at or above {cut}"
-        events.emit(s["run_id"], "detect_ai_tone", "flag", f"AI 腔 {tone['score']} 分（{tone['risk']}），{why_zh}，下一步去 AI 腔",
-                    tone, en=f"AI-tone score {tone['score']} ({tone['risk']}), {why_en}; humanizing next")
-    else:
-        why_zh = "设置为不去 AI 腔" if mode == "never" else f"低于 {cut} 分"
-        why_en = "humanize turned off" if mode == "never" else f"below {cut}"
-        events.emit(s["run_id"], "detect_ai_tone", "done", f"AI 腔 {tone['score']} 分（{tone['risk']}），{why_zh}，跳过去 AI 腔",
-                    tone, en=f"AI-tone score {tone['score']} ({tone['risk']}), {why_en}; skipping humanize")
-    out: dict[str, Any] = {"ai_tone": tone}
-    if not go and tone["score"] >= cut:   # 分数高但设置成不去 AI 腔：提醒审稿人
-        out["attention"] = list(s.get("attention") or []) + [f"AI 腔 {tone['score']} 分，偏模板化，重点看开头和结尾"]
-        out["attention_en"] = list(s.get("attention_en") or []) + [
-            f"AI-tone score {tone['score']}: reads templated; check the opening and ending"]
-    return out
-
-
-def _add_attention(s: EditorialState, zh: str, en: str) -> dict:
-    return {"attention": list(s.get("attention") or []) + [zh], "attention_en": list(s.get("attention_en") or []) + [en]}
-
-
-def humanize(s: EditorialState) -> dict:
-    """去 AI 腔：调用人话改写管线（往返翻译打散 → 轻度顺句 → 按检测命中逐句改），生成另一版给审稿人选。
-
-    这是锦上添花的一步：临时故障照常自动重试；其他失败不卡流程，保留原稿进审核，并在审核时提示。
-    出来的稿子再拿原文（含发布日期）做一次数字核对，多出原文没有的数字就整版丢掉。
-    """
-    from .. import fact_check, self_detector
-    from ..schemas.texttools import HumanizeReq
-    from ..services.humanize import _perform_humanize
-    from ..services.rewrite_parse import published_date_words
-
-    run_id = s["run_id"]
-    opts = s.get("options") or {}
-    lang = opts.get("output_language") or "en"
-    draft = app_state.draft_store.get(s["draft_id"]) or {}
-    text = draft.get("content", "")
-    events.emit(run_id, "humanize", "attempt", "调用人话改写去 AI 腔", en="Running the humanize pipeline")
-    req = HumanizeReq(text=text, lang=lang, mode="full", translate_direction="roundtrip", keep_terms=True,
-                      polish=True, use_style=bool(opts.get("style_library")), style_library=opts.get("style_library"))
-    try:
-        with faults.active(run_id):
-            out = _perform_humanize(req)
-    except ServiceError as e:
-        if isinstance(e.__cause__, _TRANSIENT_LLM):
-            what = _LLM_EN.get(type(e.__cause__), "temporary model failure")
-            events.emit(run_id, "humanize", "retry", f"临时故障：{e}", en=f"Transient failure: {what}")
-            raise TransientError(str(e), en=what) from e
-        events.emit(run_id, "humanize", "flag", f"去 AI 腔没成功，保留原稿进审核：{e}",
-                    en="Humanize did not succeed; the model draft goes to review unchanged")
-        return {"humanized": {"ok": False, "reason": str(e)[:300]},
-                **_add_attention(s, "去 AI 腔没成功，只有模型初稿一版", "Humanize failed; only the model draft is available")}
-    new_text = str(out.get("rewritten_text") or "").strip()
-    article = app_state.store.get_article(s["article_id"]) or {}
-    reference = _source_text(article) + "\n" + published_date_words(article.get("published_at"))
-    invented = fact_check.compare(reference, new_text)["new"]
-    if invented:
-        events.emit(run_id, "humanize", "flag", "去 AI 腔版本出现了原文没有的数字，整版丢掉：" + "、".join(invented[:5]),
-                    en="The humanized version introduced figures not in the source; discarded")
-        return {"humanized": {"ok": False, "reason": "invented figures: " + ", ".join(invented[:5])},
-                **_add_attention(s, "去 AI 腔那版多出了原文没有的数字，已丢掉", "The humanized version added figures and was discarded")}
-    after = _tone_summary(self_detector.scan(new_text, lang))
-    before = (s.get("ai_tone") or {}).get("score")
-    hz = {"ok": True, "text": new_text, "score_before": before, "score_after": after["score"],
-          "risk_after": after["risk"], "top_hits_after": after["top_hits"],
-          "steps": [st.get("name") for st in out.get("steps") or []],
-          "words_before": len(text.split()), "words_after": len(new_text.split())}
-    events.emit(run_id, "humanize", "done", f"去 AI 腔完成：AI 腔 {before} → {after['score']} 分，审核时二选一",
-                {"score_before": before, "score_after": after["score"]},
-                en=f"Humanized: AI-tone score {before} → {after['score']}; reviewer picks a version")
-    return {"humanized": hz, **_add_attention(
-        s, f"有两版可选：去 AI 腔版 {after['score']} 分，模型初稿 {before} 分",
-        f"Two versions: humanized (AI-tone {after['score']}) and model draft (AI-tone {before}); pick one")}
-
-
 def human_review(s: EditorialState) -> dict:
     """人工节点：编辑通过或退回。interrupt 之前不做任何写操作（恢复时这个节点会从头再跑一遍）。"""
-    hz = s.get("humanized") or {}
-    answer = interrupt({"type": "review", "question": "审核这篇稿子", "draft_id": s.get("draft_id", ""),
-                        "attention": s.get("attention", []), "checks": s.get("checks", {}),
-                        "versions": ["model", "humanized"] if hz.get("ok") else ["model"]})
-    answer = answer or {}
+    prompt = {"type": "review", "question": "审核这篇稿子", "draft_id": s.get("draft_id", ""),
+              "attention": s.get("attention", []), "checks": s.get("checks", {})}
+    answer = interrupt(prompt) or {}
+    # An approval saved by an earlier release could select a different text, even with a null selector.
+    # A new interrupt requires a decision on the currently displayed draft before it can be sent.
+    if answer.get("decision") == "approve" and "version" in answer and answer["version"] != "model":
+        answer = interrupt({**prompt, "question": "请重新核对当前显示的草稿，再决定是否签发。"}) or {}
     decision = answer.get("decision")
     if decision not in ("approve", "reject"):
         raise StepFailed("审核只能选「通过」或「退回」", en="Review accepts only approve or reject")
@@ -406,15 +293,8 @@ def human_review(s: EditorialState) -> dict:
         raise StepFailed("草稿不存在", en="Draft not found")
     score = answer.get("score")
     note = (answer.get("note") or "").strip()
-    # 去 AI 腔做过的话，审稿人二选一；选了去 AI 腔那版，先把草稿正文换掉（草稿库会记一次编辑历史）再通过
-    version = answer.get("version") or ("humanized" if hz.get("ok") else "model")
-    if version == "humanized" and not hz.get("ok"):
-        raise StepFailed("这篇没有可用的去 AI 腔版本", en="There is no humanized version for this draft")
     from ..services.drafts import _log_review
     try:
-        if decision == "approve" and version == "humanized" and draft.get("content") != hz.get("text"):
-            app_state.draft_store.update(draft_id, content=hz["text"])
-            draft = app_state.draft_store.get(draft_id) or draft
         if decision == "approve" and draft.get("status") not in ("approved", "published"):
             _log_review(draft_id, "approve", score, note)
             app_state.draft_store.approve(draft_id, score=score, note=note)
@@ -424,13 +304,11 @@ def human_review(s: EditorialState) -> dict:
     except ValueError as e:
         raise StepFailed(str(e), en="Could not record the review decision") from e
     by = answer.get("by", "")
-    review = {"decision": decision, "by": by, "note": note, "score": score, "version": version}
+    review = {"decision": decision, "by": by, "note": note, "score": score}
     verb_en = "approved" if decision == "approve" else "rejected"
-    which_zh = "（用去 AI 腔版）" if decision == "approve" and version == "humanized" else ""
-    which_en = " the humanized version" if decision == "approve" and version == "humanized" else ""
     events.emit(s["run_id"], "human_review", "decision",
-                ("审核通过" if decision == "approve" else "退回") + which_zh + (f"：{note}" if note else ""), review,
-                en=f"{by or 'Reviewer'} {verb_en}{which_en}" + (f": {note}" if note else ""))
+                ("审核通过" if decision == "approve" else "退回") + (f"：{note}" if note else ""), review,
+                en=f"{by or 'Reviewer'} {verb_en}" + (f": {note}" if note else ""))
     out: dict[str, Any] = {"review": review}
     if decision == "reject":
         out["outcome"] = "rejected"
@@ -481,10 +359,6 @@ def after_duplicate_gate(s: EditorialState) -> str:
     return END if s.get("duplicate_decision") == "stop" else "retrieve_style"
 
 
-def after_tone(s: EditorialState) -> str:
-    return "humanize" if (s.get("ai_tone") or {}).get("will_humanize") else "human_review"
-
-
 def after_review(s: EditorialState) -> str:
     if (s.get("review") or {}).get("decision") != "approve":
         return END
@@ -499,8 +373,6 @@ def build_graph(checkpointer):
     g.add_node("retrieve_style", retrieve_style)
     g.add_node("generate", generate, retry_policy=retry_policy())
     g.add_node("validate", validate)
-    g.add_node("detect_ai_tone", detect_ai_tone)
-    g.add_node("humanize", humanize, retry_policy=retry_policy())
     g.add_node("human_review", human_review)
     g.add_node("publish", publish, retry_policy=retry_policy())
     g.add_edge(START, "load_article")
@@ -509,9 +381,7 @@ def build_graph(checkpointer):
     g.add_conditional_edges("duplicate_gate", after_duplicate_gate, ["retrieve_style", END])
     g.add_edge("retrieve_style", "generate")
     g.add_edge("generate", "validate")
-    g.add_edge("validate", "detect_ai_tone")
-    g.add_conditional_edges("detect_ai_tone", after_tone, ["humanize", "human_review"])
-    g.add_edge("humanize", "human_review")
+    g.add_edge("validate", "human_review")
     g.add_conditional_edges("human_review", after_review, ["publish", END])
     g.add_edge("publish", END)
     return g.compile(checkpointer=checkpointer)
@@ -520,10 +390,10 @@ def build_graph(checkpointer):
 NODE_LABELS = {
     "load_article": "读文章", "check_duplicates": "查重", "duplicate_gate": "重复确认（人）",
     "retrieve_style": "找风格样例", "generate": "改写", "validate": "核对",
-    "human_review": "人工审核", "publish": "发布", "detect_ai_tone": "AI 腔检测", "humanize": "去 AI 腔",
+    "human_review": "人工审核", "publish": "发布",
 }
 NODE_LABELS_EN = {
     "load_article": "Load article", "check_duplicates": "Dedup", "duplicate_gate": "Duplicate check (human)",
     "retrieve_style": "House-style examples", "generate": "Rewrite", "validate": "Checks",
-    "human_review": "Human review", "publish": "Publish", "detect_ai_tone": "AI-tone check", "humanize": "Humanize",
+    "human_review": "Human review", "publish": "Publish",
 }

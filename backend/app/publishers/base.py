@@ -5,21 +5,16 @@
 """
 from __future__ import annotations
 
-import contextvars
 import html
 import ipaddress
 import logging
 import re
 import socket
 from typing import Protocol
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.connection import HTTPSConnection
-from urllib3.connectionpool import HTTPSConnectionPool
 
-from .. import platforms as platforms_mod
 
 log = logging.getLogger("publishers")
 
@@ -27,8 +22,6 @@ SESSION = requests.Session()
 TIMEOUT = 30
 MODES = ("draft", "publish")
 
-# 下载用户给的媒体链接时打开：在真正连上的 IP 上再查一次公网（见 _GuardedHTTPSConnection）
-_PUBLIC_ONLY = contextvars.ContextVar("publish_public_only", default=False)
 
 
 class PublishError(Exception):
@@ -51,13 +44,9 @@ class Publisher(Protocol):
     def publish(self, version: dict, creds: dict, mode: str) -> dict: ...
 
 
-def field(name, label, *, secret=False, required=True, placeholder="", help="", keep=False):
-    """keep=True：自动填的非密钥字段（如授权换到的 open_id），保存时留空 = 沿用旧值。"""
-    out = {"name": name, "label": label, "secret": secret, "required": required,
-           "placeholder": placeholder, "help": help}
-    if keep:
-        out["keep"] = True
-    return out
+def field(name, label, *, secret=False, required=True, placeholder="", help=""):
+    return {"name": name, "label": label, "secret": secret, "required": required,
+            "placeholder": placeholder, "help": help}
 
 
 MODE_LABELS = {"draft": "存草稿", "publish": "直接发布"}
@@ -82,13 +71,9 @@ class BasePublisher:
             raise PublishError(f"{self.name}还缺：" + "、".join(missing), 400)
         return out
 
-    def result(self, mode, remote_id, url=None, raw_status="", note="", creds_update=None):
-        """creds_update：要写回账号存储的字段（比如自动取到的 URN），路由层负责保存。"""
-        out = {"ok": True, "mode": mode, "remote_id": str(remote_id or ""), "url": url,
-               "raw_status": raw_status, "note": note}
-        if creds_update:
-            out["creds_update"] = creds_update
-        return out
+    def result(self, mode, remote_id, url=None, raw_status="", note=""):
+        return {"ok": True, "mode": mode, "remote_id": str(remote_id or ""), "url": url,
+                "raw_status": raw_status, "note": note}
 
 
 # ---------------------------------------------------------------- HTTP
@@ -150,27 +135,6 @@ def http_error(name: str, status: int, detail: str = "", secrets=()) -> PublishE
 
 # ---------------------------------------------------------------- 内容转换
 
-def clean_tags(version: dict, platform_key: str) -> list[str]:
-    spec = platforms_mod.PLATFORMS.get(platform_key) or {}
-    return platforms_mod._clean_tags(version.get("hashtags") or [], spec.get("tags_style", "hash"))
-
-
-def clean_bullets(version: dict) -> list[str]:
-    return platforms_mod._clean_bullets(version.get("bullets") or [])
-
-
-def social_text(version: dict, platform_key: str, tags: list[str] | None = None) -> str:
-    """社媒纯文本：正文 + 卖点（• 开头）+ 话题标签。"""
-    text = (version.get("body") or "").strip()
-    bullets = clean_bullets(version)
-    if bullets:
-        text += "\n\n" + "\n".join("• " + b for b in bullets)
-    tags = clean_tags(version, platform_key) if tags is None else tags
-    if tags:
-        text += "\n\n" + " ".join(tags)
-    return text
-
-
 _H_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 _LI_RE = re.compile(r"^\s*(?:[-*•·]|\d+[.、)])\s+(.*)$")
 _BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
@@ -219,16 +183,11 @@ def md_to_html(text: str) -> str:
     return "\n".join(out)
 
 
-def bullets_html(bullets: list[str]) -> str:
-    if not bullets:
-        return ""
-    return "<ul>" + "".join(f"<li>{_inline(b)}</li>" for b in bullets) + "</ul>"
-
-
 def article_html(version: dict) -> str:
-    """文章类平台正文：Markdown 正文 + 卖点列表。"""
-    parts = [md_to_html(version.get("body") or ""), bullets_html(clean_bullets(version))]
-    return "\n".join(p for p in parts if p)
+    body = md_to_html(version.get("body") or "")
+    bullets = [re.sub(r"^[\s•·\-\*–—]+", "", item).strip() for item in version.get("bullets") or []]
+    items = "".join(f"<li>{_inline(item)}</li>" for item in bullets if item)
+    return "\n".join(part for part in (body, f"<ul>{items}</ul>" if items else "") if part)
 
 
 def plain_digest(version: dict, limit: int = 120) -> str:
@@ -278,133 +237,3 @@ def check_public_https(url: str, name: str = "网址", allow_query: bool = False
     if not addrs or any(_bad_ip(a) for a in addrs):
         raise PublishError(f"{name}不能指向本机或内网", 400)
     return url
-
-
-class _GuardedHTTPSConnection(HTTPSConnection):
-    """防 DNS 重绑定：check_public_https 解析一次，真正连接时又解析一次，两次可能不同。
-    所以下载媒体时在连上之后、发请求之前，按对端 IP 再查一遍。
-    走代理（隧道）时对端是代理本身，查不了：代理环境变量会绕过这层检查。"""
-
-    def _new_conn(self):
-        sock = super()._new_conn()
-        if _PUBLIC_ONLY.get() and self._tunnel_host is None:
-            try:
-                ip = ipaddress.ip_address(str(sock.getpeername()[0]).split("%")[0])
-            except (OSError, ValueError, IndexError):
-                ip = None
-            if ip is None or _bad_ip(ip):
-                sock.close()
-                raise PublishError("媒体链接不能指向本机或内网", 400)
-        return sock
-
-
-class _GuardedPool(HTTPSConnectionPool):
-    ConnectionCls = _GuardedHTTPSConnection
-
-
-class _GuardedAdapter(HTTPAdapter):
-    def init_poolmanager(self, *a, **kw):
-        super().init_poolmanager(*a, **kw)
-        self.poolmanager.pool_classes_by_scheme = {**self.poolmanager.pool_classes_by_scheme, "https": _GuardedPool}
-
-
-SESSION.mount("https://", _GuardedAdapter())
-
-
-# ---------------------------------------------------------------- 媒体（视频/图片链接）
-
-MEDIA_TYPES = {"video": "视频", "photos": "图片"}
-_EXT_TYPES = {".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm",
-              ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
-_REDIRECTS = (301, 302, 303, 307, 308)
-
-
-def utf16_len(text: str) -> int:
-    """TikTok 按 UTF-16 码元计长度（emoji 算 2）。"""
-    return len((text or "").encode("utf-16-le")) // 2
-
-
-def check_media(version: dict, platform_name: str, *, max_photos: int, required: bool = True) -> dict | None:
-    """校验 version["media"]：{"type": video|photos, "urls": [...], "cover_index"?}。返回规范化后的 media。"""
-    media = version.get("media") or None
-    urls = [str(u or "").strip() for u in ((media or {}).get("urls") or []) if str(u or "").strip()]
-    if not media or not urls:
-        if required:
-            raise PublishError(f"{platform_name}不能发纯文字，请附上视频或图片链接", 400)
-        return None
-    kind = media.get("type") or ""
-    if kind not in MEDIA_TYPES:
-        raise PublishError("媒体类型只能是视频（video）或图片（photos）", 400)
-    if kind == "video" and len(urls) != 1:
-        raise PublishError(f"{platform_name}一条视频只能放 1 个视频链接", 400)
-    if kind == "photos" and len(urls) > max_photos:
-        raise PublishError(f"{platform_name}图文最多 {max_photos} 张图片（现在 {len(urls)} 张）", 400)
-    for u in urls:
-        parts = urlsplit(u)
-        if parts.scheme != "https" or not parts.hostname or len(u) > 2048:
-            raise PublishError(f"{MEDIA_TYPES[kind]}链接必须是 https:// 开头的完整地址：{u[:80]}", 400)
-    cover = media.get("cover_index")
-    cover = 0 if cover in (None, "") else cover
-    if not isinstance(cover, int) or not 0 <= cover < len(urls):
-        raise PublishError("封面序号超出图片数量", 400)
-    return {"type": kind, "urls": urls, "cover_index": cover}
-
-
-def download_public(name: str, url: str, max_bytes: int, kind: str) -> tuple[bytes, str]:
-    """流式下载公网 https 媒体：每一跳都过 SSRF 检查、不自动跟随跳转、超过上限立刻中断。
-    kind: video / photos。返回 (内容, content-type)。"""
-    label = MEDIA_TYPES.get(kind, "媒体")
-    prefix = "video/" if kind == "video" else "image/"
-    cap_mb = max_bytes // (1024 * 1024)
-    cur = url
-    for _ in range(4):
-        check_public_https(cur, f"{label}链接", allow_query=True)
-        flag = _PUBLIC_ONLY.set(True)
-        try:
-            resp = call(name, "GET", cur, stream=True, allow_redirects=False)
-        finally:
-            _PUBLIC_ONLY.reset(flag)
-        try:
-            if resp.status_code in _REDIRECTS:
-                loc = (resp.headers or {}).get("Location") or ""
-                if not loc:
-                    raise PublishError(f"{label}链接跳转地址为空", 400)
-                cur = urljoin(cur, loc)
-                continue
-            if resp.status_code != 200:
-                raise PublishError(f"{label}链接下载失败（{resp.status_code}），请确认链接能公开打开", 400)
-            ctype = str((resp.headers or {}).get("Content-Type") or "").split(";")[0].strip().lower()
-            if ctype in ("", "application/octet-stream", "binary/octet-stream"):
-                ext = "." + urlsplit(cur).path.rsplit(".", 1)[-1].lower() if "." in urlsplit(cur).path else ""
-                ctype = _EXT_TYPES.get(ext, ctype)
-            if not ctype.startswith(prefix):
-                raise PublishError(f"链接不是{label}文件（类型 {ctype or '未知'}）", 400)
-            try:
-                size = int((resp.headers or {}).get("Content-Length") or 0)
-            except ValueError:
-                size = 0
-            if size > max_bytes:
-                raise PublishError(f"{label}超过 {cap_mb}MB，请压缩后再发", 400)
-            buf = bytearray()
-            try:
-                for chunk in resp.iter_content(64 * 1024):
-                    buf += chunk
-                    if len(buf) > max_bytes:
-                        raise PublishError(f"{label}超过 {cap_mb}MB，请压缩后再发", 400)
-            except requests.RequestException:
-                raise PublishError(f"{label}下载中断，请稍后再试", 502) from None
-            if not buf:
-                raise PublishError(f"{label}链接下载到的是空文件", 400)
-            return bytes(buf), ctype
-        finally:
-            close = getattr(resp, "close", None)
-            if close:
-                close()
-    raise PublishError(f"{label}链接跳转次数太多", 400)
-
-
-def plain_text(version: dict, platform_key: str) -> str:
-    """纯文本正文（电商描述用）：去掉 Markdown 标题符和加粗，再接卖点和话题。"""
-    body = re.sub(r"^#{1,6}\s*", "", (version.get("body") or "").strip(), flags=re.M)
-    body = _BOLD_RE.sub(r"\1", body)
-    return social_text({**version, "body": body}, platform_key)

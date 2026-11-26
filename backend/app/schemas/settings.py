@@ -114,15 +114,3 @@ class UsageSummaryOut(OpenOut):
     failed: int
     success_rate: Number | None = None
     avg_latency_ms: Number | None = None
-
-
-class TrainingStatsOut(OpenOut):
-    """训练数据统计。开放：计数项由 edit_log.stats 决定，这里另加 note。"""
-    edits: int | None = None
-    approvals: int | None = None
-    rejections: int | None = None
-    edited_chars: int | None = None
-    last_at: Any = None
-    retrain_target: int | None = None
-    ready_pct: Number | None = None
-    note: str

@@ -108,7 +108,7 @@ def _now() -> str:
 
 def make_handler(store: LabelStore, html_path: Path):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "renhua-label/1"
+        server_version = "newsroom-label/1"
 
         def log_message(self, fmt, *args):  # 不刷屏
             pass

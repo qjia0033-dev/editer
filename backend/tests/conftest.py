@@ -1,7 +1,7 @@
 """pytest 全局设置。
 
 1 隔离：收集任何测试文件（会导入 app）之前，先把落盘路径指到临时目录。
-2 脚本式自检（test_offline / test_platforms / test_publish）：pytest 不按普通模块导入，
+2 脚本式自检（test_offline / test_publish）：pytest 不按普通模块导入，
   而是在测试阶段整份当脚本跑一遍（等同 python tests/xxx.py），✗ 的检查项就是失败原因。
 3 live 标记：要真实模型 key 的测试，没设 RUN_LIVE=1 一律跳过。
 4 断网：除 live 测试外，任何连本机以外地址的尝试（DNS 解析或建连）都直接失败，并让该测试报错。
@@ -21,9 +21,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _isolation import isolate  # noqa: E402
 
-isolate("renhua-pytest-")
+isolate("newsroom-pytest-")
 
-SCRIPT_TESTS = {"test_offline.py", "test_platforms.py", "test_publish.py"}
+SCRIPT_TESTS = {"test_offline.py", "test_publish.py"}
 
 
 class ScriptFailed(Exception):

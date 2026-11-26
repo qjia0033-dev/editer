@@ -228,7 +228,7 @@ def fake_wordpress(monkeypatch):
     sent = []
 
     def fake_publish(version, creds, mode):
-        sent.append((version["title"], mode))
+        sent.append((version["title"], version["body"], mode))
         return {"mode": mode, "remote_id": "77", "url": "https://bmi.example.my/?p=77"}
 
     monkeypatch.setattr(publish_router.PUBLISHERS["website"], "publish", fake_publish)
@@ -358,82 +358,53 @@ def test_target_length_follows_source():
     assert _target_length({"full_text": "word " * 100}, "zh") == "auto"  # 英译中交给后端按体裁定
 
 
-# ------------------------------------------------------------------ AI 腔检测 + 去 AI 腔（人话改写）
-class ToneProvider(FakeProvider):
-    """改写回 GOOD；人话改写管线的三步（翻译打散、顺句、去 AI 腔）按调用类型回能过校验的内容。"""
+def test_retired_pre_review_checkpoint_resumes_at_human_review(wf, monkeypatch):
+    from app.agents import editorial_graph as eg
+    from langgraph.graph import END, START, StateGraph
 
-    def __init__(self, humanize_ok=True):
-        super().__init__()
-        self.humanize_ok = humanize_ok
-        self.by_type = {}
-
-    def chat(self, messages, usage_type="chat", **kwargs):
-        from app.services.humanize import HUMANIZE_STRICT_KEYS
-        self.calls += 1
-        self.by_type[usage_type] = self.by_type.get(usage_type, 0) + 1
-        if usage_type == "rewrite":
-            return ChatResult(text=GOOD, model=self.model, provider=self.name)
-        if usage_type == "translate":
-            payload = json.loads(messages[1]["content"])
-            return ChatResult(text=json.dumps({"translations": list(payload["sentences"])}, ensure_ascii=False),
-                              model=self.model, provider=self.name)
-        if usage_type == "polish":
-            return ChatResult(text=json.dumps({"polished": SOURCE}, ensure_ascii=False), model=self.model, provider=self.name)
-        if usage_type == "humanize":
-            if not self.humanize_ok:
-                return ChatResult(text="not json at all", model=self.model, provider=self.name)
-            out = {"fact_anchors": ["新开 12 家门店", "营收同比增长 18%"],
-                   "rewritten_text": SOURCE.replace("管理层表示", "公司管理层说"), "changes": [],
-                   "editor_notes": "", "self_check": "ok", "strict_self_check": {k: True for k in HUMANIZE_STRICT_KEYS}}
-            return ChatResult(text=json.dumps(out, ensure_ascii=False), model=self.model, provider=self.name)
-        raise AssertionError(f"没预料到的调用类型 {usage_type}")
-
-
-def test_low_ai_tone_skips_humanize(wf):
-    run = start(add_article())
-    tone = run["state"]["ai_tone"]
-    assert tone["will_humanize"] is False and tone["threshold"] == 32 and "score" in tone
-    assert kinds(run, "detect_ai_tone", "done") and not kinds(run, "humanize")
-    assert "humanized" not in run["state"]
-
-
-def test_always_humanize_then_reviewer_picks_humanized_version(wf, monkeypatch):
-    provider = ToneProvider()
-    monkeypatch.setattr(llm_call, "get_provider", lambda: provider)
-    run = start(add_article(), humanize="always")
-    assert run["status"] == "waiting_review", run["error"]
-    hz = run["state"]["humanized"]
-    assert hz["ok"] and hz["text"] and hz["score_before"] is not None and hz["score_after"] is not None
-    assert provider.by_type.get("humanize") == 1 and provider.by_type.get("translate")
-    assert run["pending"]["versions"] == ["model", "humanized"]
-    assert any("两版" in a for a in run["state"]["attention"])
-    run = runs.decide(run["run_id"], "approve", version="humanized", user="rita")
-    assert run["status"] == "approved" and run["state"]["review"]["version"] == "humanized"
-    draft = state.draft_store.get(run["draft_id"])
-    assert draft["content"] == hz["text"] and draft["status"] == "approved"
-    assert any(h.get("type") == "edit" for h in draft.get("revision_history") or [])
-
-
-def test_auto_humanize_follows_threshold(wf, monkeypatch):
-    monkeypatch.setenv("WORKFLOW_HUMANIZE_AT", "0")      # 0 分也算达到：一定会走去 AI 腔
-    monkeypatch.setattr(llm_call, "get_provider", lambda: ToneProvider())
-    run = start(add_article())
-    assert run["state"]["ai_tone"]["will_humanize"] is True and run["state"]["humanized"]["ok"]
-
-
-def test_humanize_failure_does_not_block_review(wf, monkeypatch):
-    monkeypatch.setattr(llm_call, "get_provider", lambda: ToneProvider(humanize_ok=False))
-    run = start(add_article(), humanize="always")
+    article_id = add_article()
+    draft = state.draft_store.create({"id": article_id, "title": "待审核新闻稿"}, SOURCE, "test", "", [])
+    old = StateGraph(eg.EditorialState)
+    old.add_node("validate", lambda s: {"checks": {"fact_anchor_count": 3}, "draft_id": draft["id"]})
+    old.add_node("retired_step", lambda s: {})
+    old.add_edge(START, "validate")
+    old.add_edge("validate", "retired_step")
+    old.add_edge("retired_step", END)
+    old_graph = old.compile(checkpointer=dbmod.get_db().checkpointer(), interrupt_before=["retired_step"])
+    with monkeypatch.context() as m:
+        m.setattr(runs, "graph", lambda: old_graph)
+        old_run = start(article_id)
+    run_id = old_run["run_id"]
+    runs._set(run_id, "interrupted", current_node="retired_step")
+    run = runs.retry(run_id)
     assert run["status"] == "waiting_review"
-    assert run["state"]["humanized"]["ok"] is False
-    assert run["pending"]["versions"] == ["model"]
-    with pytest.raises(runs.RunError):
-        runs.decide(run["run_id"], "approve", version="humanized")
-    run = runs.decide(run["run_id"], "approve")
-    assert run["status"] == "approved" and run["state"]["review"]["version"] == "model"
+    assert run["pending"]["type"] == "review"
+    assert run["draft_id"] == draft["id"] and wf.calls == 0
+    assert runs.decide(run_id, "reject")["status"] == "rejected"
+
+def test_retired_draft_selection_cannot_approve_another_text(wf, fake_wordpress):
+    client = TestClient(M.app)
+    run = start(add_article(), publish_platform="website", publish_mode="publish")
+    path = f"/workflow/runs/{run['run_id']}/decision"
+    result = client.post(path, json={"decision": "approve", "version": "retired-variant"})
+    assert result.status_code == 422
+    assert runs.get(run["run_id"])["status"] == "waiting_review"
+    assert state.draft_store.get(run["draft_id"])["status"] == "draft"
+    assert not fake_wordpress
 
 
-def test_humanize_never(wf, monkeypatch):
-    monkeypatch.setenv("WORKFLOW_HUMANIZE_AT", "0")
-    run = start(add_article(), humanize="never")
-    assert run["state"]["ai_tone"]["will_humanize"] is False and not kinds(run, "humanize")
+@pytest.mark.parametrize("old_version", ["retired-variant", None])
+def test_saved_decision_about_a_retired_version_needs_fresh_signoff(wf, fake_wordpress, old_version):
+    from langgraph.types import Command
+
+    run = start(add_article(), publish_platform="website", publish_mode="publish")
+    rid = run["run_id"]
+    runs._drive(rid, Command(resume={"decision": "approve", "version": old_version, "by": "former-reviewer"}))
+    pending = runs.get(rid)
+    assert pending["status"] == "waiting_review" and pending["pending"]["type"] == "review"
+    assert not fake_wordpress
+    draft = state.draft_store.get(run["draft_id"])
+    assert draft["status"] == "draft"
+    signed = runs.decide(rid, "approve", user="current-reviewer")
+    assert signed["status"] == "published" and signed["state"]["review"]["by"] == "current-reviewer"
+    assert fake_wordpress == [(draft["title"], draft["content"], "publish")]

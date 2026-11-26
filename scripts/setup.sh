@@ -43,7 +43,7 @@ fi
 "$VENV/bin/python" -m pip install --quiet -r "$BACKEND/requirements-dev.txt"
 echo "后端依赖已装好"
 
-say "前端依赖（frontend/、site/）"
+say "工作台依赖（frontend/）"
 # 有 lockfile 就按它原样装（npm ci）；npm 版本 / 平台不同导致 ci 拒装时退回 npm install --no-save。
 # 两种都不改写仓库里的 package-lock.json，新克隆跑完 setup 不会多出改动
 npm_install() {
@@ -55,7 +55,6 @@ npm_install() {
   fi
 }
 (cd "$ROOT/frontend" && npm_install)
-(cd "$ROOT/site" && npm_install)
 
 say "配置文件 backend/.env"
 if [ -f "$BACKEND/.env" ]; then

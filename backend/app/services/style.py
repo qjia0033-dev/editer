@@ -1,4 +1,4 @@
-"""风格库和品牌声音的解析、可信度评估（重写、合写、去 AI 味、检测共用）。"""
+"""风格库和品牌声音的解析、可信度评估。"""
 from __future__ import annotations
 
 from .. import brand_voice as brand_voice_mod, state

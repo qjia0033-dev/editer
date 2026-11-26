@@ -1,12 +1,12 @@
-"""重写、批量重写、合写、选题简报。"""
+"""重写、批量重写、选题简报。"""
 from __future__ import annotations
 from fastapi import HTTPException
 
 from .. import state
 from ..api_errors import ServiceError
-from ..schemas.rewrite import BatchRewriteReq, ComposeReq, RewriteReq
+from ..schemas.rewrite import BatchRewriteReq, RewriteReq
 from ..services.articles import _article_status, _get_article_or_404, _has_rewrite
-from ..services.rewrite import (_build_brief_summary, _perform_compose, _perform_single_rewrite, _plan_context, _rewrite_req_from_batch)
+from ..services.rewrite import (_build_brief_summary, _perform_single_rewrite, _plan_context, _rewrite_req_from_batch)
 from ..services.style import _brand_voice_preview, _resolve_brand_voice, _resolve_style
 from ..style_store import summarize_profile
 from ..schemas.rewrite import RewriteBatchOut, RewriteBriefOut, RewriteOut
@@ -73,15 +73,6 @@ def rewrite_brief(req: RewriteReq):
         "style_diagnostics": style_ctx["diagnostics"],
         "brand_voice_preview": brand_voice_preview,
     }
-
-
-@router.post("/compose", response_model=RewriteOut)
-def compose(req: ComposeReq):
-    """独立 AI 写作（同步接口）。前端一般走 /jobs/compose。"""
-    try:
-        return _perform_compose(req)
-    except ServiceError as e:
-        raise HTTPException(status_code=e.status_code, detail=str(e))
 
 
 @router.post("/rewrite", response_model=RewriteOut)

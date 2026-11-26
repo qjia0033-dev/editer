@@ -1,36 +1,23 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, getToken, setToken } from "./api.js";
 import { Btn, Field, Icon, Logo, Notice, ToastHost } from "./components/ui.jsx";
-import Workbench from "./pages/Workbench.jsx";
 import Library from "./pages/Library.jsx";
-import Rewrite from "./pages/Rewrite.jsx";
-import Detector from "./pages/Detector.jsx";
 import Voice from "./pages/Voice.jsx";
 import Sources from "./pages/Sources.jsx";
 import Review from "./pages/Review.jsx";
 import Settings from "./pages/Settings.jsx";
-import Matrix from "./pages/Matrix.jsx";
 import Pipeline from "./pages/Pipeline.jsx";
 import { getLang, setLang, t, tf, useLang } from "./i18n.js";
 
-/** 编辑部（BMI）用到的功能入口。「人话」的文案矩阵、写作工作台、自研检测单独页的代码还在，
- *  只是不在导航里（ALL_PAGES 里留着，别的页面跳过去时仍能打开）。 */
 // 模块级常量：中文原文原样存着，渲染时才 t()——否则切语言不会重新求值。
-const ALL_PAGES = [
-  { id: "pipeline", group: "编辑部", color: "#0B4A7A", zh: "编辑部流程", en: "Editorial Pipeline", icon: Icon.flow, page: Pipeline, sub: "查重 → 找风格样例 → 改写 → 核对 → AI 腔检测（分数高就去 AI 腔）→ 人工审核 → 发布，每一步都看得到" },
-  { id: "rewrite", group: "编辑部", color: "#BF5AF2", zh: "AI 改写", en: "AI Rewrite", icon: Icon.spark, page: Rewrite, sub: "粘贴一段文字：改写、人话改写（去 AI 腔）、翻译打散、AI 腔检测" },
-  { id: "matrix", group: "创作", color: "#0A84FF", zh: "文案矩阵", en: "Content Matrix", icon: Icon.grid, page: Matrix, sub: "一份素材，按各平台规则写成多个版本" },
-  { id: "workbench", group: "创作", color: "#FF9F0A", zh: "写作工作台", en: "Writing Studio", icon: Icon.pen, page: Workbench, sub: "输入来源、改写、检测、送审在这一页完成" },
-  { id: "detector", group: "创作", color: "#FF453A", zh: "自研检测", en: "Self Detector", icon: Icon.target, page: Detector, sub: "九维文本质量检测，逐句给出问题和改法" },
+const NAV = [
+  { id: "pipeline", group: "编辑部", color: "#0B4A7A", zh: "编辑部流程", en: "Editorial Pipeline", icon: Icon.flow, page: Pipeline, sub: "查重、参考范文、改写、数字核对、人工审核与发布" },
   { id: "library", group: "素材", color: "#30B0C7", zh: "文章库", en: "Article Library", icon: Icon.library, page: Library, sub: "所有采集、搜索和粘贴进来的文章" },
   { id: "sources", group: "素材", color: "#34C759", zh: "来源管理", en: "Sources", icon: Icon.db, page: Sources, sub: "RSS 订阅源与全网搜索" },
   { id: "voice", group: "素材", color: "#FF375F", zh: "风格库", en: "House Style", icon: Icon.voice, page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来" },
   { id: "review", group: "发布", color: "#5E5CE6", zh: "审核发布", en: "Review & Publish", icon: Icon.check, page: Review, sub: "草稿箱、待审、通过与导出" },
   { id: "settings", group: "", color: "#8E8E93", zh: "设置", en: "Settings", icon: Icon.gear, page: Settings, sub: "写作模型、外部搜索与用量" },
 ];
-const HIDDEN = new Set(["matrix", "workbench", "detector"]);
-const NAV = ALL_PAGES.filter((n) => !HIDDEN.has(n.id));
-
 /** 页面级错误边界：某一页渲染炸了只影响那一页，导航和其它页面照常可用。 */
 class PageBoundary extends React.Component {
   constructor(p) { super(p); this.state = { error: null }; }
@@ -67,8 +54,8 @@ function jobText(s) {
 const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
 
-function useCore(lang) {
-  const [core, setCore] = useState({ articles: null, drafts: null, status: null, voices: [], tones: [] });
+function useCore() {
+  const [core, setCore] = useState({ articles: null, drafts: null, status: null });
   const reload = useCallback(async () => {
     const [articles, drafts, status] = await Promise.all([
       api.articles().catch(() => ({ articles: [], count: 0 })),
@@ -77,16 +64,7 @@ function useCore(lang) {
     ]);
     setCore((c) => ({ ...c, articles, drafts, status }));
   }, []);
-  const loadRefs = useCallback(async () => {
-    const [voices, tones] = await Promise.all([
-      api.styleLibraries().catch(() => ({ libraries: [] })),
-      api.tonePresets(getLang()).catch(() => ({ presets: [] })),
-    ]);
-    setCore((c) => ({ ...c, voices: voices.libraries || [], tones: tones.presets || [] }));
-  }, []);
   useEffect(() => { reload(); }, [reload]);
-  // 语气库文案由后端按语言返回，切语言要重取
-  useEffect(() => { loadRefs(); }, [loadRefs, lang]);
   return { core, reload };
 }
 
@@ -95,8 +73,8 @@ function Main({ user, onLogout }) {
   const [view, setView] = useState("pipeline");
   const [jobs, setJobs] = useState([]);
   const [health, setHealth] = useState(null);
-  const { core, reload } = useCore(lang);
-  // 跨页面传递（文章库 → 工作台、检测 → 工作台）
+  const { core, reload } = useCore();
+  // 跨页面传递（文章库 → 编辑部流程或审核队列）
   const handoff = useRef(null);
 
   useEffect(() => {
@@ -122,7 +100,7 @@ function Main({ user, onLogout }) {
   const takeHandoff = useCallback(() => { const v = handoff.current; handoff.current = null; return v; }, []);
 
   const ctx = useMemo(() => ({ core, reload, trackJob, navigate, takeHandoff }), [core, reload, trackJob, navigate, takeHandoff]);
-  const item = ALL_PAGES.find((n) => n.id === view) || NAV[0];
+  const item = NAV.find((n) => n.id === view) || NAV[0];
   const Page = item.page;
   const stats = core.drafts || {};
   const badge = { library: core.articles?.count, review: stats.pending_review, sources: core.status?.sources?.total };

@@ -102,13 +102,7 @@ export const api = {
   approveDraft: (id, body) => request(`/drafts/${encodeURIComponent(id)}/approve`, { method: "POST", body }),
   rejectDraft: (id, body) => request(`/drafts/${encodeURIComponent(id)}/reject`, { method: "POST", body }),
   publishDraft: (id) => request(`/drafts/${encodeURIComponent(id)}/publish`, { method: "POST" }),
-  saveDraft: (body) => request("/humanize/save", { method: "POST", body }),
   exports: () => request("/exports"),
-
-  selfDetect: (body) => request("/self-detector/scan", { method: "POST", body, timeoutMs: 900000 }),
-  // /humanize 是同步接口（慢）；前端默认走 runJob("/jobs/humanize")
-  humanize: (body) => request("/humanize", { method: "POST", body, timeoutMs: 1800000 }),
-  translate: (body) => request("/translate", { method: "POST", body, timeoutMs: 900000 }),
 
   sources: () => request("/sources"),
   addSource: (body) => request("/sources", { method: "POST", body, timeoutMs: 60000 }),
@@ -118,38 +112,21 @@ export const api = {
   externalImport: (body) => request("/external/import", { method: "POST", body, timeoutMs: 120000 }),
   addFeed: (body) => request("/external/add-feed", { method: "POST", body, timeoutMs: 60000 }),
 
-  styleLibraries: () => request("/style/libraries"),
   styleLibrary: (name) => request(`/style/libraries/${encodeURIComponent(name)}`),
   ingestStyle: (body) => request("/style/ingest", { method: "POST", body, timeoutMs: 120000 }),
   brandVoices: (lang) => request(`/brand-voices?lang=${lang}`),
-  tonePresets: (lang) => request(`/tone/presets?lang=${lang}`),
 
   status: () => request("/settings/status"),
-  trainingStats: () => request("/training/stats"),
   rewriteSettings: () => request("/settings/rewrite"),
   saveRewriteSettings: (body) => request("/settings/rewrite", { method: "PUT", body }),
   searchSettings: () => request("/settings/search"),
   saveSearchSettings: (body) => request("/settings/search", { method: "PUT", body }),
 
-  platforms: () => request("/platforms"),
-  checkPlatform: (body) => request("/platforms/check", { method: "POST", body }),
-  saveMatrix: (body) => request("/matrix/save", { method: "POST", body }),
-
-  // 官方接口发布
+  // WordPress 连接
   publishChannels: () => request("/publish/channels"),
   savePublishChannel: (key, creds) => request(`/publish/channels/${encodeURIComponent(key)}`, { method: "PUT", body: { creds } }),
   deletePublishChannel: (key) => request(`/publish/channels/${encodeURIComponent(key)}`, { method: "DELETE" }),
   testPublishChannel: (key) => request(`/publish/channels/${encodeURIComponent(key)}/test`, { method: "POST", timeoutMs: 90000 }),
-  uploadWechatCover: (body) => request("/publish/channels/wechat/cover", { method: "POST", body, timeoutMs: 120000 }),
-  // 带视频/图片时后端要下载再上传（抖音），给足 5 分钟
-  publish: (body) => request("/publish", { method: "POST", body, timeoutMs: body?.media ? 300000 : 120000 }),
-  publishStatus: (body) => request("/publish/status", { method: "POST", body, timeoutMs: 60000 }),
-  publishPreview: (body) => request("/publish/preview", { method: "POST", body, timeoutMs: 60000 }),
-  authLink: (key, redirect) => request(`/publish/channels/${encodeURIComponent(key)}/auth-link?redirect=${encodeURIComponent(redirect)}`),
-  tiktokCreatorInfo: () => request("/publish/channels/tiktok/creator-info", { method: "POST", timeoutMs: 60000 }),
-  // 发到手机
-  lanUrl: () => request("/publish/lan-url"),
-  publishHandoff: (body) => request("/publish/handoff", { method: "POST", body }),
 
   job: (id) => request(`/jobs/${encodeURIComponent(id)}`),
   startJob: (path, body) => request(path, { method: "POST", body }),

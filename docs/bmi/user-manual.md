@@ -67,7 +67,6 @@
 | From library / Paste copy | 从文章库选，或者直接粘贴一篇来稿（新闻稿、邮件来稿）。粘贴的正文至少 200 个字符（英文大约 35 个词），不够的话「Start pipeline」按钮是灰的 |
 | Article | 选一篇。前面带 ⚠ 的是系统觉得和已有文章重复的 |
 | Draft language | 稿子写成英文还是中文 |
-| Humanize（去 AI 腔） | 一般不用动。默认是「稿子读起来很模板化才做」；「Always」每篇都做，会多等 20 多秒 |
 | After approval | 「Stop at approval」只走到审核通过；「Post to WordPress」通过后自动发到官网 |
 
 点「Start pipeline」。
@@ -76,7 +75,7 @@
 
 右边最上面是流程图，一格一步，从左到右：
 
-Load article（读文章）→ Dedup（查重）→ Style examples（找风格样例）→ Rewrite（改写）→ Checks（核对）→ AI-tone check（AI 腔检测）→ Humanize（去 AI 腔）→ Human review（人工审核）
+Load article（读文章）→ Dedup（查重）→ Style examples（找风格样例）→ Rewrite（改写）→ Checks（核对）→ Human review（人工审核）
 
 - 打勾：做完了。
 - 深蓝、在闪：正在做，或者在等你。
@@ -104,18 +103,15 @@ Load article（读文章）→ Dedup（查重）→ Style examples（找风格�
    - Dedup：库里有没有相似的文章。
    - Style examples：这篇参考了哪几篇范文。
    - Checks：原文和稿子各有几个数字、稿子列了几条事实、模型第一次写的有没有被系统打回过。
-   - AI tone：稿子读起来有多模板化，0–100 分，越低越自然。
    - Cost：这篇调了几次模型、花了多少钱、用了多久。
 4. **拍板**。
    - 「Approve（通过）」：可以先在旁边的下拉里打 1–5 星（可选，只是记录你觉得这篇写得怎么样）。开始时选了发到 WordPress 的话，这个按钮上写的是「Approve and publish（通过并发布）」，是同一个按钮。
    - 「Reject（退回）」：必须先在框里写原因。
 
-如果这篇做过去 AI 腔，审核卡上会多一个二选一：「Use humanized」用去 AI 腔那版，「Use model draft」用模型初稿。右边稿子上方也能切换着看。两版的数字都核对过。
-
 ### 想改几个字再通过
 
 1. 去「Review & Publish」页，点开这篇稿子，直接改标题和正文，点「Save（保存编辑）」。
-2. 回到流程页。如果这篇有两版可选，先选「Use model draft」；选「Use humanized」的话，系统会用去 AI 腔那版盖掉你刚改的内容。选好再点「Approve」。
+2. 回到流程页，核对已保存的稿件内容，点「Approve」。
 
 ### 流程出错了
 
@@ -166,24 +162,15 @@ Runs：一共跑了几篇，几篇在等人。Avg. time to review：平均多久
 
 ## 风格库（House Style）
 
+![本地演示环境中的风格库与范文](../../site/public/portfolio/style.webp)
+
+本地演示使用虚构范文。点开一个风格库，可以查看样本、平均句长和常见开头。
+
 改写时系统会参考这里的范文，学它们怎么开头、句子多长、什么语气。只学写法，不借用范文里的事实。
 
 - 左边是已有的风格库，点开能看到系统从范文里量出来的写法，以及每一篇范文。
 - 右边「Import sample articles（导入范文）」：填一个 RSS 地址或者一篇文章的网址，起个名字，点「Import samples」。
 - 范文越像编辑部自己的稿子越好。放 5–10 篇比较稳；只有一两篇也能跑，但学到的写法有限。
-
-## AI Rewrite（手边的小工具）
-
-粘贴一段文字，选一种处理。不进流程、不留审核记录，适合随手用。
-
-| 标签 | 做什么 |
-|---|---|
-| Article rewrite | 把整篇文章重写一遍，保留所有事实 |
-| Human-voice rewrite | 去掉模板化的句子（套话开头、空洞结尾），数字和人名不动 |
-| Translation pass | 中英来回翻译一遍，打散过于规整的句式 |
-| Self Detector | 给一段文字打「模板化」分（和流程页的 AI tone 是同一个分，0–100，越低越自然），并逐句标出问题 |
-
-要留审核记录、要发布的稿子，用流程页左边「Start an article」里的「Paste copy」。
 
 ## 设置（Settings，管理员）
 
@@ -195,12 +182,6 @@ Runs：一共跑了几篇，几篇在等人。Avg. time to review：平均多久
 
 **文章库里有这篇，流程页的下拉里却找不到。**
 四种可能：它已经有稿子了（去「Review & Publish」找）；它正在流程里（看流程页左下的列表）；它被忽略了（去文章库点「Re-confirm」）；它被判过重复（判错了的话，去文章库点开这篇，点「Start pipeline」；到了流程页它已经选好了，再点一次「Start pipeline」）。
-
-**为什么 Humanize 那一格是灰的？**
-稿子读起来不模板化（分数低于 32），不需要去 AI 腔。新闻稿一般都是这样。
-
-**去 AI 腔做了，却只有一版可选。**
-去 AI 腔那版把数字改丢了或者改多了，系统判定这版不能用，所以只剩模型初稿。审核提示里会写原因。用模型初稿就行。
 
 **稿子比原文短很多。**
 看原文是不是只有摘要。只有摘要的文章写不长。

@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api.js";
-import { useApp } from "../App.jsx";
 import { Btn, Empty, Field, Loading, Panel, Pill, clip, num, useToast } from "../components/ui.jsx";
 import { getLang, t, tf, useLang } from "../i18n.js";
 
 const READY = { strong: "green", ok: "amber", weak: "amber", none: "red" };
 
 export default function Voice() {
-  const { core } = useApp();
   const toast = useToast();
   const [voices, setVoices] = useState(null);
   const [selected, setSelected] = useState(null);

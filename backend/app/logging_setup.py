@@ -123,11 +123,11 @@ def setup_logging(level: str | None = None) -> None:
     level_name = (level or os.getenv("LOG_LEVEL", "INFO")).upper()
     root = logging.getLogger()
     for handler in list(root.handlers):
-        if getattr(handler, "_renhua_json", False):
+        if getattr(handler, "_newsroom_json", False):
             root.removeHandler(handler)
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
-    handler._renhua_json = True
+    handler._newsroom_json = True
     root.addHandler(handler)
     root.setLevel(getattr(logging, level_name, logging.INFO))
     # uvicorn 自己的 handler 去掉、交给根 logger 统一出 JSON；访问日志由中间件记，关掉自带的

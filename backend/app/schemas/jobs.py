@@ -7,8 +7,7 @@ from .common import JSONDict, Out
 
 class JobOut(Out):
     """任务对外视图，字段固定（job_store.JobManager._public）。result 的形状随任务类型变：
-    ingest → IngestOut，rewrite / compose → RewriteOut，rewrite_batch → 批量结果，humanize → HumanizeOut，
-    matrix → 各平台版本；失败时 result 为空、error 是中文说明。"""
+    采集和重写各自返回处理结果与进度。"""
     id: str
     type: str
     title: str | None = None

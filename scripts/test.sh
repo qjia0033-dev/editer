@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 全部测试：后端 pytest（不联网、不调模型）+ 工作台构建。参数原样传给 pytest，如 scripts/test.sh -k publish
+# 全部测试：后端 pytest（不联网、不调模型）+ 工作台和作品集构建。参数原样传给 pytest，如 scripts/test.sh -k publish
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -13,4 +13,7 @@ echo "==> 工作台构建"
 (cd "$ROOT/frontend" && npm run build)
 
 echo
+echo "==> 作品集构建"
+(cd "$ROOT/site" && npm run build)
+
 echo "✓ 全部通过"

@@ -3,27 +3,10 @@ from __future__ import annotations
 import json
 import re
 
-from .. import fact_check, self_detector as detect_engine
+from .. import fact_check
+from ..textutil import is_cjk_text
 from ..errors import RewriteValidationError
 from ..services.llm_call import _loads_model_json
-
-
-JSON_SCHEMA_KEYS = [
-    "suggested_title",
-    "ai_summary",
-    "ai_rewritten_article",
-    "image_prompt",
-    "original_image_use_suggestion",
-    "editorial_review_notes",
-    "related_reference_articles",
-    "duplicate_check",
-    "style_match_notes",
-    "fact_guardrail_notes",
-    "fact_map",
-    "style_analysis",
-    "writing_plan",
-    "self_check",
-]
 
 
 _LENGTH_RANGE_RE = re.compile(r"(\d+)\s*[-–~〜到至]\s*(\d+)")
@@ -51,7 +34,7 @@ def _source_capacity(source_text: str, target_is_cjk: bool) -> int:
     src = re.sub(r"\s", "", source_text or "")
     if not src:
         return 0
-    src_is_cjk = detect_engine.is_cjk_text(source_text or "")
+    src_is_cjk = is_cjk_text(source_text or "")
     if target_is_cjk and not src_is_cjk:
         # 英文原文 → 中文稿：约 0.55 个中文字符/英文字符（含展开余量）
         return int(len(src) * 0.55)
@@ -81,7 +64,7 @@ def _length_violation(text: str, length: str, source_text: str = "") -> str | No
     # 给模型 30% 容差，避免本地校验过严导致每次都失败、功能不可用。
     floor = low * 0.7
     if source_text:
-        capacity = _source_capacity(source_text, detect_engine.is_cjk_text(text))
+        capacity = _source_capacity(source_text, is_cjk_text(text))
         floor = min(floor, capacity * 0.8)
     if count < floor:
         return f"draft too short: {count} {label}, expected {low}-{high}"
@@ -90,28 +73,6 @@ def _length_violation(text: str, length: str, source_text: str = "") -> str | No
     return None
 
 
-def _parse_rewrite_json(raw: str, expected_length: str = "") -> dict:
-    try:
-        parsed = _loads_model_json(raw)
-    except json.JSONDecodeError as e:
-        raise RewriteValidationError(f"模型没有返回合法 JSON：{e}") from e
-    if not isinstance(parsed, dict):
-        raise RewriteValidationError("模型返回的不是 JSON 对象")
-    missing = [key for key in JSON_SCHEMA_KEYS if key not in parsed]
-    if missing:
-        raise RewriteValidationError(f"JSON 缺少字段：{', '.join(missing)}")
-    if not str(parsed.get("ai_summary") or "").strip():
-        raise RewriteValidationError("ai_summary 为空")
-    article_text = str(parsed.get("ai_rewritten_article") or "").strip()
-    if not article_text:
-        raise RewriteValidationError("ai_rewritten_article 为空")
-    violation = _length_violation(article_text, expected_length)
-    if violation:
-        raise RewriteValidationError(violation)
-    return parsed
-
-
-# 文章改写的输出契约。与 compose（AI 写作）分开：改写只关心"把这篇文章重写一遍"。
 ARTICLE_REWRITE_KEYS = [
     "suggested_title",
     "fact_anchors",
@@ -245,7 +206,7 @@ def _parse_article_rewrite_json(raw: str, source_text: str, expected_length: str
         raise RewriteValidationError("strict_self_check 未通过：" + ", ".join(failed))
 
     # 写成摘要/点评的典型痕迹
-    zh = detect_engine.is_cjk_text(text)
+    zh = is_cjk_text(text)
     tells = _SUMMARY_TELLS_ZH if zh else _SUMMARY_TELLS_EN
     target = text if zh else text.lower()
     hit_tell = next((w for w in tells if w in target), None)

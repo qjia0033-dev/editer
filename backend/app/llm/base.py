@@ -38,7 +38,7 @@ class LLMProvider(Protocol):
 
     temperature / max_tokens / timeout 传 None 表示用 Provider 默认值；
     max_tokens <= 0 视为不传（部分 Kimi 模型传了会返回空内容）。
-    usage_type 只用于用量统计分类（rewrite / compose / matrix ...）。
+    usage_type 只用于用量统计分类。
     """
 
     name: str

@@ -2,8 +2,7 @@
 
 - 存在 data/publish_accounts.json，权限 600，原子写（临时文件 + os.replace）。
 - 对外只给脱敏视图：密钥字段只露末 4 位，任何接口都不返回原值。
-- 保存时密钥字段（和标了 keep 的自动填字段）留空 = 沿用旧值。
-- 填了新授权码、或换了 identity_fields（店铺/应用/用户）：token_fields 里的旧口令清掉。
+- 保存时密钥字段留空 = 沿用旧值。
 """
 from __future__ import annotations
 
@@ -46,22 +45,11 @@ class PublishAccounts:
         with self._lock:
             old = (self.accounts.get(key) or {}).get("creds") or {}
             merged = {}
-            given = {}
             for f in pub.fields:
                 val = str((incoming or {}).get(f["name"]) or "").strip()
-                given[f["name"]] = val
-                if (f["secret"] or f.get("keep")) and not val:
+                if f["secret"] and not val:
                     val = old.get(f["name"], "")
                 merged[f["name"]] = val
-            # 填了新授权码、或换了店铺/应用/用户：旧口令属于旧授权，清掉（这次明确填了的除外）
-            tokens = getattr(pub, "token_fields", ())
-            if tokens and old:
-                code = getattr(pub, "code_field", "")
-                rebind = any(merged.get(k, "") != old.get(k, "") for k in getattr(pub, "identity_fields", ()))
-                if rebind or (code and given.get(code)):
-                    for k in tokens:
-                        if not given.get(k):
-                            merged[k] = ""
             creds = pub.normalize(merged)
             rec = self.accounts.get(key) or {}
             changed = creds != old
@@ -70,18 +58,6 @@ class PublishAccounts:
                                   "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
             self._save_locked()
         return self.public(key)
-
-    def patch_creds(self, key: str, patch: dict) -> None:
-        """平台自己取到的字段（自动识别的 URN、上传后的封面 ID）写回去，不清掉测试状态。"""
-        pub = PUBLISHERS[key]
-        names = {f["name"] for f in pub.fields}
-        with self._lock:
-            rec = self.accounts.get(key)
-            if not rec or not rec.get("creds"):
-                return
-            rec["creds"].update({k: str(v or "") for k, v in (patch or {}).items() if k in names})
-            rec["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-            self._save_locked()
 
     def set_account(self, key: str, account: str) -> None:
         with self._lock:

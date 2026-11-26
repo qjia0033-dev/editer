@@ -12,12 +12,12 @@ import tempfile
 BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 _JSON_PATHS = ("LOCAL_STORE_PATH", "STYLE_STORE_PATH", "DRAFT_STORE_PATH", "JOB_STORE_PATH",
-               "SOURCE_HEALTH_PATH", "USAGE_STORE_PATH", "PUBLISH_ACCOUNTS_PATH", "HANDOFF_PATH")
+               "SOURCE_HEALTH_PATH", "USAGE_STORE_PATH", "PUBLISH_ACCOUNTS_PATH")
 MODEL_KEY_ENV = ("DEEPSEEK_API_KEY", "MOONSHOT_API_KEY", "REWRITE_API_KEY")
 STASHED_MODEL_ENV: dict[str, str] = {}
 
 
-def isolate(prefix: str = "renhua-test-") -> str:
+def isolate(prefix: str = "newsroom-test-") -> str:
     tmp = tempfile.mkdtemp(prefix=prefix)
     for name in _JSON_PATHS:
         os.environ.setdefault(name, os.path.join(tmp, name.lower() + ".json"))

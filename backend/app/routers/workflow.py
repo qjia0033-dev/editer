@@ -39,7 +39,6 @@ def list_workflow_runs(limit: int = 50):
 def start_workflow_run(req: WorkflowStartReq, request: Request):
     user = auth.current_user(request)
     return _call(runs.start, req.article_id, user=user.username, output_language=req.output_language,
-                 humanize=req.humanize,
                  publish_platform=req.publish_platform,
                  publish_mode=req.publish_mode, style_library=req.style_library,
                  instruction=req.instruction, fault_spec=req.faults)
@@ -55,8 +54,7 @@ def decide_workflow_run(run_id: str, req: WorkflowDecisionReq, request: Request)
     user = auth.current_user(request)
     if req.decision in ("approve", "reject"):
         auth.require_role(user, "reviewer")  # 审核要审稿人；重复确认编辑就能做
-    return _call(runs.decide, run_id, req.decision, user=user.username, note=req.note, score=req.score,
-                 version=req.version)
+    return _call(runs.decide, run_id, req.decision, user=user.username, note=req.note, score=req.score)
 
 
 @router.post("/workflow/runs/{run_id}/retry", response_model=WorkflowRunOut)

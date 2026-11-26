@@ -37,7 +37,7 @@ flowchart LR
 
 | 层 | 位置 | 管什么 |
 |---|---|---|
-| 工作台 | `frontend/src/pages/` | `Pipeline.jsx` 编辑部流程（概览、从文章库选或粘贴来稿开始、流程图、原文和稿子对照、证据、拍板、重试），`Rewrite.jsx` AI Rewrite（编辑手边的工具：文章改写、人话改写、翻译打散、自研检测），`Library.jsx` 看文章、开始流程，`Sources.jsx` 管新闻源，`Voice.jsx` 管风格库（House Style），`Review.jsx` 审核和导出，`Settings.jsx` 换模型、看用量。界面默认英文，可切中文 |
+| 工作台 | `frontend/src/pages/` | `Pipeline.jsx` 编辑部流程（概览、从文章库选或粘贴来稿开始、流程图、原文和稿子对照、证据、拍板、重试），`Library.jsx` 看文章、开始流程，`Sources.jsx` 管新闻源，`Voice.jsx` 管风格库（House Style），`Review.jsx` 审核和导出，`Settings.jsx` 换模型、看用量。界面默认英文，可切中文 |
 | 登录和权限 | `backend/app/auth.py` | 中间件：登录、按角色放行、写审计日志 |
 | 接口 | `backend/app/routers/` | 只收参数、调业务、回结果。请求和响应都有 Pydantic 模型（`backend/app/schemas/`） |
 | 工作流 | `backend/app/agents/` | LangGraph 状态图：把各个业务步骤串起来，管重试、人工节点、断点恢复 |
@@ -49,13 +49,11 @@ flowchart LR
 
 `backend/app/main.py` 只做组装：挂中间件、挂路由、托管前端构建产物，启动时把上次没跑完的流程标成「被打断」。共享对象（各个库、任务管理器）在 `backend/app/state.py` 里，整个进程只建一次。
 
-仓库里还有多平台文案、AI 检测这些「人话」的功能（`matrix`、`detector`、`humanize`），不在 BMI 流水线上，工作台导航里也不显示，这里不讲。
-
 ## 工作流（LangGraph）
 
 代码：`backend/app/agents/editorial_graph.py`（图和节点）、`runs.py`（开始、拍板、重试、停止）、`events.py`（节点事件）。
 
-一次运行 = 一篇文章走一遍状态图。LangGraph 的 `thread_id` 就是运行 id。下面这张图是 LangGraph 根据代码自己画的（`GET /workflow/graph`），虚线是条件分支：
+一次运行 = 一篇文章走一遍状态图。LangGraph 的 `thread_id` 就是运行 id。图中列出编辑部的主要步骤，虚线表示条件分支。运行中的服务可通过 `GET /workflow/graph` 返回完整状态图。
 
 ```mermaid
 graph TD;
@@ -66,8 +64,6 @@ graph TD;
 	retrieve_style(retrieve_style)
 	generate(generate)
 	validate(validate)
-	detect_ai_tone(detect_ai_tone)
-	humanize(humanize)
 	human_review(human_review)
 	publish(publish)
 	__end__([end]):::last
@@ -81,10 +77,7 @@ graph TD;
 	human_review -.-> publish;
 	load_article --> check_duplicates;
 	retrieve_style --> generate;
-	validate --> detect_ai_tone;
-	detect_ai_tone -.-> humanize;
-	detect_ai_tone -.-> human_review;
-	humanize --> human_review;
+	validate --> human_review;
 	publish --> __end__;
 ```
 
@@ -98,9 +91,7 @@ graph TD;
 | `retrieve_style` 找风格样例 | 用原文去风格库检索范文，算置信度 | `services/style._resolve_style` | 检索为空：照常改写，审核时提示 |
 | `generate` 改写 | 调模型改写，生成草稿进审核队列。默认写英文稿；目标篇幅是原文的 0.6–1.15 倍 | `services/rewrite._perform_single_rewrite` | 临时故障自动重试；结构校验两次都不过：停下等人。见下文 |
 | `validate` 核对 | 整理审核要看的信号：疑似重复、风格样例不够像、原文数字没写进稿子、没有事实锚点 | 读草稿的质量字段 | — |
-| `detect_ai_tone` AI 腔检测 | 用自研检测给稿子打 AI 腔分（纯规则，不调模型、不花钱）；分数达到阈值（默认 32，`WORKFLOW_HUMANIZE_AT`）就走去 AI 腔 | `self_detector.scan` | — |
-| `humanize` 去 AI 腔 | 只在分数够高（或开始时选了「总是做」）才走到这里。跑人话改写管线，出另一版；再拿原文做一次数字核对，多出数字就整版丢掉 | `services/humanize._perform_humanize` | 临时故障自动重试；其他失败不卡流程，模型初稿照常进审核，审核时提示 |
-| `human_review` 人工审核 | 停下等审稿人通过或退回，写进草稿库和编辑日志。有去 AI 腔版时二选一；选了去 AI 腔版，先把草稿正文换掉（草稿库记一次编辑历史）再通过 | `interrupt()`、`draft_store` | — |
+| `human_review` 人工审核 | 等待审稿人批准或退回，将结果写入草稿库和编辑日志 | `interrupt()`、`draft_store` | — |
 | `publish` 发布 | 开始流程时选了「自动发到官网」才走到这里 | `routers/publish.publish_to_platform` | 临时故障自动重试；其他错误停下等人 |
 
 所有稿子都要经过人工审核，没有自动通过这条路。`validate` 只决定审核时提示什么。
@@ -108,8 +99,6 @@ graph TD;
 **篇幅为什么跟着原文走**：改写指令要求保留原文每一个事实。原来用固定区间（比如 250–450 词），遇到 639 词的原文，模型要么删事实、要么超长，结构校验必然失败。2026-11-13 第一次用真实模型试跑就碰到了这种情况，所以改成按原文长度定（`editorial_graph._target_length`）。
 
 **来稿入口**：除了文章库（新闻源采集来的），流程页还能直接粘贴来稿（新闻稿、邮件来稿），先建成一篇已确认的文章，再走同一条流程。对应 BMI 的问题：编辑把稿子贴进公网 ChatGPT。
-
-**去 AI 腔为什么默认按分数触发**：人话改写一篇要多调约 4 次模型、多等约 25 秒。真实模型跑 30 篇，新闻稿的 AI 腔分都在 0–4，自动模式一次也没触发（见评测报告第二节）。开始流程时可以选「总是做」或「不做」。
 
 **中英双语**：每条节点事件、审核提示、报错都同时存中文和英文（`message` / `message_en`），工作台按界面语言显示。
 
@@ -228,7 +217,7 @@ graph TD;
 
 `backend/app/auth.py`。`AUTH_MODE=off`（本机默认）不用登录，所有请求都当成本机管理员 `local`。`AUTH_MODE=on`（Docker Compose）时：
 
-- 除健康检查、登录、前端静态文件和「发到手机」页，每个接口都要带 `Authorization: Bearer <token>`。token 由 `POST /auth/login` 换，默认 12 小时过期。
+- 除健康检查、登录相关的公开接口和前端静态文件，每个接口都要带 `Authorization: Bearer <token>`。token 由 `POST /auth/login` 换，默认 12 小时过期。
 - 三种角色，高的包含低的：`editor` 编辑、`reviewer` 审稿人（审核、发布、导出）、`admin` 管理员（设置、发布账号、账号、审计日志）。规则在 `auth.RULES` 里按路径配；流程里的审核拍板在路由里按 `decision` 判断。
 - 每个写操作记一条审计：谁、什么角色、方法 + 路径、结果码、请求 ID。不记请求内容。登录成功和失败也记。
 
@@ -245,7 +234,7 @@ graph TD;
 ## 安全边界
 
 - 密钥只放 `backend/.env`，不进仓库、不进镜像（`.dockerignore`）、不进日志、不进任务文件。
-- 本机模式下只有本机能调接口；局域网设备只能打开「发到手机」的单篇页面（`security.py`）。
+- 本机开发环境默认只接受来自本机的请求（`security.py`）。
 - WordPress 地址只放行 https，而且必须解析到公网 IP；发请求前再查一次，不跟随跳转。
 - 故障注入默认关闭，开了也只影响带 `faults` 参数的那条运行。
 

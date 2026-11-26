@@ -23,19 +23,18 @@ from .logging_setup import setup_logging
 
 setup_logging()  # 结构化 JSON 日志，级别看 LOG_LEVEL；要在创建各类存储（会打日志）之前
 
-from . import handoff as handoff_mod  # noqa: E402  (兼容旧用法 M.handoff_mod)
 from . import auth, errors, jobs, security, state, textutil  # noqa: E402  (导入 jobs 即注册后台任务)
 from .api_errors import REQUEST_ID_HEADER, RequestContextMiddleware, install_exception_handlers  # noqa: E402
-from .routers import (articles, drafts, external, handoff, matrix, publish, rewrite,  # noqa: E402
-                      settings as settings_router, sources, style, system, texttools, workflow)
+from .routers import (articles, drafts, external, publish, rewrite,  # noqa: E402
+                      settings as settings_router, sources, style, system, workflow)
 from .routers import auth as auth_router  # noqa: E402
 from .routers import jobs as jobs_router  # noqa: E402
 from .services.articles import _migrate_existing_rewrites  # noqa: E402
 
 log = logging.getLogger("main")
 
-ROUTERS = (system, articles, sources, style, drafts, rewrite, texttools, matrix,
-           publish, handoff, jobs_router, settings_router, external, workflow, auth_router)
+ROUTERS = (system, articles, sources, style, drafts, rewrite,
+           publish, jobs_router, settings_router, external, workflow, auth_router)
 
 
 class _WebFiles(StaticFiles):
@@ -71,7 +70,7 @@ async def _lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="RSS Curator", version="0.1", lifespan=_lifespan)
+    app = FastAPI(title="BMI Newsroom", version="0.1", lifespan=_lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["null", "http://127.0.0.1:8000"],
@@ -82,7 +81,7 @@ def create_app() -> FastAPI:
     install_exception_handlers(app)  # ServiceError / LLMError / PublishError / 校验错误 → 统一错误体
     # 登录和角色权限（AUTH_MODE=on 时生效）+ 审计日志；放在局域网限制里面
     app.middleware("http")(auth.auth_guard)
-    # 局域网访问限制：本机和 TRUSTED_CLIENTS 什么都能调，其他来源只能打开 /m/{token}
+    # 局域网访问限制：本机和 TRUSTED_CLIENTS 什么都能调，其他来源拒绝访问
     app.middleware("http")(security._lan_guard)
     # 请求 ID 中间件最后加 = 最外层：局域网拦截的 403、未知异常的 500 也带 X-Request-ID
     app.add_middleware(RequestContextMiddleware)
@@ -106,13 +105,12 @@ app = create_app()
 _COMPAT_MODULE_NAMES = (
     "state", "security", "errors", "textutil", "jobs",
     "services.llm_call", "services.articles", "services.ingest", "services.style",
-    "services.rewrite_parse", "services.rewrite", "services.check", "services.quality",
-    "services.humanize", "services.translate", "services.selfdetect", "services.matrix",
+    "services.rewrite_parse", "services.rewrite",
     "services.settings", "services.drafts",
     "schemas.articles", "schemas.sources", "schemas.external", "schemas.style", "schemas.drafts",
-    "schemas.rewrite", "schemas.texttools", "schemas.matrix", "schemas.publish", "schemas.settings",
+    "schemas.rewrite", "schemas.publish", "schemas.settings",
     "routers.system", "routers.articles", "routers.sources", "routers.style", "routers.drafts",
-    "routers.rewrite", "routers.texttools", "routers.matrix", "routers.publish", "routers.handoff",
+    "routers.rewrite", "routers.publish",
     "routers.jobs", "routers.settings", "routers.external",
 )
 _COMPAT_MODULES = tuple(importlib.import_module(f"{__package__}.{n}") for n in _COMPAT_MODULE_NAMES)

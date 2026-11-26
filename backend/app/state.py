@@ -9,7 +9,6 @@ import os
 import threading
 from pathlib import Path
 
-from . import handoff as handoff_mod
 from .config import settings
 from .draft_store import DraftStore
 from .edit_log import EditLog
@@ -42,10 +41,7 @@ EXPORT_DIR = Path(os.getenv("EXPORT_DIR", "exports"))  # 发布导出目录；�
 
 # 自动发布（官方接口）
 publish_accounts = PublishAccounts(settings.publish_accounts_path)
-handoff_store = handoff_mod.HandoffStore(settings.handoff_path)
 _publish_log_lock = threading.Lock()
-_creds_locks: dict[str, threading.Lock] = {}
-_creds_locks_guard = threading.Lock()
 
 # 设置写入串行化：避免并发 PUT 同时读改写 .env。
 _settings_lock = threading.Lock()

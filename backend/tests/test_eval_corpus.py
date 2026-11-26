@@ -96,7 +96,7 @@ def test_robots_gate_unreachable_is_conservative():
 def test_robots_gate_takes_longest_crawl_delay():
     robots = {
         "https://claude-slow.example": (200, "User-agent: *\nCrawl-delay: 2\n\nUser-agent: ClaudeBot\nCrawl-delay: 9\n"),
-        "https://ua-slow.example": (200, "User-agent: renhua-eval-corpus\nCrawl-delay: 5\n\nUser-agent: *\nCrawl-delay: 1\n"),
+        "https://ua-slow.example": (200, "User-agent: newsroom-eval-corpus\nCrawl-delay: 5\n\nUser-agent: *\nCrawl-delay: 1\n"),
     }
     gate = bc.RobotsGate(bc.CORPUS_UA, lambda u: robots[u.rsplit("/robots.txt", 1)[0]])
     assert gate.check("https://claude-slow.example/x")[2] == 9
@@ -132,7 +132,7 @@ def test_gated_get_checks_robots_on_every_redirect_hop():
     final, status, _, body = bc.gated_get("https://feeds.example/rss", gate, throttle, user_agent=bc.CORPUS_UA,
                                           timeout=5, max_bytes=100, get=get)
     assert (final, status, body) == ("https://open.example/rss.xml", 200, b"body")
-    assert {ua for _, ua in fetched} == {"renhua-eval-corpus/1.0"}       # 不冒充浏览器
+    assert {ua for _, ua in fetched} == {"newsroom-eval-corpus/1.0"}       # 不冒充浏览器
     fetched.clear()
     with pytest.raises(bc.Blocked) as e:
         bc.gated_get("https://feeds.example/to-closed", gate, throttle, user_agent=bc.CORPUS_UA, timeout=5,

@@ -39,7 +39,6 @@ def _call_rewrite_api(messages: list[dict], usage_type: str = "rewrite") -> str:
     """调用写作模型，返回文本。实际请求、重试、限流、用量记录都在 Provider 层（app/llm）。
 
     失败统一转成 ServiceError(友好中文, 502)，原始错误只进用量日志，绝不带密钥。
-    usage_type 区分用量类型：rewrite / compose / self_detect / translate / polish / humanize / matrix。
     """
     # 故障注入（只在 WORKFLOW_FAULTS=on 且编辑部工作流登记过时生效，见 app/faults.py）
     if faults.take("llm_timeout"):

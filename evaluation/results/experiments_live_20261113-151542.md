@@ -23,16 +23,6 @@
 | cost_usd_total | 0.057 |
 | drafts_with_dropped_figures | 2 |
 | seconds_total | 74.8 |
-| humanize_mode | auto |
-| ai_tone_mean | 0.4 |
-| ai_tone_max | 4 |
-| ai_tone_at_or_above_32 | 0 |
-| humanize_ran | 0 |
-| humanize_ok | 0 |
-| humanize_score_before_mean | None |
-| humanize_score_after_mean | None |
-| humanize_model_calls | 0 |
-| humanize_cost_usd | 0 |
 
 风格检索状态：{'matched': 30}
 

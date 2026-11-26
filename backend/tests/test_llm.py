@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _TMP = tempfile.mkdtemp(prefix="llm-test-")
 _BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _name in ("LOCAL_STORE_PATH", "STYLE_STORE_PATH", "DRAFT_STORE_PATH", "JOB_STORE_PATH",
-              "SOURCE_HEALTH_PATH", "USAGE_STORE_PATH", "PUBLISH_ACCOUNTS_PATH", "HANDOFF_PATH"):
+              "SOURCE_HEALTH_PATH", "USAGE_STORE_PATH", "PUBLISH_ACCOUNTS_PATH"):
     os.environ.setdefault(_name, os.path.join(_TMP, _name.lower() + ".json"))
 os.environ.setdefault("EDIT_LOG_PATH", os.path.join(_TMP, "edit_log.jsonl"))
 os.environ.setdefault("PUBLISH_LOG_PATH", os.path.join(_TMP, "publish_log.jsonl"))
@@ -154,7 +154,7 @@ def test_429_retry_after_header_then_success():
                           FakeResponse(429, text="Please retry after 5 seconds"),
                           ok("好了"))
     p = make(session)
-    r = p.chat(MSGS, usage_type="matrix")
+    r = p.chat(MSGS, usage_type="rewrite")
     assert r.text == "好了"
     assert p.sleeps == [3.0, 6.0]  # 头里给 3 秒；正文 after 5 seconds 多等 1 秒
     assert len(p.recorder.records) == 1 and p.recorder.records[0]["ok"]
@@ -487,23 +487,6 @@ def test_env_file_concurrency_and_log_level_take_effect(tmp_path):
     assert out.stdout.strip().splitlines()[-1] == "4 WARNING"
 
 
-def test_matrix_job_fails_when_every_platform_fails(clean_env, main_mod):
-    """唯一的平台因 401 失败：任务要标成 failed 并给友好提示，不能报 succeeded。"""
-    from fastapi.testclient import TestClient
-    clean_env.setenv("DEEPSEEK_API_KEY", FAKE_KEY)
-    _swap_settings(clean_env, config.Settings())
-    registry.configure(session=FakeSession(*[FakeResponse(401, text="bad key") for _ in range(4)]))
-    text = ("今年第三季度，公司在马来西亚新开了 12 家门店，营收同比增长 18%。"
-            "管理层表示，明年会继续扩张，重点放在槟城和新山。")
-    client = TestClient(main_mod.app)
-    job = client.post("/jobs/matrix", json={"text": text, "platforms": ["xiaohongshu"]}).json()
-    for _ in range(200):
-        job = client.get(f"/jobs/{job['id']}").json()
-        if job["status"] in ("succeeded", "failed"):
-            break
-        time.sleep(0.02)
-    assert job["status"] == "failed", job
-    assert "密钥无效" in job["error"] and FAKE_KEY not in json.dumps(job)
 
 
 @pytest.fixture(autouse=True)

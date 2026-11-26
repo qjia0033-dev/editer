@@ -48,7 +48,7 @@ def previous_publish(draft: dict | None, platform: str, mode: str) -> dict | Non
     if not draft:
         return None
     for entry in reversed(draft.get("published_to") or []):
-        # 平台回的 mode 可能和请求的不同（公众号请求 publish、回 submitted），所以优先比请求时的方式
+        # 兼容已有发布记录，优先按请求时的方式判断
         asked = entry.get("requested_mode") or entry.get("mode")
         if entry.get("platform") == platform and asked == mode and entry.get("remote_id"):
             return entry

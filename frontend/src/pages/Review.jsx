@@ -84,11 +84,6 @@ export default function Review() {
                   <span>{t(d.source || "—")}</span><span>{relTime(d.updated_at)}</span>
                   <StatusPill s={d.status} />
                   {d.submitted === false && <Pill>{t("未送审")}</Pill>}
-                  {d.quality?.self_detect_score != null && (
-                    <Pill kind={d.quality.self_detect_risk === "high" ? "red" : d.quality.self_detect_risk === "medium" ? "amber" : "green"}>
-                      AI 腔 {d.quality.self_detect_score}%
-                    </Pill>
-                  )}
                   {d.review_score != null && <span className="tag">★ {d.review_score}/5</span>}
                 </div>
               </div>

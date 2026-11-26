@@ -115,6 +115,15 @@ def _drive(run_id: str, payload) -> None:
     cfg = _config(run_id)
     token = run_id_var.set(run_id)  # 这次运行里的模型调用和日志都记上 run_id
     try:
+        if payload is None:
+            # A checkpoint from an earlier graph can point at a retired pre-review step.
+            # Resume from its completed validation without regenerating or signing off on the draft.
+            snap = g.get_state(cfg)
+            values = snap.values or {}
+            if (not any(node in eg.NODE_LABELS for node in snap.next)
+                    and values.get("checks") and values.get("draft_id")
+                    and not values.get("review") and not values.get("outcome")):
+                g.update_state(cfg, {"checks": values["checks"]}, as_node="validate")
         g.invoke(payload, cfg)
     except Exception as e:  # noqa: BLE001 — 任何一步失败都停在检查点，交给人
         snap = g.get_state(cfg)
@@ -144,7 +153,13 @@ def _drive(run_id: str, payload) -> None:
         _set(run_id, status, current_node=node, error="", error_en="", pending=pending)
         return
     values = snap.values or {}
-    outcome = values.get("outcome") or "approved"
+    outcome = values.get("outcome")
+    if not outcome:
+        error = "流程缺少结束记录。请检查草稿，停止本次流程后重新处理。"
+        error_en = "The checkpoint has no recorded outcome. Inspect the draft, then stop and restart this run."
+        events.emit(run_id, "workflow", "error", error, en=error_en)
+        _set(run_id, "failed", error=error, error_en=error_en, pending=None)
+        return
     zh = {"published": "流程结束：已发布", "approved": "流程结束：审核通过",
           "rejected": "流程结束：退回", "dropped": "流程结束：判定重复，没有改写"}.get(outcome, f"流程结束：{outcome}")
     en = {"published": "Done: published", "approved": "Done: approved",
@@ -164,7 +179,7 @@ def _pending_interrupt(snap) -> dict | None:
 def start(article_id: str, *, user: str = "", publish_platform: str | None = None,
           publish_mode: str | None = None, style_library: str | None = None,
           instruction: str | None = None, fault_spec: dict | None = None,
-          output_language: str = "en", humanize: str = "auto") -> dict:
+          output_language: str = "en") -> dict:
     from ..services.articles import _article_status
     if not app_state.store.get_article(article_id):
         raise RunError("文章不存在", 404)
@@ -184,9 +199,7 @@ def start(article_id: str, *, user: str = "", publish_platform: str | None = Non
     now = dbmod.now_iso()
     if output_language not in ("en", "zh"):
         raise RunError("稿子语言只能是 en 或 zh")
-    if humanize not in ("auto", "always", "never"):
-        raise RunError("去 AI 腔只能是 auto / always / never")
-    options = {"output_language": output_language, "humanize": humanize,
+    options = {"output_language": output_language,
                "publish_platform": publish_platform or None, "publish_mode": publish_mode or None,
                "style_library": style_library or None, "instruction": instruction or None}
     spec = faults.clean_spec(fault_spec)
@@ -201,22 +214,16 @@ def start(article_id: str, *, user: str = "", publish_platform: str | None = Non
     return get(run_id)
 
 
-def decide(run_id: str, decision: str, *, user: str = "", note: str = "", score: int | None = None,
-           version: str | None = None) -> dict:
+def decide(run_id: str, decision: str, *, user: str = "", note: str = "", score: int | None = None) -> dict:
     row = _row(run_id)
     expect = {"waiting_duplicate": ("continue", "stop"), "waiting_review": ("approve", "reject")}.get(row["status"])
     if not expect:
         raise RunError("这个流程现在不在等人拍板", 409)
     if decision not in expect:
         raise RunError(f"现在只能选：{' / '.join(expect)}")
-    if version == "humanized" and decision == "approve":
-        hz = (graph().get_state(_config(run_id)).values or {}).get("humanized") or {}
-        if not hz.get("ok"):
-            raise RunError("这篇没有可用的去 AI 腔版本")
     if not _claim(run_id, (row["status"],)):
         raise RunError("别人刚处理过这个流程，刷新看看", 409)
-    _submit(_drive, run_id, Command(resume={"decision": decision, "by": user, "note": note, "score": score,
-                                            "version": version}))
+    _submit(_drive, run_id, Command(resume={"decision": decision, "by": user, "note": note, "score": score}))
     return get(run_id)
 
 
@@ -277,7 +284,7 @@ def get(run_id: str) -> dict:
     out = _public_row(_row(run_id))
     values = graph().get_state(_config(run_id)).values or {}
     out["state"] = {k: values.get(k) for k in ("article", "duplicates", "style", "draft_id", "checks", "attention",
-                                               "attention_en", "ai_tone", "humanized", "review", "publish",
+                                               "attention_en", "review", "publish",
                                                "outcome") if k in values}
     if values.get("draft_id"):
         out["draft_id"] = values["draft_id"]

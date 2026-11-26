@@ -2,7 +2,7 @@
 
 ## 这个仓库是什么
 
-这个仓库是「BMI 编辑部 AI 内容生产系统」。代码和多平台文案工具「人话」同源，这里只讲编辑部这条流水线：采集 → 去重 → 风格样例 → 改写 → 核对 → 人工审核 → 发布。
+BMI 编辑部工作台把新闻采集、重复确认、风格参考、改写、数字核对、人工审核和发布串成一条流程。
 
 项目来自 Monash FIT5233 的小组作业（4 人），客户是 BMI。作业时做了方案和一个低代码原型；这个仓库是课后用 FastAPI + React 重做的工程版。两者分开说明，见下文。
 
@@ -38,7 +38,7 @@ BMI（Business Media International）是马来西亚的中小企业媒体，旗�
 
 - 试点成本：约每月 40–100 美元（模型和服务费）。
 - 落地路线：12 周，分三个阶段。
-- 预期效果：处理能力 +300%、上线时间 −70%。这两个数字是作业里的测算，不是实测。
+- 业务目标是增加可处理的来稿量、缩短发布周期。编辑工时和上线周期尚未做对照测试。
 
 ## 作业时的原型
 
@@ -68,7 +68,6 @@ BMI（Business Media International）是马来西亚的中小企业媒体，旗�
 | 风格样例 | Pinecone `sme-style` | `backend/app/style_store.py`、`backend/app/routers/style.py` |
 | 改写 | Kimi | `backend/app/routers/rewrite.py`、`backend/app/services/rewrite.py`；默认 DeepSeek，可换 Kimi 或任意 OpenAI 兼容接口 |
 | 数字核对 | 无 | `backend/app/fact_check.py`：稿子里的数字必须在原文里找得到 |
-| 润色、去 AI 腔 | 编辑临时用 ChatGPT | 流程里的「AI 腔检测 → 去 AI 腔」节点（自研检测 `self_detector.py` + 人话改写 `services/humanize.py`）；工作台「AI Rewrite」页给编辑随手用 |
 | 来稿入口 | 编辑把稿子贴进公网 AI | 流程页「粘贴来稿」：新闻稿、邮件来稿走同一条流程 |
 | 人工审核 | Google Sheets | 工作流的 `human_review` 节点 + `backend/app/routers/drafts.py`：通过 / 退回 / 评分，可导出 CSV / JSON；审核要审稿人角色 |
 | 发布 | 编辑手动贴 WordPress | `backend/app/publishers/website.py`；只发审核通过的稿子，同一稿只发一次（`review_gate.py`） |

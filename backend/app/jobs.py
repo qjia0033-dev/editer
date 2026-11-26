@@ -3,13 +3,10 @@ from __future__ import annotations
 
 from . import state
 from .api_errors import ServiceError
-from .schemas.rewrite import BatchRewriteReq, ComposeReq, RewriteReq
-from .schemas.texttools import HumanizeReq
+from .schemas.rewrite import BatchRewriteReq, RewriteReq
 from .services.articles import _article_status, _has_rewrite
-from .services.humanize import _perform_humanize
 from .services.ingest import _perform_ingest
-from .services.matrix import _job_matrix
-from .services.rewrite import _perform_compose, _perform_single_rewrite, _rewrite_req_from_batch
+from .services.rewrite import _perform_single_rewrite, _rewrite_req_from_batch
 from .source_health import friendly_error
 
 
@@ -80,26 +77,6 @@ def _job_rewrite_batch(payload: dict, ctx) -> dict:
     }
 
 
-def _job_compose(payload: dict, ctx) -> dict:
-    req = ComposeReq(**payload)
-    ctx.progress(0, 1, "创作中")
-    result = _perform_compose(req)
-    draft = result.get("draft") or {}
-    ctx.progress(1, 1, "完成")
-    return {
-        "article_id": result.get("article_id"),
-        "draft_id": draft.get("id"),
-        "title": draft.get("title"),
-        "status": draft.get("status"),
-    }
-
-
-def _job_humanize(payload: dict, ctx) -> dict:
-    req = HumanizeReq(**payload)
-    ctx.progress(0, 1, "准备中")
-    return _perform_humanize(req, on_progress=lambda d, t, m: ctx.progress(d, t, m))
-
-
 def _public_job(job: dict | None) -> dict | None:
     """对外任务视图：把采集结果里的来源错误转成友好文案。
 
@@ -122,9 +99,6 @@ def _public_job(job: dict | None) -> dict | None:
 
 
 # 注册顺序与原 main.py 一致；本模块只会被导入一次，所以每种任务只注册一次
-state.job_manager.register("humanize", _job_humanize)
-state.job_manager.register("matrix", _job_matrix)
 state.job_manager.register("ingest", _job_ingest)
 state.job_manager.register("rewrite", _job_rewrite)
 state.job_manager.register("rewrite_batch", _job_rewrite_batch)
-state.job_manager.register("compose", _job_compose)

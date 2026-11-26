@@ -1,4 +1,4 @@
-"""重写、合写：提示词构建、调用模型、生成草稿（同步接口和后台任务共用）。"""
+"""新闻稿改写：提示词构建、调用模型、生成草稿（同步接口和后台任务共用）。"""
 from __future__ import annotations
 import logging
 import json
@@ -9,13 +9,11 @@ from .. import auto_plan, state
 from ..api_errors import ServiceError
 from ..config import settings
 from ..errors import RewriteValidationError
-from ..fetch import _chunk
-from ..models import Article, stable_id
-from ..schemas.rewrite import BatchRewriteReq, ComposeReq, RewriteReq
+from ..schemas.rewrite import BatchRewriteReq, RewriteReq
 from ..services import llm_call
 from ..services.articles import _article_status, _has_rewrite
-from ..services.rewrite_parse import (ARTICLE_REWRITE_KEYS, ARTICLE_STRICT_KEYS, JSON_SCHEMA_KEYS, _parse_article_rewrite_json,
-                                      _parse_rewrite_json, published_date_words)
+from ..services.rewrite_parse import (ARTICLE_REWRITE_KEYS, ARTICLE_STRICT_KEYS, _parse_article_rewrite_json,
+                                      published_date_words)
 from ..services.style import _brand_voice_preview, _resolve_brand_voice, _resolve_style
 from ..style_store import summarize_profile
 from ..textutil import _short_text
@@ -486,14 +484,8 @@ def _build_brief_summary(structured: dict | None, library: str | None,
 
 
 def _rewrite_with_api(article: dict, messages: list[dict],
-                      expected_length: str = "",
-                      usage_type: str = "rewrite",
-                      parser=None) -> dict:
-    """调模型 + 后端硬校验。校验不过就把具体原因回抛给模型重做一次。
-
-    parser 让"文章改写"和"AI 写作"用各自的输出契约：前者必须交出完整改写文章
-    （rewritten_text / fact_anchors / strict_self_check），后者沿用写作 schema。
-    """
+                      expected_length: str) -> dict:
+    """根据原稿校验新闻稿；模型可以根据校验错误修订一次。"""
     if not settings.rewrite_api_key:
         raise ServiceError("重写 API 还没配置", 400)
 
@@ -501,14 +493,14 @@ def _rewrite_with_api(article: dict, messages: list[dict],
     if not source_text.strip():
         raise ServiceError("这篇文章没有可重写的正文", 400)
 
-    parse = parser or (lambda raw: _parse_rewrite_json(raw, expected_length))
     # 后端做校验，不只靠模型自觉：失败时附上原因让模型自己重做一次，仍失败再清晰报错。
     last_error = ""
     current_messages = messages
     for attempt in range(2):
-        raw_content = llm_call._call_rewrite_api(current_messages, usage_type)
+        raw_content = llm_call._call_rewrite_api(current_messages, "rewrite")
         try:
-            parsed = parse(raw_content)
+            parsed = _parse_article_rewrite_json(raw_content, source_text, expected_length,
+                                                 reference_extra=published_date_words(article.get("published_at")))
             if last_error and isinstance(parsed, dict):
                 parsed["revalidation_note"] = last_error  # 第一次为什么被打回（审核时能看到，评测能统计）
             return parsed
@@ -613,10 +605,7 @@ def _perform_single_rewrite(req: RewriteReq, style_ctx: dict | None = None) -> d
         tone_profile,
         brand_voice,
     )
-    structured = _rewrite_with_api(
-        article, prompt_messages, expected_length,
-        parser=lambda raw: _parse_article_rewrite_json(
-            raw, source_text, expected_length, reference_extra=published_date_words(article.get("published_at"))))
+    structured = _rewrite_with_api(article, prompt_messages, expected_length)
     content = str(structured.get("rewritten_text") or "").strip()
     quality = _draft_quality(content, structured, style_ctx, profile_summary)
     # 数字取舍如实上报：新增数字已在校验里拦掉，这里剩下的是"因篇幅丢掉的数字"。
@@ -678,319 +667,6 @@ def _perform_single_rewrite(req: RewriteReq, style_ctx: dict | None = None) -> d
         },
     )
     return {"article_id": req.article_id, "rewrite": rewrite_result, "draft": draft}
-
-
-def _build_compose_messages(topic: str, notes: str,
-                            style_examples: list[dict],
-                            structured: dict | None,
-                            output_language: str,
-                            style_status: str,
-                            style_profile: dict | None,
-                            style_confidence: float,
-                            tone_profile: dict | None,
-                            brand_voice: dict | None) -> list[dict]:
-    """独立 AI 写作的提示词：与重写共用同一 JSON schema，但事实策略不同。
-
-    素材要点（notes）是事实边界：给了素材，具体数字/引述/时间只能来自素材；
-    没给素材时允许公认的常识背景，但全部待核实说法必须集中列进
-    editorial_review_notes 交人工复核，不得伪装成有来源。
-    """
-    style_refs = []
-    for idx, example in enumerate(style_examples, 1):
-        style_refs.append({
-            "rank": idx,
-            "source": example.get("source", ""),
-            "title": example.get("title", ""),
-            "url": example.get("url", ""),
-            "similarity_score": example.get("score"),
-            "style_excerpt": _short_text(example.get("snippet", ""), 700),
-        })
-
-    lang = "en" if str(output_language).lower() == "en" else "zh"
-    s = structured or {}
-    fmt = (s.get("format") or ("English business brief" if lang == "en" else "中文商业短文")).strip()
-    audience = (s.get("audience") or ("business readers and founders" if lang == "en" else "商业读者和创业者")).strip()
-    angle = (s.get("angle") or "").strip()
-    tone = (s.get("tone") or ("professional, direct, restrained" if lang == "en" else "专业、直接、克制")).strip()
-    length = (s.get("length") or "").strip()
-    tone_guidance = (tone_profile or {}).get("guidance", "").strip()
-    style_note = _style_guidance(style_status, lang)
-    profile_directive = _style_profile_directive(style_profile, style_confidence, lang)
-    profile_summary = summarize_profile(style_profile, lang)
-    has_notes = bool(notes.strip())
-
-    if lang == "en":
-        system_prompt = (
-            "You are the writer node in a content workbench. The user gives you a topic "
-            "and optional source notes; you produce an original draft that goes straight "
-            "into a human 'Draft Review' screen, so it must be stable, checkable and editable. "
-            f"{style_note} {profile_directive} "
-            + ("The user's notes are the ONLY source for concrete figures, quotes and dates. "
-               "If the notes do not state something, write 'not stated in notes' instead of guessing. "
-               if has_notes else
-               "No source notes were given. You may use widely-accepted background knowledge, "
-               "but NEVER invent concrete figures, named quotes or precise dates, and you MUST "
-               "list every claim that needs human verification in editorial_review_notes. ")
-            + "Reason in this order: fact_map -> style_analysis -> writing_plan -> draft -> self_check. "
-              "Output ALL field VALUES in English; field NAMES stay in English. "
-              "Return ONE valid JSON object only: no Markdown, no code fences, no extra prose."
-        )
-        rules = [
-            "All field values must be in English; keep field names exactly as the schema.",
-            f"suggested_title: an English headline matching the output type \"{fmt}\".",
-            "ai_summary: exactly three sentences summarising the draft you wrote.",
-            ("fact_map: list the concrete facts you used; tag each as [notes] if from the user's notes "
-             "or [background-verify] if general knowledge."),
-            "style_analysis: which stylistic traits from the samples/profile you borrowed, or why none.",
-            "writing_plan: a short paragraph-by-paragraph plan before drafting.",
-            f"ai_rewritten_article: a complete original {fmt} for \"{audience}\", tone \"{tone}\".",
-        ]
-        if length:
-            rules.append(
-                f"Length is a hard constraint: ai_rewritten_article MUST land within \"{length}\"."
-            )
-        rules.append(
-            f"Center the piece on the angle \"{angle}\"." if angle
-            else "Choose a clear angle for the topic; no generic openings."
-        )
-        rules += [
-            "image_prompt: an editorial illustration prompt for this draft.",
-            "original_image_use_suggestion: write 'no source image (original composition)'.",
-            "related_reference_articles: the style sample titles actually referenced (empty if none).",
-            "style_match_notes: which stylistic traits you borrowed, or state none were used and why.",
-            "fact_guardrail_notes: key information the notes did NOT provide that you avoided expanding.",
-            "editorial_review_notes: EVERY claim a human editor must verify before publishing.",
-            "duplicate_check: write 'original composition, no source article'.",
-            "self_check: confirm JSON validity, field completeness, length compliance, no fabricated facts.",
-        ]
-        task_label = ("Write an original, editor-reviewable English draft on the topic. "
-                      "Understand the material first, then plan, then draft.")
-    else:
-        system_prompt = (
-            "你是内容工作台里的撰稿节点。用户给出主题和可选的素材要点，"
-            "你要产出一篇原创草稿，直接进入“草稿审核”页面，所以必须稳定、可检查、可编辑。"
-            f"{style_note} {profile_directive} "
-            + ("素材要点是具体数字、引述、时间的唯一来源。素材没说的，写“素材未提供”，不要猜。"
-               if has_notes else
-               "用户没有提供素材。可以使用公认的常识背景，但绝不能编造具体数字、具名引述和精确日期，"
-               "并且必须把所有需要人工核实的说法集中列进 editorial_review_notes。")
-            + "推理顺序固定为：fact_map -> style_analysis -> writing_plan -> draft -> self_check。"
-              "所有字段值用中文输出，字段名保持英文。"
-              "最终只输出一个合法 JSON 对象，不要 Markdown，不要代码块，不要 JSON 之外的解释。"
-        )
-        rules = [
-            "所有字段值用中文，字段名必须与 schema 完全一致。",
-            f"suggested_title：符合输出类型「{fmt}」的中文标题。",
-            "ai_summary：正好三句话，概述你写出的这篇草稿。",
-            "fact_map：列出实际使用的事实；来自素材的标注【素材】，来自常识背景的标注【背景-待核实】。",
-            "style_analysis：说明借鉴了哪些风格特征；未使用样本时说明原因。",
-            "writing_plan：动笔前的逐段计划。",
-            f"ai_rewritten_article：一篇完整的原创{fmt}，目标读者「{audience}」，语气「{tone}」。",
-        ]
-        if length:
-            rules.append(f"长度是硬约束：ai_rewritten_article 必须落在「{length}」。")
-        rules.append(
-            f"全文围绕选题角度「{angle}」展开。" if angle
-            else "自行选定一个清晰的切入角度，不要写通用开场。"
-        )
-        rules += [
-            "image_prompt：为这篇草稿写编辑插画提示词。",
-            "original_image_use_suggestion：写“原创稿件，无原文配图”。",
-            "related_reference_articles：实际参考到的风格样本标题（未使用则留空）。",
-            "style_match_notes：说明借鉴了哪些风格特征；若未使用样本，写明原因。",
-            "fact_guardrail_notes：列出素材没有给出、你在正文中避免展开的关键信息。",
-            "editorial_review_notes：列出发布前必须人工核实的每一条说法。",
-            "duplicate_check：写“独立创作，无源文章”。",
-            "self_check：确认 JSON 合法、字段齐全、长度达标、没有编造事实。",
-        ]
-        task_label = "围绕主题写一篇可供人工编辑审核的原创草稿：先理解素材，再计划，再动笔。"
-
-    if profile_directive:
-        rules.append(profile_directive)
-    if tone_guidance:
-        rules.append(
-            f"Tone library guidance — hold this voice across the whole piece: {tone_guidance}"
-            if lang == "en" else f"语气库说明——全篇保持这一语气：{tone_guidance}"
-        )
-
-    bv = brand_voice or {}
-    bv_do = [r for r in (bv.get("do_rules") or []) if str(r).strip()]
-    bv_dont = [r for r in (bv.get("dont_rules") or []) if str(r).strip()]
-    bv_prefer = [w for w in (bv.get("vocabulary_prefer") or []) if str(w).strip()]
-    bv_avoid = [w for w in (bv.get("vocabulary_avoid") or []) if str(w).strip()]
-    if bv:
-        if lang == "en":
-            rules += [f"Brand voice DO: {r}" for r in bv_do]
-            rules += [f"Brand voice DON'T: {r}" for r in bv_dont]
-            if bv_prefer:
-                rules.append("Prefer the brand's vocabulary where natural: " + ", ".join(bv_prefer))
-            if bv_avoid:
-                rules.append("Avoid these words/phrases: " + ", ".join(bv_avoid))
-        else:
-            rules += [f"品牌声音 Do：{r}" for r in bv_do]
-            rules += [f"品牌声音 Don't：{r}" for r in bv_dont]
-            if bv_prefer:
-                rules.append("在自然的前提下优先使用品牌高频词：" + "、".join(bv_prefer))
-            if bv_avoid:
-                rules.append("避免使用这些词/说法：" + "、".join(bv_avoid))
-
-    user_prompt = {
-        "pipeline_stage": "topic_to_original_draft_to_editor_review",
-        "output_language": lang,
-        "style_status": style_status,
-        "style_policy": style_note,
-        "style_confidence": round(style_confidence, 3),
-        "style_profile": style_profile or {},
-        "style_profile_summary": profile_summary,
-        "structured_brief": {
-            "format": fmt,
-            "audience": audience,
-            "angle": angle or ("decided by the model" if lang == "en" else "由模型自行判断"),
-            "tone": tone,
-            "length": length or ("follow the output type's usual length" if lang == "en" else "遵循输出类型常见篇幅"),
-        },
-        "tone_profile": {
-            "id": (tone_profile or {}).get("id", ""),
-            "name": (tone_profile or {}).get("name", tone),
-            "guidance": tone_guidance,
-            "good_for": (tone_profile or {}).get("scene", ""),
-        },
-        "brand_voice": {
-            "id": bv.get("id", ""),
-            "name": bv.get("name", ""),
-            "version": bv.get("version", ""),
-            "voice": bv.get("voice", ""),
-            "default_audience": bv.get("default_audience", ""),
-            "do_rules": bv_do,
-            "dont_rules": bv_dont,
-            "vocabulary_prefer": bv_prefer,
-            "vocabulary_avoid": bv_avoid,
-        } if bv else {},
-        "writing_material": {
-            "topic": topic,
-            "notes": _short_text(notes, 5000),
-            "notes_provided": has_notes,
-        },
-        "reasoning_order": ["fact_map", "style_analysis", "writing_plan", "draft", "self_check"],
-        "style_references": style_refs,
-        "task": task_label,
-        "json_schema": {key: "" for key in JSON_SCHEMA_KEYS},
-        "rules": rules,
-    }
-
-    return [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": json.dumps(user_prompt, ensure_ascii=False, indent=2)},
-    ]
-
-
-def _perform_compose(req: ComposeReq) -> dict:
-    """独立 AI 写作核心逻辑：被 /compose 与后台任务共用。
-
-    生成成功后才把“AI 写作”来源的文章入池（失败不留占位），
-    草稿随后走与重写完全相同的审核/发布流程。
-    """
-    topic = (req.topic or "").strip()
-    if not topic:
-        raise ServiceError("请填写写作主题", 400)
-    notes = (req.notes or "").strip()
-
-    structured_brief = req.structured.model_dump() if req.structured else None
-    lang_hint = "en" if str((structured_brief or {}).get("output_language", "zh")).lower() == "en" else "zh"
-    brand_voice = _resolve_brand_voice(req.use_style, req.style_library, lang_hint)
-
-    material = notes or topic
-    article = Article(
-        id=stable_id("", f"compose:{topic}:{time.time_ns()}"),
-        title=topic,
-        url="",
-        source="AI 写作",
-        published_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        summary=_short_text(material, 300),
-        full_text=material,
-        chunks=_chunk(material, 800, 100),
-    )
-    art_dict = article.to_dict()
-    plan_ctx = _plan_context(structured_brief, art_dict, brand_voice)
-    effective_brief = plan_ctx["effective"]
-    tone_profile = plan_ctx["tone_profile"]
-    lang = plan_ctx["lang"]
-    auto_plan_public = {
-        "detected_format": plan_ctx["plan"]["detected_format"],
-        "detected_format_id": plan_ctx["plan"]["detected_format_id"],
-        "recommended_tone_id": plan_ctx["plan"]["recommended_tone_id"],
-        "reason": plan_ctx["plan"]["reason"],
-        "confidence": plan_ctx["plan"]["confidence"],
-        "format_auto": plan_ctx["format_auto"],
-        "tone_auto": plan_ctx["tone_auto"],
-        "tone_source": plan_ctx["tone_source"],
-        "tone_id": tone_profile.get("id", ""),
-    }
-    style_ctx = _resolve_style(
-        f"{topic}\n{notes}".strip(), req.use_style, req.style_top_k,
-        req.style_library, req.style_min_score)
-    profile_summary = summarize_profile(style_ctx["profile"], lang)
-    expected_length = effective_brief.get("length", "")
-    instruction = (f"围绕主题「{topic}」独立创作一篇草稿；"
-                   + ("素材要点是事实边界。" if notes else "无素材，背景说法需人工核实。"))
-    prompt_messages = _build_compose_messages(
-        topic, notes, style_ctx["examples"], effective_brief,
-        effective_brief.get("output_language", "zh"), style_ctx["status"],
-        style_ctx["profile"], style_ctx["confidence"], tone_profile, brand_voice)
-    structured = _rewrite_with_api(art_dict, prompt_messages, expected_length,
-                                   usage_type="compose")
-    content = str(structured.get("ai_rewritten_article") or "").strip()
-    quality = _draft_quality(content, structured, style_ctx, profile_summary)
-    brand_voice_preview = _brand_voice_preview(
-        brand_voice, tone_profile, style_ctx["confidence"], lang)
-
-    # 生成成功 → 文章入池并标记已确认，让草稿在审核页可溯源。
-    state.store.add_candidates([article])
-    state.store.save_article(article.id)
-    rewrite_result = {
-        "content": content,
-        "title": structured.get("suggested_title", ""),
-        "structured": structured,
-        "model": settings.rewrite_model,
-        "instruction": instruction,
-        "structured_brief": effective_brief,
-        "auto_plan": auto_plan_public,
-        "tone_profile": tone_profile,
-        "brand_voice": brand_voice_preview,
-        "style_library": req.style_library,
-        "style_status": style_ctx["status"],
-        "style_confidence": style_ctx["confidence"],
-        "style_profile_summary": profile_summary,
-        "style_diagnostics": style_ctx["diagnostics"],
-        "style_min_score": req.style_min_score,
-        "quality": quality,
-        "prompt_version": "compose-json-v1",
-        "prompt_messages": prompt_messages,
-        "style_examples": style_ctx["examples"],
-        "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
-    state.store.set_rewrite(article.id, rewrite_result)
-    draft = state.draft_store.create(
-        art_dict,
-        content,
-        settings.rewrite_model,
-        instruction,
-        style_ctx["examples"],
-        automation={
-            "prompt_version": "compose-json-v1",
-            "prompt_messages": prompt_messages,
-            "structured": structured,
-            "structured_brief": effective_brief,
-            "auto_plan": auto_plan_public,
-            "tone_profile": tone_profile,
-            "brand_voice": brand_voice_preview,
-            "style_library": req.style_library,
-            "style_status": style_ctx["status"],
-            "style_diagnostics": style_ctx["diagnostics"],
-            "quality": quality,
-        },
-    )
-    return {"article_id": article.id, "rewrite": rewrite_result, "draft": draft}
 
 
 def _rewrite_req_from_batch(req: BatchRewriteReq, article_id: str) -> RewriteReq:

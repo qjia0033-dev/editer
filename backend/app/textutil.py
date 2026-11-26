@@ -22,3 +22,10 @@ _CJK_RE = re.compile("[\u3400-\u9fff\uf900-\ufaff]")
 
 def _has_cjk(value: str) -> bool:
     return bool(_CJK_RE.search(value or ""))
+
+
+def is_cjk_text(text: str) -> bool:
+    """按主要文字选择新闻稿的长度单位。"""
+    cjk = len(re.findall(r"[㐀-鿿]", text or ""))
+    letters = len(re.findall(r"[A-Za-z]", text or ""))
+    return cjk >= max(10, letters * 0.2)

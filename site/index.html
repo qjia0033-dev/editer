@@ -1,13 +1,103 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>人话 · 内容团队的改稿工具</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <meta name="description" content="BMI 编辑部工作台项目作品集。一个从新闻采集、数字核对到人工签发的产品设计与工程案例。">
+  <title>Newsroom AI · BMI 编辑部工作台｜项目作品集</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ae3224' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23fff' d='M9 30V10h4l13 14V10h4v20h-4L13 16v14z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="portfolio.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <script src="portfolio.js" defer></script>
+</head>
+<body id="cover">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="mast wrap">
+    <a class="brand" href="#cover"><i aria-hidden="true">N</i><span>Newsroom AI</span></a>
+    <nav aria-label="作品集目录"><a href="#brief">项目背景</a><a href="#workspace">工作台</a><a href="#results">实测结果</a></nav>
+  </header>
+  <main id="main">
+    <section class="cover wrap" aria-labelledby="title">
+      <div class="cover-grid">
+        <div class="cover-copy">
+          <p class="kicker"><span class="rule"></span>产品设计与工程 <span class="ksep">/</span> 作品集</p>
+          <h1 id="title" lang="en">Newsroom<br><em>AI.</em></h1>
+          <h2>从来稿，到签发。</h2>
+          <p class="intro">为马来西亚商业媒体 BMI 设计的编辑部工作台。把分散的来稿、范文和审稿意见，放回同一条新闻生产流程。</p>
+          <a class="read" href="#brief"><span class="book-icon" aria-hidden="true"></span>阅读案例</a>
+        </div>
+        <figure class="cover-figure">
+          <img class="cover-image" src="public/portfolio/cover.webp" width="1536" height="1024" fetchpriority="high" alt="红色校对铅笔横放在带有建筑照片的报纸校样上，纸面留有红笔修订痕迹。">
+          <figcaption><span lang="en">THE COPY DESK</span><span>编辑台 · 概念封面</span></figcaption>
+        </figure>
+      </div>
+      <dl class="credits">
+        <div><dt>项目对象</dt><dd>Business Media International</dd></div>
+        <div><dt>我的职责</dt><dd>方案设计、原型开发、客户答辩</dd></div>
+        <div><dt>项目来源</dt><dd>Monash University · FIT5233</dd></div>
+        <div><dt>完成年份</dt><dd>2026</dd></div>
+      </dl>
+    </section>
+
+    <section class="brief wrap section" id="brief" aria-labelledby="brief-title">
+      <div class="section-line"><span lang="en">The brief</span><span>项目背景</span></div>
+      <div class="brief-grid">
+        <h2 id="brief-title">让编辑腾出手，<br>把关每一篇稿。</h2>
+        <div class="brief-body">
+          <p>一篇财经新闻上版前，编辑要在多个网站找线索，翻旧稿确认有没有写过，再把审定稿录入 WordPress。每换一个工具，原文、参考资料和修改意见就更难对照。</p>
+          <p>我把流程设计成两处需要人做决定的关口。遇到相似报道，编辑看过旧稿再定选题。初稿写完，审稿人对照原文核查数字，决定通过还是退回。</p>
+        </div>
+      </div>
+      <div class="stages">
+        <article><span lang="en">Course prototype</span><h3>课程原型</h3><p>四人团队共同完成商业报告。我负责方案设计、搭建可运行原型并主讲客户答辩。第一版用 Make.com 串起 RSS、Pinecone、Kimi 和 Google Sheets。</p></article>
+        <article><span lang="en">Engineering</span><h3>课后工程版</h3><p>用 React 和 FastAPI 搭建编辑工作台，再用 LangGraph 记录每一步的进度。模型请求中断后，编辑可以从失败的那一步继续。</p></article>
+      </div>
+    </section>
+
+    <section class="workspace section" id="workspace" aria-labelledby="workspace-title">
+      <div class="wrap">
+        <div class="section-line"><span lang="en">Inside the newsroom</span><span>工作台实录</span></div>
+        <div class="workspace-head"><h2 id="workspace-title">一篇稿子的编辑现场。</h2><p>本地工作台截图，使用演示稿件。</p></div>
+        <div class="gallery-tabs" aria-label="选择工作台视图" hidden>
+          <button type="button" data-panel="library">来稿入库</button><button type="button" data-panel="evidence">原稿对照</button><button type="button" data-panel="review">人工签发</button>
+        </div>
+        <div class="plates">
+          <figure id="library" class="plate">
+            <div class="frame"><img src="public/portfolio/library.webp" alt="编辑部文章库，选中的槟城家具商演示稿件与来源、状态并排展示。" loading="lazy" width="2560" height="1640"></div>
+            <figcaption><div><h3>来稿入库</h3><p>编辑从文章库选稿，查看来源和正文，再把选中的稿件送进编辑流程。</p></div><button class="enlarge" type="button" aria-label="放大来稿入库截图" hidden>放大查看</button></figcaption>
+          </figure>
+          <figure id="evidence" class="plate">
+            <div class="frame"><img src="public/portfolio/evidence.webp" alt="原文与改写稿左右对照，数字在两栏中高亮标出。" loading="lazy" width="1232" height="994"></div>
+            <figcaption><div><h3>原稿对照</h3><p>原文和初稿都标出了 12 家新店、18% 的营收增幅、9% 的成本增幅和 2 个百分点的毛利率降幅，审稿人可以逐项对照。</p></div><button class="enlarge" type="button" aria-label="放大原稿对照截图" hidden>放大查看</button></figcaption>
+          </figure>
+          <figure id="review" class="plate">
+            <div class="frame"><img src="public/portfolio/review.webp" alt="演示稿件的审核界面，可查看稿件、填写意见并决定通过或退回。" loading="lazy" width="1432" height="1410"></div>
+            <figcaption><div><h3>人工签发</h3><p>审稿人可以修改正文、记录意见或退回稿件。审核通过后，稿件才能交给 WordPress。</p></div><button class="enlarge" type="button" aria-label="放大人工签发截图" hidden>放大查看</button></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="results section wrap" id="results" aria-labelledby="results-title">
+      <div class="section-line"><span lang="en">Field notes</span><span>实测记录</span></div>
+      <div class="results-grid">
+        <div class="results-intro"><p class="kicker">本地实验 <span class="ksep">/</span> 2026.11.13</p><h2 id="results-title">一次日期误判，<br>怎样修正？</h2>
+          <p>初稿在电头写了新闻的发布日期。这个日期确实来自原文，但校验器只看正文，把它当成了凭空出现的数字。一次 30 篇的实验里，有 5 篇因此被打回。</p>
+          <p>修正后，文章的发布日期也可以作为数字出处。如果稿件省略电头，系统也不会把日期标成漏写。</p>
+        </div>
+        <div class="results-data">
+          <figure class="chart"><figcaption>同一批英文财经稿件，首次通过数字与格式校验的篇数</figcaption>
+            <div class="bar-row"><div><span>修正前</span><b>25 <small>/ 30</small></b></div><div class="ticks before" aria-hidden="true"></div></div>
+            <div class="bar-row"><div><span>修正后</span><b>30 <small>/ 30</small></b></div><div class="ticks after" aria-hidden="true"></div></div>
+          </figure>
+          <div class="metrics"><div><span class="value">6.5<small> 秒</small></span><p>启动到进入审核的中位数</p></div><div><span class="value">9.0<small> 秒</small></span><p>95% 分位耗时</p></div></div>
+        </div>
+      </div>
+      <details class="methods" open><summary>实验条件与验证范围</summary><div><p>30 篇英文财经新闻，使用 DeepSeek 在本机以 3 路并发处理。耗时取自修正后的一轮运行，截止到稿件进入人工审核队列。</p><p>WordPress 发布流程使用模拟接口验证。真实编辑工时、稿件事实准确率及客户生产环境表现尚待验证。</p></div></details>
+    </section>
+  </main>
+  <footer class="wrap footer"><span lang="en">Newsroom <em>AI.</em></span><a href="#cover">回到封面</a></footer>
+  <dialog id="viewer" aria-label="放大工作台截图"><div class="viewer-head"><b></b><button type="button" autofocus>关闭</button></div><div class="viewer-image"><img alt=""></div></dialog>
+</body>
 </html>

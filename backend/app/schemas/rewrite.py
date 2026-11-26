@@ -1,4 +1,4 @@
-"""重写、合写相关的请求模型。"""
+"""新闻稿改写的请求模型。"""
 from __future__ import annotations
 from typing import Any
 
@@ -43,26 +43,8 @@ class BatchRewriteReq(BaseModel):
     structured: StructuredDraftReq | None = None
 
 
-class ComposeReq(BaseModel):
-    """独立 AI 写作：从主题 + 素材要点生成草稿。
-
-    素材要点（notes）是事实边界：给了素材就只用素材里的事实；
-    没给素材时允许模型用常识性背景，但必须在 editorial_review_notes
-    里列出待人工核实的具体说法，不得伪装成有来源。
-    """
-    topic: str
-    notes: str = ""
-    use_style: bool = True
-    style_top_k: int = 3
-    style_min_score: float = 0.18
-    style_library: str | None = None
-    structured: StructuredDraftReq | None = None
-
-
-# ----------------------------- 响应模型 -----------------------------
-
 class RewriteDetail(Out):
-    """一次重写 / 合写的完整记录（也会存进文章的 rewrite 字段）。前 6 个以外的键两种流程都有。"""
+    """一次新闻改写的完整记录。"""
     content: str
     title: str | None = None
     structured: JSONDict | None = None
@@ -91,7 +73,7 @@ class RewriteDetail(Out):
 
 
 class RewriteOut(Out):
-    """/rewrite 和 /compose 的结果：重写记录 + 生成的草稿。"""
+    """/rewrite 的结果：重写记录 + 生成的草稿。"""
     article_id: str
     rewrite: RewriteDetail
     draft: DraftOut

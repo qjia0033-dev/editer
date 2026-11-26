@@ -9,7 +9,6 @@ export default function Settings() {
   const { core, reload } = useApp();
   const toast = useToast();
   const [rw, setRw] = useState(null);
-  const [train, setTrain] = useState(null);
   const [sc, setSc] = useState(null);
   const [form, setForm] = useState(null);
   const [keyInput, setKeyInput] = useState("");
@@ -20,10 +19,9 @@ export default function Settings() {
   useEffect(() => {
     (async () => {
       try {
-        const [r, s, tr] = await Promise.all([
-          api.rewriteSettings(), api.searchSettings().catch(() => null),
-          api.trainingStats().catch(() => null)]);
-        setRw(r); setSc(s); setTrain(tr);
+        const [r, s] = await Promise.all([
+          api.rewriteSettings(), api.searchSettings().catch(() => null)]);
+        setRw(r); setSc(s);
         setForm({ enabled: r.enabled, base_url: r.base_url || "", model: r.model || "", temperature: r.temperature, timeout_seconds: r.timeout_seconds, max_tokens: r.max_tokens });
         if (s) setSearchForm({ provider: s.provider || "", tavily: "", brave: "" });
       } catch (e) { setErr(e.message); }
@@ -76,7 +74,7 @@ export default function Settings() {
           <div className="pb">
             <div style={{ marginBottom: 16 }}>
               <Switch checked={form.enabled} onChange={(v) => setForm({ ...form, enabled: v })}>
-                {t("启用写作模型（关闭后改写、检测、翻译都不会调用外部 API）")}
+                {t("启用新闻改写模型")}
               </Switch>
             </div>
             <Field label="API Base URL" hint={t("OpenAI 兼容接口，例如 Moonshot / DeepSeek / OpenRouter。")}>
@@ -154,20 +152,6 @@ export default function Settings() {
             <div className="kv"><span className="k">Tokens</span><span className="v">{num(usage.tokens?.total_tokens || 0)}</span></div>
             <div className="kv"><span className="k">{t("最近一次")}</span><span className="v">{relTime(usage.last_call_at)}</span></div>
           </Panel>
-
-          {train && (
-            <Panel title={t("训练数据积累")} sub={t("真实修订计数")}>
-              <div className="kv"><span className="k">{t("人工修订")}</span>
-                <span className="v">{num(train.edits)} / {num(train.retrain_target)}</span></div>
-              <div className="meter" style={{ margin: "4px 0 10px" }}>
-                <i style={{ width: `${train.ready_pct}%` }} /></div>
-              <div className="kv"><span className="k">{t("通过 / 驳回")}</span>
-                <span className="v">{num(train.approvals)} / {num(train.rejections)}</span></div>
-              <div className="kv"><span className="k">{t("最近修订")}</span>
-                <span className="v">{relTime(train.last_at)}</span></div>
-              <div className="hint">{t("编辑在审核页每改一次稿，改前改后的全文都会存下来。这是训练模型唯一的对齐信号——老师模型的输出只能教它模仿那个模型的口味，教不了「什么算好」。")}</div>
-            </Panel>
-          )}
 
           <Panel title={t("系统状态")}>
             <div className="kv"><span className="k">{t("向量后端")}</span><span className="v">{core.status?.vector_backend || "local"}</span></div>

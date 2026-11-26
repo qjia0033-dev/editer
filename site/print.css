@@ -1,0 +1,212 @@
+@page {
+  size: A4 landscape;
+  margin: 13mm 16mm 14mm;
+  background: #f7f6f1;
+  @top-left {
+    content: "NEWSROOM AI";
+    color: #55534d;
+    font: bold 8pt "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 1.5pt;
+    vertical-align: bottom;
+    padding-bottom: 3mm;
+  }
+  @bottom-right {
+    content: counter(page, decimal-leading-zero);
+    color: #a53024;
+    font: 10pt Georgia, serif;
+  }
+}
+@page:first {
+  @top-left { content: none; }
+}
+@media print {
+  /* The print edition uses six independent spreads sized to A4. */
+  html, body#cover {
+    display: block;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    color: #211f1b;
+    background: #f7f6f1;
+    font: 12pt/1.6 "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #cover *, #cover *::before, #cover *::after { box-sizing: border-box; }
+  #cover main, #cover .wrap, #cover .section, #cover #workspace > .wrap {
+    display: block;
+    position: static;
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    overflow: visible;
+    color: inherit;
+    border: 0;
+  }
+  #cover h1, #cover h2, #cover h3, #cover p, #cover figure, #cover dl, #cover dd {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    color: inherit;
+  }
+  #cover .skip, #cover nav, #cover .read, #cover .gallery-tabs, #cover .enlarge,
+  #cover .footer, #cover dialog { display: none !important; }
+  #cover * { box-shadow: none; text-shadow: none; }
+  #cover a { color: inherit; text-decoration: none; }
+  #cover .mast { display: flex; align-items: center; height: 13mm; border-bottom: .55mm solid #24221f; }
+  #cover .brand { display: inline-flex; align-items: center; gap: 2.5mm; font: 600 15pt Georgia, serif; }
+  #cover .brand i {
+    display: grid; place-items: center; margin: 0; padding: 0; width: 7.5mm; height: 7.5mm;
+    background: #a93023; color: #fff; font: italic bold 14pt/1 Georgia, serif;
+  }
+  #cover .cover-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 145mm;
+    align-items: center;
+    gap: 8mm;
+    height: 134mm;
+    margin: 0;
+    padding: 5mm 0;
+  }
+  #cover .cover-copy { display: block; margin: 0; padding: 0; }
+  #cover .kicker {
+    display: flex; gap: 2.4mm; align-items: center; color: #a93023;
+    font: 600 9pt/1.5 "PingFang SC", sans-serif; letter-spacing: .7pt;
+  }
+  #cover .rule { display: inline-block; height: .55mm; width: 9mm; background: #a93023; }
+  #cover .ksep { color: #a79b87; }
+  #cover h1 {
+    font: 65pt/.85 Georgia, "Times New Roman", serif;
+    letter-spacing: -4.7pt;
+    margin: 6mm 0;
+  }
+  #cover h1 em { color: #aa3224; font-weight: normal; }
+  #cover .cover h2, #cover .brief h2, #cover .workspace-head h2, #cover .results h2,
+  #cover .plate h3 {
+    font: 600 30pt/1.18 "Songti SC", "Noto Serif CJK SC", serif; letter-spacing: -.8pt;
+  }
+  #cover .cover h2 { font-size: 24pt; margin: 2mm 0; }
+  #cover .intro { max-width: 104mm; font-size: 12pt; line-height: 1.7; color: #504d47; }
+  #cover .cover-figure { display: block; position: static; width: 100%; overflow: visible; }
+  #cover .cover-figure::before, #cover .cover-figure::after { display: none; }
+  #cover .cover-image {
+    display: block; width: 100%; height: 104mm; object-fit: cover;
+    object-position: center; margin: 0; transform: none; border: 0;
+  }
+  #cover .cover-figure figcaption {
+    display: flex; justify-content: space-between; padding: 2mm 0 0;
+    color: #5d574d; font: 8pt/1.5 "PingFang SC", "Helvetica Neue", sans-serif;
+    letter-spacing: .5pt;
+  }
+  #cover .credits {
+    display: grid; grid-template-columns: 1.08fr 1.2fr 1.15fr .4fr;
+    gap: 5mm; border-top: .3mm solid #322f29; padding: 4mm 0 3mm;
+  }
+  #cover .credits > div { border: 0; padding: 0; margin: 0; }
+  #cover .credits dt { margin-bottom: 2mm; font: 9pt "PingFang SC", sans-serif; color: #66615a; }
+  #cover .credits dd { font: 600 11pt/1.4 "PingFang SC", "Helvetica Neue", sans-serif; }
+
+  #cover .brief, #cover .workspace, #cover .results { break-before: page; }
+  #cover .section-line {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin: 0; padding: 3mm 0;
+    color: #a93023; border-top: .6mm solid #24221f; border-bottom: .25mm solid #b9b4a9;
+    font: 600 9pt/1.3 "PingFang SC", sans-serif; letter-spacing: .45pt;
+  }
+  #cover .section-line > :first-child {
+    font: italic 16pt/1.2 Georgia, serif; letter-spacing: 0; text-transform: none;
+  }
+  #cover .section-line::before, #cover .section-line::after { display: none; }
+  #cover .brief-grid {
+    display: grid; grid-template-columns: 1fr 1.15fr; gap: 14mm;
+    margin: 0; padding: 13mm 0 11mm; align-items: start;
+  }
+  #cover .brief h2, #cover .results h2 { font-size: 36pt; }
+  #cover .brief-body, #cover .brief-body p, #cover .stages p,
+  #cover .results-intro > p:not(.kicker), #cover .methods p {
+    font: 12pt/1.76 "PingFang SC", "Helvetica Neue", sans-serif;
+    color: #45413b;
+  }
+  #cover .brief-body p + p, #cover .results-intro > p + p { margin-top: 3.5mm; }
+  #cover .brief-body p { text-wrap: balance; }
+  #cover .stages {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 13mm;
+    margin: 0; padding: 0; border: 0;
+  }
+  #cover .stages article {
+    padding: 4mm 0 0; margin: 0; border: 0; border-top: .5mm solid #ac3427; background: none;
+  }
+  #cover .stages article > span {
+    display: block; color: #a93023; font: italic 14pt Georgia, serif; letter-spacing: 0; text-transform: none;
+  }
+  #cover .stages h3 { margin: 3mm 0 2mm; font: 600 19pt/1.2 "Songti SC", serif; }
+
+  #cover .workspace-head { display: flex; align-items: end; justify-content: space-between; padding: 7mm 0 5mm; margin: 0; }
+  #cover .workspace-head h2 { font-size: 26pt; }
+  #cover .workspace-head > p { color: #645e56; font: 10pt/1.6 "PingFang SC", sans-serif; }
+  #cover .plates { display: block; padding: 0; margin: 0; background: none; border: 0; }
+  #cover .plate, #cover .plate[hidden] {
+    display: grid !important; grid-template-columns: 55mm minmax(0,1fr); align-items: center; gap: 8mm;
+    margin: 0; padding: 0; color: #211f1b; background: none; border: 0;
+  }
+  #cover .plate .frame {
+    display: flex; grid-column: 2; grid-row: 1; align-items: center; justify-content: center;
+    padding: 4mm; min-height: 0; width: auto; height: auto; max-width: none;
+    border: .3mm solid #d6d1c8; background: #eae7de; border-radius: 0; overflow: visible;
+    aspect-ratio: auto;
+  }
+  #cover .plate .frame img {
+    display: block; object-fit: contain; object-position: center; margin: 0;
+    width: 100%; height: auto; max-width: 100%; transform: none; border: 0; border-radius: 0;
+  }
+  #cover .plate figcaption {
+    display: block; grid-column: 1; grid-row: 1;
+    padding: 4mm 0 0; margin: 0; border: 0; border-top: .7mm solid #a93023;
+    color: #211f1b; background: none;
+  }
+  #cover .plate figcaption h3 { font-size: 25pt; margin-bottom: 4mm; }
+  #cover .plate figcaption p { color: #514b44; font: 12pt/1.78 "PingFang SC", sans-serif; }
+  #cover #evidence, #cover #review { break-before: page; height: 179mm; padding: 3mm 0; }
+  #cover #evidence .frame img, #cover #review .frame img { width: auto; max-height: 155mm; }
+  #cover #review .frame, #cover #evidence .frame { justify-self: center; }
+
+  #cover .results-grid {
+    margin: 0; padding: 10mm 0 8mm; display: grid; grid-template-columns: 1fr 1.15fr;
+    gap: 14mm; align-items: start;
+  }
+  #cover .results-intro h2 { margin: 4mm 0; font-size: 30pt; }
+  #cover .results-data { display: block; min-width: 0; padding: 0; margin: 0; border: 0; background: none; }
+  #cover .chart {
+    background: #252520; color: white; padding: 5.5mm 6.5mm; border: 0; border-radius: 0;
+  }
+  #cover .chart figcaption { color: #fff; font: 11pt/1.55 "PingFang SC", sans-serif; padding: 0 0 4mm; }
+  #cover .bar-row { margin: 0; padding: 0; display: block; }
+  #cover .bar-row + .bar-row { margin-top: 3mm; }
+  #cover .bar-row > div:first-child { display: flex; justify-content: space-between; align-items: baseline; }
+  #cover .bar-row span { color: #fff; font-size: 10pt; }
+  #cover .bar-row b { color: #fff; font: 22pt/1.1 Georgia, serif; }
+  #cover .bar-row small { color: #d1cdc3; font: 11pt/1 Georgia, serif; }
+  #cover .ticks {
+    display: block; height: 4mm; margin-top: 1.5mm; padding: 0; border: 0;
+    background: #f6745b;
+    mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 30 - 1px), transparent calc(100% / 30 - 1px) calc(100% / 30));
+  }
+  #cover .ticks.before { background: linear-gradient(to right, #f2ebdd 0 83.3333%, #67645d 83.3333%); }
+  #cover .ticks::before, #cover .ticks::after { display: none; }
+  #cover .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 4mm 0 0; border: 0; }
+  #cover .metrics > div { border: 0; border-top: .4mm solid #aa3224; margin: 0; padding: 2mm 0 0; }
+  #cover .metrics .value { color: #a93023; font: 27pt/1.2 Georgia, serif; }
+  #cover .value small { font: 9pt "PingFang SC", sans-serif; }
+  #cover .metrics p { color: #58534a; font: 10pt/1.5 "PingFang SC", sans-serif; }
+  #cover .methods { display: block; margin: 0; padding: 4mm 0; border: 0; border-top: .5mm solid #302e29; }
+  #cover .methods summary { display: block; padding: 0; color: #a93023; font: 600 11pt/1.3 "PingFang SC", sans-serif; list-style: none; }
+  #cover .methods summary::after, #cover .methods summary::before { display: none; }
+  #cover .methods > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin: 3mm 0 0; padding: 0; }
+  #cover .methods p { font-size: 10.5pt; }
+  #cover .methods::details-content { content-visibility: visible; }
+}

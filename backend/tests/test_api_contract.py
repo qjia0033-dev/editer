@@ -28,8 +28,8 @@ from app.services import llm_call
 
 BASELINE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "openapi-baseline.json")
 METHODS = {"get", "post", "put", "patch", "delete"}
-# 不返回 JSON 的接口：下载导出文件、手机交接页（HTML）
-NON_JSON = {("/exports/{filename}", "get"), ("/m/{token}", "get")}
+# 不返回 JSON 的接口：下载导出文件
+NON_JSON = {("/exports/{filename}", "get")}
 
 
 @pytest.fixture(scope="module")
@@ -61,7 +61,6 @@ def _resolve(spec, schema):
 def test_no_path_or_method_lost(baseline, current):
     missing = sorted(set(_ops(baseline)) - set(_ops(current)))
     assert not missing, f"接口丢了：{missing}"
-    assert len(_ops(baseline)) == 80
 
 
 def test_request_bodies_unchanged(baseline, current):
@@ -199,32 +198,12 @@ def _strict(*keys):
 
 def _fake_model(messages, usage_type="rewrite"):
     """离线假模型：按调用类型给出能通过后端硬校验的结构化输出，让各接口走到 200 路径。"""
-    from app.services.humanize import HUMANIZE_STRICT_KEYS
-    from app.services.rewrite_parse import ARTICLE_STRICT_KEYS, JSON_SCHEMA_KEYS
+    from app.services.rewrite_parse import ARTICLE_STRICT_KEYS
     anchors = ["新开 12 家门店", "营收同比增长 18%", "原材料成本上涨 9%"]
-    if usage_type == "translate":
-        payload = json.loads(messages[1]["content"])
-        return json.dumps({"translations": list(payload["sentences"])}, ensure_ascii=False)
-    if usage_type == "polish":
-        return json.dumps({"polished": LONG_ZH}, ensure_ascii=False)
     if usage_type == "rewrite":
         return json.dumps({"suggested_title": "门店扩张", "fact_anchors": anchors, "rewritten_text": LONG_ZH,
                            "omitted_facts": [], "editorial_review_notes": "扩张计划出自管理层表态。",
                            "strict_self_check": _strict(*ARTICLE_STRICT_KEYS)}, ensure_ascii=False)
-    if usage_type == "compose":
-        out = {k: "" for k in JSON_SCHEMA_KEYS}
-        out.update({"suggested_title": "门店扩张", "ai_summary": "第三季度新开 12 家门店。",
-                    "ai_rewritten_article": LONG_ZH, "related_reference_articles": [],
-                    "self_check": "ok"})
-        return json.dumps(out, ensure_ascii=False)
-    if usage_type == "humanize":
-        return json.dumps({"fact_anchors": anchors, "rewritten_text": LONG_ZH, "changes": [],
-                           "editor_notes": "", "self_check": "ok",
-                           "strict_self_check": _strict(*HUMANIZE_STRICT_KEYS)}, ensure_ascii=False)
-    if usage_type == "self_detect":
-        return json.dumps({"naturalness_score": 80, "naturalness_verdict": "比较自然", "ai_risk_level": "low",
-                           "ai_risk_reason": "句子长短有变化", "issues": [], "suggestions": [],
-                           "overall_comment": "可以用"}, ensure_ascii=False)
     raise llm_call.ServiceError("契约测试不调用真实模型", 502)
 
 
@@ -263,9 +242,8 @@ def _call(client, captured, method, path, body=None, ok=(200,)):
 def test_responses_survive_serialization(captured):
     client = TestClient(M.app)
     for path in ("/health", "/articles", "/sources", "/style", "/style/documents", "/style/libraries",
-                 "/tone/presets", "/brand-voices", "/drafts", "/exports", "/platforms", "/publish/channels",
-                 "/jobs", "/settings/status", "/settings/rewrite", "/settings/search", "/usage/summary",
-                 "/training/stats", "/detector/status", "/publish/lan-url"):
+                 "/tone/presets", "/brand-voices", "/drafts", "/exports", "/publish/channels",
+                 "/jobs", "/settings/status", "/settings/rewrite", "/settings/search", "/usage/summary"):
         _call(client, captured, "GET", path)
 
     voices = client.get("/brand-voices").json()
@@ -281,17 +259,9 @@ def test_responses_survive_serialization(captured):
     _call(client, captured, "POST", "/search", {"keywords": ["门店"]})
     _call(client, captured, "POST", "/confirm", {"article_ids": [article_id]})
     _call(client, captured, "POST", "/rewrite/brief", {"article_id": article_id})
-    _call(client, captured, "POST", "/ignore", {"article_ids": [article_id]})
 
-    _call(client, captured, "POST", "/naturalness", {"text": LONG_ZH})
-    _call(client, captured, "POST", "/self-detector/scan", {"text": LONG_ZH, "use_model": False})
-    _call(client, captured, "POST", "/translate", {"text": LONG_ZH, "direction": "zh2en"})
-    _call(client, captured, "POST", "/polish", {"text": LONG_ZH})
-    _call(client, captured, "POST", "/platforms/check",
-          {"platform": "xiaohongshu", "title": "门店扩张", "body": LONG_ZH, "hashtags": ["门店"]})
-
-    saved = _call(client, captured, "POST", "/humanize/save",
-                  {"original": LONG_ZH, "rewritten": LONG_ZH, "title": "契约测试"}).json()
+    saved = _call(client, captured, "POST", "/rewrite", {"article_id": article_id,
+                  "structured": {"length": "100-300 中文字符"}}).json()
     draft_id = (saved.get("draft") or {}).get("id")
     assert draft_id
     _call(client, captured, "GET", f"/drafts/{draft_id}")
@@ -300,26 +270,11 @@ def test_responses_survive_serialization(captured):
     _call(client, captured, "POST", f"/drafts/{draft_id}/submit")
     _call(client, captured, "POST", f"/drafts/{draft_id}/reject", {"reason": "再改改"})
     _call(client, captured, "GET", "/drafts")
-    _call(client, captured, "POST", "/matrix/save",
-          {"source_text": LONG_ZH, "versions": [{"platform": "xiaohongshu", "title": "t", "body": LONG_ZH}]})
-
-    # 要调模型的同步接口：假模型给出合格输出，走到 200 路径，逐键核对响应模型没有吞字段
-    short = {"length": "100-300 中文字符"}
-    _call(client, captured, "POST", "/rewrite", {"article_id": article_id, "structured": short})
-    _call(client, captured, "POST", "/compose", {"topic": "门店扩张", "notes": LONG_ZH, "structured": short})
-    _call(client, captured, "POST", "/check", {"text": LONG_ZH})
-    _call(client, captured, "POST", "/humanize", {"text": LONG_ZH, "mode": "deai"})
-    _call(client, captured, "POST", "/humanize", {"text": LONG_ZH})
-    _call(client, captured, "POST", "/self-detector/scan", {"text": LONG_ZH, "use_model": True})
-    _call(client, captured, "POST", "/detector/scan", {"text": LONG_ZH})
     # 设置保存：写的是临时 .env；值和当前一致，不影响后面的测试
     _call(client, captured, "PUT", "/settings/rewrite", {"temperature": M.settings.rewrite_temperature})
     _call(client, captured, "PUT", "/settings/search", {"provider": M.settings.search_provider})
 
     # 后台任务：提交后立刻返回任务视图（这里只看提交接口的形状）
-    job = _call(client, captured, "POST", "/jobs/humanize", {"text": LONG_ZH}).json()
+    job = _call(client, captured, "POST", "/jobs/rewrite", {"article_id": article_id}).json()
     _call(client, captured, "GET", f"/jobs/{job['id']}")
-    _call(client, captured, "POST", "/jobs/rewrite", {"article_id": article_id})
     _call(client, captured, "GET", "/jobs")
-
-    assert len(captured) >= 45

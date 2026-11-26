@@ -88,12 +88,6 @@ class Settings:
         # 自动发布：平台口令（权限 600）和发布记录（只追加，不含密钥）。
         self.publish_accounts_path = os.getenv("PUBLISH_ACCOUNTS_PATH", "data/publish_accounts.json")
         self.publish_log_path = os.getenv("PUBLISH_LOG_PATH", "data/publish_log.jsonl")
-        # 发到手机：扫码打开的文案页，24 小时有效（只存文案，不存密钥）。
-        self.handoff_path = os.getenv("HANDOFF_PATH", "data/handoff.json")
-        # 二维码里的地址。Docker 里查到的是容器内部地址，手机连不上，要设成 http://电脑局域网IP:端口
-        self.handoff_base_url = os.getenv("HANDOFF_BASE_URL", "").strip().rstrip("/")
-        # 除本机外还信任哪些来源（逗号分隔的 IP / 网段；* = 全部信任）。其余来源只能打开 /m/ 文案页。
-        # 留空：裸机只信本机；Docker 里信任私网段（宿主机的请求从网桥进来）
         self.trusted_clients = os.getenv("TRUSTED_CLIENTS", "").strip()
         self._yaml = None
 

@@ -1,4 +1,4 @@
-"""设置、用量、训练数据统计。"""
+"""设置与用量统计。"""
 from __future__ import annotations
 import logging
 import re
@@ -6,11 +6,10 @@ from fastapi import HTTPException
 
 from .. import settings_io, state
 from ..config import settings
-from ..publishers import PUBLISHERS
 from ..schemas.settings import RewriteSettingsReq, SearchSettingsReq
 from ..security import _mask_secret
 from ..services.settings import _rewrite_settings_public, _search_settings_public
-from ..schemas.settings import RewriteSettingsOut, SearchSettingsOut, SettingsStatusOut, TrainingStatsOut, UsageSummaryOut
+from ..schemas.settings import RewriteSettingsOut, SearchSettingsOut, SettingsStatusOut, UsageSummaryOut
 from .base import ContractRouter
 
 log = logging.getLogger("main")
@@ -19,15 +18,6 @@ router = ContractRouter(tags=["settings"])
 
 
 # ----------------------------- 用量统计 -----------------------------
-@router.get("/training/stats", response_model=TrainingStatsOut)
-def training_stats():
-    """训练数据攒了多少。数字全部来自真实的修订日志，没有估算。"""
-    st = state.edit_log.stats()
-    st["note"] = ("人工修订是训练模型唯一的对齐信号。老师模型的输出只能教模型模仿"
-                  "那个模型的口味，教不了「什么算好」。")
-    return st
-
-
 @router.get("/usage/summary", response_model=UsageSummaryOut)
 def usage_summary():
     return state.usage_store.summary()
@@ -74,8 +64,8 @@ def settings_status():
         "publish_channels": [
             {"id": "local-export", "name": "本地导出 (CSV/JSON)",
              "name_en": "Local export (CSV/JSON)", "status": "available"},
-            {"id": "platform-api", "name": "官方接口发布（" + str(len(PUBLISHERS)) + " 个平台）",
-             "name_en": f"Official APIs ({len(PUBLISHERS)} platforms)", "status": "available"},
+            {"id": "platform-api", "name": "WordPress",
+             "name_en": "WordPress", "status": "available"},
         ],
     }
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import threading
 
-from .base import (BasePublisher, PublishError, article_html, body_json, call, check_public_https,
+from .base import (BasePublisher, PublishError, article_html, call, check_public_https,
                    field, http_error, plain_digest)
 
 _NOT_WP = "网站没返回 WordPress 的数据，可能不是 WordPress REST 接口（检查网站地址和固定链接设置）"

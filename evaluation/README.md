@@ -20,7 +20,7 @@ backend/.venv/bin/python evaluation/build_corpus.py --only malaymail-money --max
 
 ### 抓取规矩
 
-- 请求 robots.txt、RSS、正文都用本工具自己的 UA `renhua-eval-corpus/1.0`，不冒充浏览器。（产品自己的「采集更新」仍用 `app.ingest` 里的浏览器 UA，和这里无关。）
+- 请求 robots.txt、RSS、正文都用本工具自己的 UA `newsroom-eval-corpus/1.0`，不冒充浏览器。（产品自己的「采集更新」仍用 `app.ingest` 里的浏览器 UA，和这里无关。）
 - robots.txt 里，通配规则、本工具的 UA、`ClaudeBot` / `anthropic-ai` / `Claude-User` 任何一个禁止该地址，就不抓。
 - robots.txt 写明禁止数据挖掘的整站不抓。读不到 robots.txt（超时、5xx、403）也不抓。
 - 不自动跟跳转：每一跳都重新过一遍上面的判断和节流，跳到别的域名也一样。
