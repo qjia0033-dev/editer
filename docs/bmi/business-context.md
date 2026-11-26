@@ -4,7 +4,7 @@
 
 BMI 编辑部工作台把新闻采集、重复确认、风格参考、改写、数字核对、人工审核和发布串成一条流程。
 
-项目来自 Monash FIT5233 的小组作业（4 人），客户是 BMI。作业时做了方案和一个低代码原型；这个仓库是课后用 FastAPI + React 重做的工程版。两者分开说明，见下文。
+这个工作台是我为 Monash FIT5233 课程中的 BMI 编辑部案例独立完成的产品。课程阶段，我设计了采编方案和原型。课程结束后，我继续把它做成可运行、可验证的工作台。
 
 ## 客户
 
@@ -34,15 +34,15 @@ BMI（Business Media International）是马来西亚的中小企业媒体，旗�
 
 ## 选了哪个方案
 
-在几种自动化程度的方案里，推荐 Option 2：中等程度的 AI 转型。机器负责采集、查重、找样例、出初稿，发布前保留人工审核。
+我选择把搜集来稿、查重、找范文和起草交给系统，把是否发稿的决定留给审稿人。这是方案里的第二种选择。
 
 - 试点成本：约每月 40–100 美元（模型和服务费）。
 - 落地路线：12 周，分三个阶段。
 - 业务目标是增加可处理的来稿量、缩短发布周期。编辑工时和上线周期尚未做对照测试。
 
-## 作业时的原型
+## 课程原型
 
-用低代码工具串起来，能跑通一条稿子：
+我用 Make.com 把一篇来稿从新闻源送进编辑的复核表，流程分成七步。
 
 1. RSS / Feedly 拉新闻
 2. Make.com 编排整条流程
@@ -52,13 +52,11 @@ BMI（Business Media International）是马来西亚的中小企业媒体，旗�
 6. 解析成 JSON
 7. 写进 Google Sheets，编辑在表里人工复核
 
-另有一个静态网页，给客户演示用。
+客户答辩由我主讲。我用演示网页展示查重结果、匹配的风格样例、改写稿和待复核记录。
 
-我负责方案设计、可运行原型和客户答辩主讲；商业报告是小组一起写的。
+## 课后的工程实现
 
-## 课后重做：这个仓库
-
-作业时没有这套代码。课后用 FastAPI（后端）+ React（工作台）+ LangGraph（工作流）重做，把原型里每个节点换成能测试、能换模型的代码。原型里由 Make.com 串起来的流程，换成了 LangGraph 状态图：每一步有检查点，失败能从断点接着跑，人工审核是图里的一个节点。分层和每一步出错会怎样，见 [architecture.md](architecture.md)。
+我用 FastAPI 开发后端，用 React 编写编辑界面，再把原型中的步骤写成 LangGraph 工作流。每一步都有检查点，服务中断后还能找回进度。到了审核环节，系统会等待审稿人作出决定。[系统架构](architecture.md)
 
 | BMI 流程节点 | 原型里 | 这个仓库里 |
 |---|---|---|
@@ -74,7 +72,18 @@ BMI（Business Media International）是马来西亚的中小企业媒体，旗�
 
 ## 数据
 
-手上没有 BMI 的历史文章，仓库里也不放。产品订阅的新闻源是 4 家马来西亚英文商业媒体（Malay Mail、Free Malaysia Today、The Sun、Business Today，见 `backend/config/clients.yaml`）。风格库的范文、检索和去重的评测，都用本机采集的马来西亚财经新闻代替（Malay Mail、Free Malaysia Today、The Sun、东方日报等，来源和抓取规矩见 `evaluation/README.md`）。语料和标注只留本机，不进仓库。
+我从 BMI 出版的英文刊物 *SME Magazine* 中选出 6 篇署名稿，核对了原刊目录、作者和印刷页码，并为每篇写了中英文阅读笔记。工作台的「风格库」可以直接查阅这些资料。[BMI 旗下刊物](https://businessmedia.asia/our-brands/digital-print-media/) · [六篇原刊索引](../../backend/app/resources/bmi-style-sources.json)
+
+| 原刊 | 选读稿件与印刷页码 | 我参考的写法 |
+| --- | --- | --- |
+| [第 81 期](https://fliphtml5.com/ywtev/wjhm/Issue_81/) | Tara Yean 的马来西亚数据中心报道，第 25–27 页；Dafizeck Daud 的中小企业银行服务文章，第 46–47 页 | 前者用投资额交代行业规模，再引用研究解释基础设施条件。后者把银行能采取的做法拆成五项。 |
+| [第 76 期 · AFFIN 专访内页](https://fliphtml5.com/ywtev/eyws/.SME_Magazine_Issue_76/26/) | Dafizeck Daud 采访 AFFIN 总裁，文章从第 22 页开始 | 先交代转型背景，再以问答呈现当事人观点；写利润时给出年份和统计口径。 |
+| [第 72 期 · 总编手记](https://fliphtml5.com/ywtev/cqob/Issue_72_%282023%29/5/) | William Ng 谈企业主的社会责任，第 4–5 页 | 从演说里的一个问题切入，再联系马来西亚读者。这篇归为署名评论。 |
+| [2020 年 9 月马来西亚版 · 整期 PDF](https://sme.asia/en/wp-content/uploads/1612/51/SME-MY-SEP20.pdf) | Ong Xiang Hong 的餐饮行业分析，第 22–25 页，以及远程经营专题，第 30–33 页 | 一篇用经营问题组织行业趋势，另一篇用团队实例解释远程经营，再比较成本、人才和沟通。 |
+
+表中为印刷页码。索引中的日级日期来自数字版上架记录，2020 年 9 月来自原刊封面。原文可从链接打开。编辑可以将一条结构观察带入下一篇稿件的写作提示，在启动流程前修改或清空。稿件里的事实仍来自本篇来稿。
+
+工作台另订阅 Malay Mail、Free Malaysia Today、The Sun 和 Business Today 的新闻源。此前的检索和去重实验使用当时在本机整理的语料，以上六篇未计入历史实验结果。[新闻源配置](../../backend/config/clients.yaml) · [实验数据说明](../../evaluation/README.md)
 
 ## 进度
 

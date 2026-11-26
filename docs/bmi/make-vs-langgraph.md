@@ -1,6 +1,6 @@
 # Make.com 原型和 LangGraph 版：怎么选
 
-作业时（2026 年 4–5 月）用 Make.com 搭了一个能跑通的原型；课后用 LangGraph 重做成这个仓库。两个版本解决的是同一条流程，适合的阶段不一样。这份文档讲两者差在哪、各自什么时候用。
+2026 年 4–5 月，我在 Monash FIT5233 课程中用 Make.com 搭建工作原型。准备客户答辩时，最重要的是让编辑看到一篇新闻怎样进入复核表。课后开发工程版时，我改用 LangGraph，因为工作台需要记得每篇稿子停在哪一步，以及审稿人作了什么决定。
 
 业务背景见 [business-context.md](business-context.md)，LangGraph 版的细节见 [architecture.md](architecture.md)。
 
@@ -23,7 +23,7 @@ RSS / Feedly → Make.com 场景 → Pinecone 查重（sme-source-news，8 条�
        → 人工审核 → 结束或发往 WordPress
 ```
 
-发布到 WordPress 的代码写了、测过（用的是模拟接口），还没接过真实的 WordPress 站点。
+我用模拟 WordPress 接口测试了发布前的审核和防止重复发送的逻辑。真实站点的发布仍待验证。
 
 FastAPI 后端、React 工作台、SQLite 或 PostgreSQL 存状态，Docker Compose 部署（目前只在本机跑过）。
 
@@ -56,7 +56,7 @@ FastAPI 后端、React 工作台、SQLite 或 PostgreSQL 存状态，Docker Comp
 - 量不大，出错了人工补一下就行。
 - 客户能接受稿子经过第三方云服务。
 
-作业时就是这个阶段：要在答辩前让客户看到能跑通的东西。
+在客户答辩中，我演示了来稿怎样经过查重和风格匹配，最后把生成的草稿送进复核表。
 
 **换成 LangGraph 的信号**
 
@@ -67,7 +67,7 @@ FastAPI 后端、React 工作台、SQLite 或 PostgreSQL 存状态，Docker Comp
 - 要算清每篇稿子花了多少钱、多少时间。
 - 稿子不能经过太多第三方，或者要部署在客户自己的服务器上。
 
-BMI 走到试用阶段时，这几条大部分都会出现，所以课后重做时换成了 LangGraph。作业里的 12 周路线图只排到 Make.com 版本的试点，没有写这一步。
+为了检验工程版能否从中断处恢复，我在测试里让模型调用超时，再从检查点重试，核对已经完成的步骤有没有重复执行。[故障恢复评测](evaluation-report.md)
 
 ## 换过来时保留了什么
 

@@ -1,11 +1,15 @@
 """风格库、语气预设、品牌声音。"""
 from __future__ import annotations
+
+import json
+from pathlib import Path
+
 from fastapi import HTTPException
 
 from .. import auto_plan, brand_voice as brand_voice_mod, state
 from ..models import Article
 from ..schemas.sources import SourceReq
-from ..schemas.style import BrandVoiceTestReq
+from ..schemas.style import BmiSourcesOut, BrandVoiceTestReq
 from ..services.style import _CONFIDENCE_TARGET, _best_gate, _gate_score, _style_available, _style_confidence
 from ..source_discovery import make_source
 from ..style_store import summarize_profile
@@ -14,6 +18,15 @@ from ..schemas.style import BrandVoiceDetailOut, BrandVoiceTestOut, BrandVoicesO
 from .base import ContractRouter
 
 router = ContractRouter(tags=["style"])
+
+
+_BMI_SOURCES = Path(__file__).resolve().parents[1] / "resources" / "bmi-style-sources.json"
+
+
+@router.get("/style/bmi-sources", response_model=BmiSourcesOut)
+def bmi_sources():
+    """与应用一同发布的原刊索引，独立于已导入的全文范文。"""
+    return {"items": json.loads(_BMI_SOURCES.read_text(encoding="utf-8"))}
 
 
 @router.get("/style", response_model=StyleStatsOut)

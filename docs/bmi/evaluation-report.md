@@ -74,7 +74,7 @@
 
 ### 数据
 
-BMI 的历史文章不在手上，也不进仓库。检索评测用本机采集的马来西亚财经新闻代替：
+这次检索评测使用下列本机语料。后来整理的 6 篇 BMI 署名稿用于阅读和编辑风格参考，未计入本次评测。[原刊索引与阅读说明](business-context.md#数据)
 
 - 419 篇：英文 309、中文 100、马来文 10；294 篇有全文，125 篇只有 RSS 摘要。
 - 来源：马来西亚媒体 240 篇（东方日报 100、Malay Mail 50、Free Malaysia Today 50、Business Today 20、The Sun 10、Utusan Malaysia 10），另有 179 篇来自已有的商业新闻选文库，包括 Forbes、CNBC、MarketWatch 和 Entrepreneur。抓取遵守 robots.txt，规矩见 `evaluation/README.md`。

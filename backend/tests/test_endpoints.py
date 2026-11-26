@@ -110,6 +110,23 @@ def test_draft_publish_requires_approval(client, export_dir):
     assert not export_dir.exists() or not any(export_dir.iterdir())  # 没通过审核，不留导出文件
 
 
+def test_bmi_reading_list_does_not_import_articles(client, tmp_path, monkeypatch):
+    from app.style_store import StyleVectorStore
+
+    store = StyleVectorStore(str(tmp_path / "empty-style.json"))
+    monkeypatch.setattr(state, "style_store", store)
+    response = client.get("/style/bmi-sources")
+    assert response.status_code == 200
+    sources = response.json()["items"]
+    assert sources
+    assert all(all(row[key].strip() for key in
+                   ("title", "issue", "pages", "published_at", "byline", "style_note", "style_note_en")) for row in sources)
+    assert all(row["url"].startswith("https://") for row in sources)
+    assert store.stats()["documents"] == 0
+    assert store.stats()["chunks"] == 0
+    assert not (tmp_path / "empty-style.json").exists()
+
+
 def test_draft_not_found(client):
     for method, path in (("GET", "/drafts/nope"), ("POST", "/drafts/nope/submit"),
                          ("POST", "/drafts/nope/approve"), ("POST", "/drafts/nope/publish")):

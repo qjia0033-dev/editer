@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f1">
-  <meta name="description" content="BMI 编辑部工作台项目作品集。一个从新闻采集、数字核对到人工签发的产品设计与工程案例。">
+  <meta name="description" content="我独立设计、开发并测试了 BMI 编辑部工作台。作品集记录了从新闻采集、数字核对到人工签发的完整流程。">
   <title>Newsroom AI · BMI 编辑部工作台｜项目作品集</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ae3224' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23fff' d='M9 30V10h4l13 14V10h4v20h-4L13 16v14z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="portfolio.css">
@@ -24,7 +24,7 @@
           <p class="kicker"><span class="rule"></span>产品设计与工程 <span class="ksep">/</span> 作品集</p>
           <h1 id="title" lang="en">Newsroom<br><em>AI.</em></h1>
           <h2>从来稿，到签发。</h2>
-          <p class="intro">为马来西亚商业媒体 BMI 设计的编辑部工作台。把分散的来稿、范文和审稿意见，放回同一条新闻生产流程。</p>
+          <p class="intro">我为马来西亚商业媒体 BMI 独立设计并开发了这套工作台，让编辑可以在同一处对照来稿、查阅范文、签发稿件。</p>
           <a class="read" href="#brief"><span class="book-icon" aria-hidden="true"></span>阅读案例</a>
         </div>
         <figure class="cover-figure">
@@ -34,7 +34,7 @@
       </div>
       <dl class="credits">
         <div><dt>项目对象</dt><dd>Business Media International</dd></div>
-        <div><dt>我的职责</dt><dd>方案设计、原型开发、客户答辩</dd></div>
+        <div><dt>我的工作</dt><dd>产品设计、全栈开发与测试</dd></div>
         <div><dt>项目来源</dt><dd>Monash University · FIT5233</dd></div>
         <div><dt>完成年份</dt><dd>2026</dd></div>
       </dl>
@@ -50,9 +50,10 @@
         </div>
       </div>
       <div class="stages">
-        <article><span lang="en">Course prototype</span><h3>课程原型</h3><p>四人团队共同完成商业报告。我负责方案设计、搭建可运行原型并主讲客户答辩。第一版用 Make.com 串起 RSS、Pinecone、Kimi 和 Google Sheets。</p></article>
-        <article><span lang="en">Engineering</span><h3>课后工程版</h3><p>用 React 和 FastAPI 搭建编辑工作台，再用 LangGraph 记录每一步的进度。模型请求中断后，编辑可以从失败的那一步继续。</p></article>
+        <article><span lang="en">Course prototype</span><h3>课程原型</h3><p>我用 Make.com 搭建了第一版，把 RSS 来稿、Pinecone 检索、Kimi 改写和 Google Sheets 审稿串起来，并在客户答辩中演示了这条流程。</p></article>
+        <article><span lang="en">Engineering</span><h3>课后工程版</h3><p>我用 React 和 FastAPI 开发工作台，用 LangGraph 保存每一步的进度。模型请求中断后，编辑可以从失败的那一步继续。</p></article>
       </div>
+      <p class="archive-note"><strong>原刊选读</strong>我选取了 BMI 旗下《SME Magazine》的 6 篇署名稿。在<a href="https://fliphtml5.com/ywtev/eyws/.SME_Magazine_Issue_76/26/">第 76 期的 AFFIN 专访</a>中，我参考了编辑怎样从转型背景切入提问；在<a href="https://fliphtml5.com/ywtev/wjhm/Issue_81/">第 81 期的数据中心报道</a>中，我参考了作者怎样用投资数据和具名引述交代前景。</p>
     </section>
 
     <section class="workspace section" id="workspace" aria-labelledby="workspace-title">
@@ -83,8 +84,8 @@
       <div class="section-line"><span lang="en">Field notes</span><span>实测记录</span></div>
       <div class="results-grid">
         <div class="results-intro"><p class="kicker">本地实验 <span class="ksep">/</span> 2026.11.13</p><h2 id="results-title">一次日期误判，<br>怎样修正？</h2>
-          <p>初稿在电头写了新闻的发布日期。这个日期确实来自原文，但校验器只看正文，把它当成了凭空出现的数字。一次 30 篇的实验里，有 5 篇因此被打回。</p>
-          <p>修正后，文章的发布日期也可以作为数字出处。如果稿件省略电头，系统也不会把日期标成漏写。</p>
+          <p>我用 30 篇英文财经新闻测试工作台，发现 5 篇初稿都因电头日期被退回。日期来自原文的发布信息，但校验器只查了正文。</p>
+          <p>我把发布日期纳入数字来源，同时允许初稿省略电头。用同一批稿件复测时，这一轮 30 篇都通过了首次校验。</p>
         </div>
         <div class="results-data">
           <figure class="chart"><figcaption>同一批英文财经稿件，首次通过数字与格式校验的篇数</figcaption>

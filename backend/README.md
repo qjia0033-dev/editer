@@ -15,6 +15,14 @@ FastAPI 提供新闻采集、草稿审核和 WordPress 发布接口，LangGraph 
 
 流程支持停在审核通过，也支持通过后写入 WordPress。使用真实站点前，管理员需要配置发布账号。已完成的发布验证使用模拟接口。[编辑操作手册](../docs/bmi/user-manual.md)
 
+## SME Magazine 原刊选读
+
+工作台「风格库」展示可按页查证的原刊文章。清单记录署名、刊期、页码和编排观察，版本日期按刊本月份或数字版上架日期标注。清单随项目安装，联网时可点篇名打开原刊。
+
+点「用于改写」，编辑流程会带入所选观察。编辑可以修改或清除提示，选一篇来稿后开始流程。工作台将保留的提示放在 `POST /workflow/runs` 的 `instruction` 字段，模型从来稿取用事实。
+
+目录由 `GET /style/bmi-sources` 读取，全文范文的检索与计数继续使用本机导入的样本。[原刊索引](app/resources/bmi-style-sources.json)
+
 ## 开发与验证
 
 在仓库根目录执行 `scripts/setup.sh`，填写 `backend/.env` 的模型配置后运行 `scripts/dev.sh`。接口服务默认监听本机 8000 端口。

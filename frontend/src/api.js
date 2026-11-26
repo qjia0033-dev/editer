@@ -112,6 +112,7 @@ export const api = {
   externalImport: (body) => request("/external/import", { method: "POST", body, timeoutMs: 120000 }),
   addFeed: (body) => request("/external/add-feed", { method: "POST", body, timeoutMs: 60000 }),
 
+  bmiSources: () => request("/style/bmi-sources"),
   styleLibrary: (name) => request(`/style/libraries/${encodeURIComponent(name)}`),
   ingestStyle: (body) => request("/style/ingest", { method: "POST", body, timeoutMs: 120000 }),
   brandVoices: (lang) => request(`/brand-voices?lang=${lang}`),

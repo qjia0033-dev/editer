@@ -45,7 +45,7 @@ const fmtSec = (s) => (s == null ? "—" : s < 60 ? `${Math.round(s)} s` : `${Ma
 const fmtUsd = (v) => (v == null ? "—" : v === 0 ? "$0" : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(2)}`);
 
 export default function Pipeline() {
-  useLang();
+  const lang = useLang();
   const { core, reload, takeHandoff } = useApp();
   const toast = useToast();
   const [runs, setRuns] = useState(null);
@@ -54,6 +54,11 @@ export default function Pipeline() {
   const [run, setRun] = useState(null);
   const [form, setForm] = useState({ source: "library", article_id: "", title: "", text: "", lang: "en",
     publish: "", mode: "draft", fault: "" });
+  const [styleSource, setStyleSource] = useState(null);
+  const [editedInstruction, setEditedInstruction] = useState(null);
+  const instruction = editedInstruction ?? (styleSource
+    ? t("参考下述结构。稿件中的事实、数字和引语只取自本次来稿。") + "\n\n" + (lang === "en" ? styleSource.style_note_en : styleSource.style_note)
+    : "");
   const [faultsOn, setFaultsOn] = useState(false);
   const [busy, setBusy] = useState("");
 
@@ -65,7 +70,11 @@ export default function Pipeline() {
 
   useEffect(() => { loadRuns(); }, [loadRuns]);
   useEffect(() => { api.workflowGraph().then((g) => setFaultsOn(!!g.faults_enabled)).catch(() => {}); }, []);
-  useEffect(() => { const h = takeHandoff(); if (h?.articleId) setForm((f) => ({ ...f, article_id: h.articleId })); }, [takeHandoff]);
+  useEffect(() => {
+    const handoff = takeHandoff();
+    if (handoff?.articleId) setForm((f) => ({ ...f, article_id: handoff.articleId }));
+    if (handoff?.styleSource) setStyleSource(handoff.styleSource);
+  }, [takeHandoff]);
   useEffect(() => { if (selectedId) loadRun(selectedId); else setRun(null); }, [selectedId, loadRun]);
   const runStatus = run?.status;
   useEffect(() => { if (runStatus) loadRuns(); }, [runStatus, loadRuns]);
@@ -109,12 +118,17 @@ export default function Pipeline() {
         const p = await api.pasteArticle({ text: form.text, title: form.title, url: "" });
         articleId = p.article.id;
       } else if (picked && picked.status === "new") await api.confirm([picked.id]);  // 后端只接已确认的文章
-      return api.startWorkflow({
-      article_id: articleId, output_language: form.lang,
-      ...(form.publish ? { publish_platform: form.publish, publish_mode: form.mode } : {}),
-      ...(f ? { faults: { [f[0]]: f[1] } } : {}),
+      const run = await api.startWorkflow({
+        article_id: articleId, output_language: form.lang,
+        ...(instruction.trim() ? { instruction: instruction.trim() } : {}),
+        ...(form.publish ? { publish_platform: form.publish, publish_mode: form.mode } : {}),
+        ...(f ? { faults: { [f[0]]: f[1] } } : {}),
       });
-    }).then(() => setForm((x) => ({ ...x, article_id: "", title: "", text: "", fault: "" })));
+      setForm((x) => ({ ...x, article_id: "", title: "", text: "", fault: "" }));
+      setStyleSource(null);
+      setEditedInstruction(null);
+      return run;
+    });
   };
 
   return (
@@ -142,6 +156,17 @@ export default function Pipeline() {
                   <textarea value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} style={{ minHeight: 140 }} />
                 </Field>
               </>
+            )}
+            {styleSource && (
+              <div className="field style-instruction">
+                <label htmlFor="style-instruction">{t("写作提示")}</label>
+                <div className="style-instruction-source">{styleSource.title}</div>
+                <textarea id="style-instruction" rows={5} maxLength={2000} value={instruction}
+                  onChange={(e) => setEditedInstruction(e.target.value)} />
+                <button type="button" className="reading-action" onClick={() => { setStyleSource(null); setEditedInstruction(null); }}>
+                  {t("清除提示")}
+                </button>
+              </div>
             )}
             <>
               <Field label={t("稿子语言")}>

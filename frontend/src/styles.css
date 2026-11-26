@@ -342,3 +342,21 @@ mark.num { background: var(--baby-3); color: var(--deep); border-radius: 4px; pa
 .login-card .lt { font-size: 18px; font-weight: 650; color: var(--ink); margin: 12px 0 4px; }
 .login-card .ls { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
 .userbox { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+
+
+/* 编辑部风格库的原刊目录 */
+.bmi-reading { padding: clamp(18px, 3vw, 34px); background: #f4f7f8; border: 1px solid #dbe4e6; border-radius: var(--radius); }
+.bmi-reading h2 { margin: 0; font-size: clamp(20px, 2.6vw, 29px); line-height: 1.22; color: #17353e; }
+.reading-intro { margin: 8px 0 18px; color: #465e66; font-size: 14px; line-height: 1.65; }
+.reading-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr)); gap: 18px 28px; margin: 0; padding: 0; list-style: none; }
+.reading-list li { min-width: 0; border-top: 1px solid #c7d4d7; padding-top: 14px; }
+.reading-meta, .reading-credit { font-size: 13px; line-height: 1.55; color: #425e68; overflow-wrap: anywhere; }
+.reading-meta span, .reading-credit span { padding: 0 2px; }
+.reading-list h3 { margin: 6px 0; font-family: Georgia, "Songti SC", serif; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; line-height: 1.26; overflow-wrap: anywhere; }
+.reading-list h3 a { color: #183d49; text-decoration: underline; text-decoration-color: #91aaae; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.reading-list h3 a:hover, .reading-list h3 a:focus-visible { text-decoration-color: currentColor; }
+.reading-list p { margin: 9px 0 0; font-size: 14px; line-height: 1.72; color: #34474e; }
+.reading-action { padding: 5px 0; margin-top: 7px; background: none; border: 0; color: #18566c; font-size: 13px; font-weight: 650; cursor: pointer; }
+.reading-action:hover, .reading-action:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.style-instruction-source { margin-bottom: 6px; font-size: 13px; font-style: italic; color: var(--muted); }
+.style-instruction .reading-action { margin-top: 0; }

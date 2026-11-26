@@ -1,9 +1,44 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api.js";
-import { Btn, Empty, Field, Loading, Panel, Pill, clip, num, useToast } from "../components/ui.jsx";
+import { useApp } from "../App.jsx";
+import { Btn, Empty, Field, Loading, Notice, Panel, Pill, clip, num, useToast } from "../components/ui.jsx";
 import { getLang, t, tf, useLang } from "../i18n.js";
 
 const READY = { strong: "green", ok: "amber", weak: "amber", none: "red" };
+
+function BmiReadingList({ lang }) {
+  const { navigate } = useApp();
+  const [sources, setSources] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    api.bmiSources().then(({ items }) => { if (active) setSources(items); })
+      .catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <section className="bmi-reading">
+      <h2>{t("SME Magazine 原刊选读")}</h2>
+      <p className="reading-intro">{t("按刊期和页码回看原文，比较编辑如何安排材料和引语。")}</p>
+      {error ? <Notice kind="err">{error}</Notice> : sources === null ? <Loading /> : (
+        <ul className="reading-list">
+          {sources.map((source) => (
+            <li key={source.url + source.pages + source.title}>
+              <div className="reading-meta">{source.issue} <span aria-hidden="true">·</span> {tf("第 {p} 页", "pp. {p}", { p: source.pages })}</div>
+              <h3><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></h3>
+              <div className="reading-credit">{source.byline} <span aria-hidden="true">·</span> {t("版本日期")} {source.published_at}</div>
+              <p>{lang === "en" ? source.style_note_en : source.style_note}</p>
+              <button className="reading-action" type="button" onClick={() => navigate("pipeline", { styleSource: source })}>
+                {t("用于改写")} <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 export default function Voice() {
   const toast = useToast();
@@ -48,6 +83,7 @@ export default function Voice() {
 
   return (
     <div className="stack">
+      <BmiReadingList lang={lang} />
       <div>
         <p className="sm muted" style={{ margin: 0, lineHeight: 1.65, maxWidth: 800 }}>
           {t("放几篇编辑部自己的范文，系统会从里面量出写法：句子多长、怎么开头、常用哪些词、什么语气。改写时只学写法，不借用范文里的事实。")}

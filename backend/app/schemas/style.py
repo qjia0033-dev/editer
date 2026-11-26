@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl
 
 from .common import JSONDict, Number, OpenOut, Out
 
@@ -17,6 +17,21 @@ class BrandVoiceTestReq(BaseModel):
 
 
 # ----------------------------- 响应模型 -----------------------------
+
+class BmiSourceOut(Out):
+    title: str
+    url: HttpUrl
+    issue: str
+    pages: str
+    published_at: str
+    byline: str
+    style_note: str
+    style_note_en: str
+
+
+class BmiSourcesOut(Out):
+    items: list[BmiSourceOut]
+
 
 class StyleStatsOut(OpenOut):
     """风格库总量。开放：由 style_store.stats 决定，/style/documents、/style/libraries 也把它展开进来。"""
