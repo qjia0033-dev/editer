@@ -1,10 +1,10 @@
 # Newsroom AI · BMI 编辑部工作台
 
+[在线翻阅 PDF](docs/Newsroom-AI-Portfolio.pdf) · [下载互动网页](https://github.com/qjia0033-dev/editer/releases/download/portfolio-2026-11/Newsroom-AI.html) · [项目背景与个人贡献](docs/bmi/business-context.md) · [实验记录](docs/bmi/evaluation-report.md)
+
 <img src="site/public/portfolio/cover.webp" alt="编辑校样与红铅笔" width="100%">
 
 在马来西亚商业媒体 Business Media International（BMI），编辑要自己找新闻、翻旧稿确认有没有写过，再按刊物风格改稿，把审定稿录入 WordPress。Newsroom AI 把来稿、参考范文、初稿和审核记录放在同一条流程里。
-
-[在线翻阅作品集（PDF）](docs/Newsroom-AI-Portfolio.pdf) · [离线互动网页](site/README.md) · [项目背景与个人贡献](docs/bmi/business-context.md) · [实验记录](docs/bmi/evaluation-report.md)
 
 ## 从来稿到签发
 
@@ -46,7 +46,7 @@
 
 ## 查看作品集与运行工作台
 
-作品集可直接在浏览器打开 `site/index.html`。如需单文件版本，在 `site/` 运行 `npm run build`。工作台另按下列步骤启动。
+从页首下载互动网页后，用浏览器打开即可离线查看。从源码构建请参阅[作品集说明](site/README.md)。运行编辑工作台请按下列步骤操作。
 
 准备 Python 3.11 及以上版本与 Node.js 20 及以上版本。在仓库根目录执行以下命令。
 
@@ -60,4 +60,4 @@ scripts/setup.sh
 scripts/dev.sh
 ```
 
-用浏览器打开 [本地工作台](http://localhost:5173)。在仓库根目录运行 `scripts/test.sh` 可执行离线后端测试并构建工作台。
+用浏览器打开 [本地工作台](http://localhost:5173)。在仓库根目录运行 `scripts/test.sh` 可执行离线后端测试，并构建工作台和作品集。
