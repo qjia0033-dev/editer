@@ -5,8 +5,10 @@ from fastapi.responses import FileResponse
 from pathlib import Path
 
 from .. import state
+from ..agents.runs import pending_review_for, review_ownership_lock
+from ..draft_store import RevisionConflict
 from ..schemas.drafts import DraftApproveReq, DraftRejectReq, DraftReviewReq, DraftUpdateReq
-from ..services.drafts import _get_draft_or_404, _log_review, _publish_draft_export
+from ..services.drafts import _get_draft_or_404, _publish_draft_export, with_current_check
 from ..schemas.drafts import DraftListOut, DraftOut, ExportsOut
 from .base import ContractRouter
 
@@ -22,7 +24,7 @@ def drafts():
 
 @router.get("/drafts/{draft_id}", response_model=DraftOut)
 def draft_detail(draft_id: str):
-    return _get_draft_or_404(draft_id)
+    return with_current_check(_get_draft_or_404(draft_id))
 
 
 @router.patch("/drafts/{draft_id}", response_model=DraftOut)
@@ -32,44 +34,62 @@ def update_draft(draft_id: str, req: DraftUpdateReq):
     if not before:
         raise HTTPException(status_code=404, detail="草稿不存在")
     try:
-        updated = state.draft_store.update(draft_id, req.title, req.content)
+        updated = state.draft_store.update(draft_id, req.title, req.content,
+                                           expected_revision=req.expected_revision)
     except KeyError:
         raise HTTPException(status_code=404, detail="草稿不存在")
+    except RevisionConflict as e:
+        raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     state.edit_log.record_edit(before, before.get("title", ""), before.get("content", ""),
                          updated.get("title", ""), updated.get("content", ""))
-    return updated
+    return with_current_check(updated)
+
+
+def _require_standalone(draft_id: str) -> None:
+    draft = _get_draft_or_404(draft_id)
+    if pending_review_for(draft):
+        raise HTTPException(status_code=409, detail="此稿正在工作流中等待处理，请回到审稿台确认。")
 
 
 @router.post("/drafts/{draft_id}/approve", response_model=DraftOut)
 def approve_draft(draft_id: str, req: DraftApproveReq | None = None):
-    _log_review(draft_id, "approve", getattr(req, "score", None), getattr(req, "note", "") or "")
+    req = req or DraftApproveReq()
     try:
-        return state.draft_store.approve(
-            draft_id,
-            score=req.score if req else None,
-            note=(req.note if req else "") or "",
-        )
+        with review_ownership_lock:
+            _require_standalone(draft_id)
+            reviewed = state.draft_store.approve(
+                draft_id, score=req.score, note=req.note, expected_revision=req.expected_revision,
+            )
     except KeyError:
         raise HTTPException(status_code=404, detail="草稿不存在")
+    except RevisionConflict as e:
+        raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    state.edit_log.record_review(reviewed, "approve", req.score, req.note)
+    return reviewed
 
 
 @router.post("/drafts/{draft_id}/reject", response_model=DraftOut)
 def reject_draft(draft_id: str, req: DraftRejectReq | None = None):
     """驳回草稿：记录驳回原因与审核备注，进入修订历史。"""
+    req = req or DraftRejectReq()
     try:
-        return state.draft_store.reject(
-            draft_id,
-            reason=(req.reason if req else "") or "",
-            score=req.score if req else None,
-        )
+        with review_ownership_lock:
+            _require_standalone(draft_id)
+            reviewed = state.draft_store.reject(
+                draft_id, reason=req.reason, score=req.score, expected_revision=req.expected_revision,
+            )
     except KeyError:
         raise HTTPException(status_code=404, detail="草稿不存在")
+    except RevisionConflict as e:
+        raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    state.edit_log.record_review(reviewed, "reject", req.score, req.reason)
+    return reviewed
 
 
 @router.post("/drafts/{draft_id}/review", response_model=DraftOut)

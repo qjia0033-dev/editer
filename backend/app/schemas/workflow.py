@@ -21,6 +21,7 @@ class WorkflowStartReq(BaseModel):
 class WorkflowDecisionReq(BaseModel):
     # 老版客户端可能显式指定签发版本。只接受当前草稿，避免把别的版本误签。
     version: Literal["model"] = "model"
+    expected_revision: int | None = Field(default=None, ge=0, strict=True)
     decision: Literal["continue", "stop", "approve", "reject"]
     note: str = Field(default="", max_length=2000)
     score: int | None = Field(default=None, ge=1, le=5)

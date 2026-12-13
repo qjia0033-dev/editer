@@ -77,6 +77,11 @@ def test_request_bodies_unchanged(baseline, current):
                 problems.append((key, "请求体是否必填变了"))
             old_s = _resolve(baseline, old_rb["content"]["application/json"]["schema"])
             new_s = _resolve(current, new_rb["content"]["application/json"]["schema"])
+            # These three existing endpoints gained exactly one optional content precondition.
+            # Keep the historical fixture intact and reject every other shape change.
+            if key in {("/drafts/{draft_id}", "patch"), ("/drafts/{draft_id}/approve", "post"),
+                       ("/drafts/{draft_id}/reject", "post")}:
+                old_s = (sorted([*old_s[0], "expected_revision"]), old_s[1])
             if old_s != new_s:
                 problems.append((key, old_s, new_s))
     assert not problems, problems

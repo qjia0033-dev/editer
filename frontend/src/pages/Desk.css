@@ -209,3 +209,34 @@
   .desk mark {outline:1px solid Highlight;}
   .desk button.solid {border:1px solid ButtonText;}
 }
+
+/* Live numeric comparisons are separate from the initial model's checks. */
+.newsroom-shell .draft-check, .newsroom-shell .revision-notice {
+  border-inline-start: 3px solid var(--border-strong);
+  padding-inline-start: 1em;
+  margin-block: 1.1em 1.5em;
+  font-size: .96em;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.newsroom-shell .draft-check[data-warning=true],
+.newsroom-shell .revision-notice { border-inline-start-color: var(--signal, var(--red)); }
+.newsroom-shell .check-title { display:flex; align-items:baseline; gap:.35em 1em; flex-wrap:wrap; }
+.newsroom-shell .check-title span, .newsroom-shell .draft-check small {
+  font-size:.88em;
+  color:var(--muted);
+}
+.newsroom-shell .draft-check small { display:block; margin-top:.55em; }
+.newsroom-shell :is(.draft-check,.revision-notice) p { margin:.4em 0 0; }
+.newsroom-shell .draft-check dl {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:.2em 1.1em;
+  margin:.6em 0;
+}
+.newsroom-shell .draft-check dt { color:var(--muted); }
+.newsroom-shell .draft-check dd { color:var(--signal,var(--red)); margin:0; }
+.newsroom-shell .revision-notice > button { margin-top:.75em; }
+.desk .initial-evidence { margin-top:1.2em; color:var(--muted); font-size:.94em; }
+.desk .initial-evidence summary { cursor:pointer; }

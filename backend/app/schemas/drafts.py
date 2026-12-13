@@ -1,22 +1,24 @@
 """草稿审核相关的请求模型。"""
 from __future__ import annotations
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .common import JSONDict, OpenOut, Out
 
 
-
 class DraftUpdateReq(BaseModel):
+    expected_revision: int | None = Field(default=None, ge=0, strict=True)
     title: str
     content: str
 
 
 class DraftApproveReq(BaseModel):
+    expected_revision: int | None = Field(default=None, ge=0, strict=True)
     score: int | None = None
     note: str = ""
 
 
 class DraftRejectReq(BaseModel):
+    expected_revision: int | None = Field(default=None, ge=0, strict=True)
     reason: str = ""
     score: int | None = None
 

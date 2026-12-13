@@ -6,13 +6,7 @@ import time
 from fastapi import HTTPException
 
 from .. import state
-
-
-def _log_review(draft_id: str, kind: str, score, note: str) -> None:
-    """把通过/驳回记成偏好信号。取当前正文——审核动作发生时的那一版才是被评价的那版。"""
-    draft = state.draft_store.get(draft_id)
-    if draft:
-        state.edit_log.record_review(draft, kind, score, note)
+from .rewrite_parse import check_draft_numbers, published_date_words
 
 
 def _get_draft_or_404(draft_id: str) -> dict:
@@ -49,3 +43,16 @@ def _publish_draft_export(draft: dict) -> dict:
         "json_url": f"/exports/{json_path.name}",
         "csv_url": f"/exports/{csv_path.name}",
     }
+
+
+def with_current_check(draft: dict) -> dict:
+    """按本次返回的草稿核对数字，保留初稿检查记录。"""
+    revision = int(draft.get("edit_count") or 0)
+    article = state.store.get_article(draft["article_id"]) if draft.get("article_id") else None
+    body = (article.get("full_text") or article.get("summary") or "").strip() if article else ""
+    if not body:
+        return {**draft, "current_check": {"available": False, "revision": revision}}
+    source = (article.get("title") or "") + "\n" + body
+    check = check_draft_numbers(source, draft.get("title") or "", draft.get("content") or "",
+                                published_date_words(article.get("published_at")))
+    return {**draft, "current_check": {"available": True, "revision": revision, **check}}

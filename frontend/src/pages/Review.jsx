@@ -3,9 +3,13 @@ import { api, downloadFile } from "../api.js";
 import { useApp } from "../App.jsx";
 import { Btn, Empty, Field, Icon, num, relTime, useToast } from "../components/ui.jsx";
 import { t, tf } from "../i18n.js";
+import { CurrentCheck, RevisionNotice } from "./Desk.jsx";
 import "./Review.css";
 
 const DEMO = import.meta.env.MODE === "demo";
+// A review is still owned by its workflow after a decision has been claimed,
+// including a restart or failure between claiming and recording it.
+const OPEN_RUNS = new Set(["waiting_review", "waiting_duplicate", "running", "interrupted", "failed"]);
 
 function category(draft) {
   if (draft.status !== "draft") return draft.status;
@@ -39,17 +43,22 @@ export default function Review() {
   const [selectedId, setSelectedId] = useState(null);
   const [files, setFiles] = useState([]);
   const [fileError, setFileError] = useState("");
-  const [pendingRuns, setPendingRuns] = useState(DEMO ? {} : null);
+  const [pendingRuns, setPendingRuns] = useState(null);
   const [workflowError,setWorkflowError] = useState("");
   const {navigate}=useApp();
   useEffect(()=>{
     if(DEMO)return;
     let active=true;
+    setPendingRuns(null);
     api.workflowRuns().then(({runs})=>{
       if(!active)return;
       setWorkflowError("");
-      setPendingRuns(Object.fromEntries(runs.filter(r=>r.status==="waiting_review")
-        .map(r=>[r.pending?.draft_id || r.draft_id,r.run_id])));
+      const byDraft = new Map();
+      for (const run of runs) {
+        const id = run.pending?.draft_id || run.draft_id;
+        if (id && OPEN_RUNS.has(run.status) && !byDraft.has(id)) byDraft.set(id, run);
+      }
+      setPendingRuns(byDraft);
     }).catch(e=>{if(active){setPendingRuns(null);setWorkflowError(e.message);}});
     return ()=>{active=false;};
   },[core.drafts]);
@@ -88,6 +97,7 @@ export default function Review() {
   }, [drafts, tab, search]);
   const selected = list.find(d => d.id === selectedId) || list[0];
   const edit = selected && unsaved[selected.id];
+  const owner = pendingRuns?.get(selected?.id);
 
   // 选择其他草稿或筛选时，保留当前页面尚未保存的修改。
   function remember(id, next) {
@@ -144,8 +154,9 @@ export default function Review() {
           </div>
         </div>
 
-        {selected ? <ReviewEditor key={selected.id} checking={!pendingRuns && selected.status==="draft"}
-          openRun={pendingRuns?.[selected.id] ? ()=>navigate("pipeline",{runId:pendingRuns[selected.id]}) : null} draft={selected} label={labels[category(selected)]}
+        {selected ? <ReviewEditor key={selected.id} checking={!DEMO && !pendingRuns}
+          openRun={owner ? ()=>navigate("pipeline",{runId:owner.run_id}) : null} workflowState={owner?.status}
+          draft={selected} label={labels[category(selected)]}
           edit={edit} onChange={next => remember(selected.id, next)} busy={busy} setBusy={setBusy}
           refresh={nextTab => refresh(selected.id, nextTab)} /> :
           <Empty title={search ? t("没有匹配到文章") : t("没有草稿")}
@@ -165,17 +176,55 @@ export default function Review() {
   );
 }
 
-function ReviewEditor({ draft, label, edit, openRun, checking, onChange, busy, setBusy, refresh }) {
+// The list omits current_check. Only request the selected, saved revision,
+// and ignore an in-flight response if the selection or revision changes.
+function SavedCheck({ draft, onConflict }) {
+  const [detail,setDetail]=useState(null);
+  const [error,setError]=useState("");
+  const [attempt,setAttempt]=useState(0);
+  const {id,edit_count:revision}=draft;
+  useEffect(()=>{
+    let active=true;
+    setError("");
+    api.draft(id).then(latest=>{
+      if (!active) return;
+      if (latest.edit_count!==revision) onConflict(true);
+      else setDetail(latest);
+    }).catch(e=>{if(active)setError(e.message);});
+    return ()=>{active=false;};
+  },[id,revision,onConflict,attempt]);
+  if (error) return <p className="ed-reason" role="alert">{error} <Btn sm onClick={()=>setAttempt(n=>n+1)}>{t("刷新")}</Btn></p>;
+  if (!detail) return <p role="status">{tf("正在核对当前稿的数字…","Checking the current draft…")}</p>;
+  return <CurrentCheck draft={detail}/>;
+}
+
+function ReviewEditor({ draft, label, edit, openRun, workflowState, checking, onChange, busy, setBusy, refresh }) {
   const toast = useToast();
   const [dialog, setDialog] = useState(null);
+  const [stale, setStale] = useState(false);
+  const revision = draft.edit_count ?? 0;
+  const conflict = !DEMO && (stale || (edit && edit.baseRevision !== revision));
   const published = draft.status === "published";
   const approved = draft.status === "approved";
   const title = edit?.title ?? draft.title ?? "";
   const content = edit?.content ?? draft.content ?? "";
-  const quality = draft.quality || {};
+  const edited = !DEMO && (revision > 0 || !!edit);
+  const quality = edited ? {} : draft.quality || {};
   const suggestion = DEMO && !published && draft.suggestion && title !== draft.suggestion;
-  const update = next => onChange(next.title === draft.title && next.content === draft.content ? null : next);
-  const controlsBlocked = !!edit || busy;
+  const update = next => onChange(next.title === draft.title && next.content === draft.content ? null :
+    {...next,...(!DEMO && {baseRevision:edit?.baseRevision ?? revision})});
+  const controlsBlocked = !!edit || busy || conflict;
+
+  async function reloadLatest() {
+    if (busy) return;
+    setBusy("reload");
+    try {
+      await refresh("all");
+      onChange(null);
+      setStale(false);
+      setDialog(null);
+    } finally { setBusy(false); }
+  }
 
   async function act(type, call, message, nextTab) {
     setBusy(type);
@@ -184,8 +233,10 @@ function ReviewEditor({ draft, label, edit, openRun, checking, onChange, busy, s
       await refresh(nextTab);
       if (type === "save") onChange(null);
       toast(message, "ok");
-    } catch (e) { toast(e.message, "err"); }
-    finally { setBusy(false); }
+    } catch (e) {
+      if (!DEMO && type==="save" && e.status===409) setStale(true);
+      else toast(e.message, "err");
+    } finally { setBusy(false); }
   }
 
   return (
@@ -194,15 +245,15 @@ function ReviewEditor({ draft, label, edit, openRun, checking, onChange, busy, s
         <span className={"ed-state " + category(draft)}>{label}</span>
         {draft.source_url && <a href={draft.source_url} target="_blank" rel="noopener noreferrer">{t("原文 ↗")}</a>}
         <div className="ed-actions">
+          {openRun && <Btn sm kind="primary" disabled={controlsBlocked} onClick={openRun}>{tf("在审稿台核对","Review in desk")}</Btn>}
           {!published && <>
             <Btn sm disabled={controlsBlocked} onClick={() => setDialog("review")}>{t("评分 / 备注")}</Btn>
-            {openRun && <Btn sm kind="primary" disabled={controlsBlocked} onClick={openRun}>{tf("在审稿台核对","Review in desk")}</Btn>}
             {!openRun && draft.status !== "rejected" && <Btn sm disabled={checking || controlsBlocked} onClick={() => setDialog("reject")}>{t("驳回")}</Btn>}
-            {category(draft) === "inbox" && <Btn sm kind="primary" disabled={controlsBlocked} busy={busy === "submit"}
+            {!openRun && category(draft) === "inbox" && <Btn sm kind="primary" disabled={checking || controlsBlocked} busy={busy === "submit"}
               onClick={() => act("submit", () => api.submitDraft(draft.id), t("已送审"), "pending")}>{t("送审")}</Btn>}
             {!openRun && !approved && <Btn sm kind={category(draft) === "inbox" ? "" : "primary"} disabled={checking || controlsBlocked || (DEMO && draft.proof && draft.initial_title===draft.title)}
               onClick={() => setDialog("approve")}>{t("通过")}</Btn>}
-            {approved && <Btn sm kind="primary" busy={busy === "publish"} disabled={controlsBlocked}
+            {!openRun && approved && <Btn sm kind="primary" busy={busy === "publish"} disabled={checking || controlsBlocked}
               onClick={() => act("publish", () => api.publishDraft(draft.id),
                 DEMO ? "已生成下载文件" : t("已发布并导出"), "published")}>
               <Icon.down />{DEMO ? "生成下载文件" : t("发布并导出")}</Btn>}
@@ -214,6 +265,11 @@ function ReviewEditor({ draft, label, edit, openRun, checking, onChange, busy, s
       </div>
 
       <div className="ed-paper">
+        {["failed","interrupted"].includes(workflowState) &&
+          <p role="status">{tf("这篇稿件的流程已暂停。请回到审稿台从断点重试。","This workflow paused. Return to the desk to retry from the checkpoint.")}</p>}
+        {workflowState==="running" &&
+          <p role="status">{tf("流程仍在运行，请在审稿台查看进度。","Processing continues. Check progress in the desk.")}</p>}
+        {!DEMO && conflict && !dialog && <RevisionNotice reload={reloadLatest} busy={busy} editing={!!edit}/>}
         <div className="ed-meta">
           {draft.source && <span>{t(draft.source)}</span>}
           <span>{num(content.length)} {t("字")}</span>
@@ -222,6 +278,8 @@ function ReviewEditor({ draft, label, edit, openRun, checking, onChange, busy, s
           {quality.dropped_numbers?.length > 0 && <span>{tf("未写入数字", "Omitted figures")} {quality.dropped_numbers.length}</span>}
           {quality.strict_self_check_passed && <span>{t("自检通过")}</span>}
         </div>
+        {!DEMO && !conflict && !edit && revision>0 &&
+          <SavedCheck key={revision} draft={draft} onConflict={setStale}/>}
         {published ? <><h2>{title}</h2><p className="ed-body">{content}</p></> : <>
           <div className="ed-headline" data-value={title + " "}>
             <textarea rows={1} aria-label={t("标题")} placeholder={t("标题")} readOnly={!!busy} value={title}
@@ -233,20 +291,21 @@ function ReviewEditor({ draft, label, edit, openRun, checking, onChange, busy, s
             {edit && <span>{approved ? tf("保存后需重新审核", "Saving requires another review") : t("请先保存修改")}</span>}
             {suggestion && <Btn sm disabled={!!busy} onClick={() => update({ title: draft.suggestion, content })}>采用建议标题</Btn>}
             {edit && <Btn sm disabled={!!busy} onClick={() => onChange(null)}>{tf("撤销修改", "Discard edits")}</Btn>}
-            <Btn sm kind={edit ? "primary" : ""} disabled={!edit || !title.trim() || !content.trim() || !!busy}
-              busy={busy === "save"} onClick={() => act("save", () => api.updateDraft(draft.id, { title, content }),
+            <Btn sm kind={edit ? "primary" : ""} disabled={!edit || conflict || !title.trim() || !content.trim() || !!busy}
+              busy={busy === "save"} onClick={() => act("save", () => api.updateDraft(draft.id, { title, content, ...(!DEMO && {expected_revision:edit.baseRevision}) }),
                 t("已保存"), draft.submitted === false ? "inbox" : "pending")}><Icon.save />{t("保存编辑")}</Btn>
           </div>
         </>}
         {draft.status === "rejected" && draft.reject_reason && <p className="ed-reason">{t("驳回原因")}　{draft.reject_reason}</p>}
         {draft.review_note && draft.review_note !== draft.reject_reason && <p>{t("审核备注")}　{draft.review_note}</p>}
         {DEMO && draft.original && <blockquote><b>{t("原文")}</b>{draft.original}</blockquote>}
-        <DetailField label={t("事实锚点")} value={draft.fact_map} />
-        <DetailField label={t("编辑提示")} value={draft.editorial_review_notes} />
-        <DetailField label={t("未写入的事实")} value={draft.fact_guardrail_notes} />
+        <DetailField label={edited ? tf("初稿事实锚点","Initial fact anchors") : t("事实锚点")} value={draft.fact_map} />
+        <DetailField label={edited ? tf("初稿编辑提示","Initial editorial notes") : t("编辑提示")} value={draft.editorial_review_notes} />
+        <DetailField label={edited ? tf("初稿未写入的事实","Initial omitted facts") : t("未写入的事实")} value={draft.fact_guardrail_notes} />
         <History draft={draft} />
       </div>
-      {dialog && <ReviewDialog kind={dialog} draft={draft} onClose={() => setDialog(null)}
+      {dialog && <ReviewDialog kind={dialog} draft={draft} conflict={conflict} onConflict={setStale} onReload={reloadLatest}
+        onClose={() => setDialog(null)}
         onDone={async nextTab => { await refresh(nextTab); setDialog(null); }} />}
     </article>
   );
@@ -277,9 +336,10 @@ function History({ draft }) {
   </details>;
 }
 
-function ReviewDialog({ kind, draft, onClose, onDone }) {
+function ReviewDialog({ kind, draft, conflict, onConflict, onReload, onClose, onDone }) {
   const toast = useToast();
   const modal = useRef(null);
+  const revision = useRef(draft.edit_count ?? 0);
   const [score, setScore] = useState(draft.review_score ?? "");
   const [note, setNote] = useState(draft.review_note || "");
   const [reason, setReason] = useState("");
@@ -294,17 +354,21 @@ function ReviewDialog({ kind, draft, onClose, onDone }) {
 
   async function submit(event) {
     event.preventDefault();
+    if (busy || conflict) return;
     if (kind === "reject" && !reason.trim()) return setError(t("请填写驳回原因"));
     setBusy(true);
     try {
       const body = { score: score === "" ? null : Number(score), note };
+      const guard = DEMO ? {} : { expected_revision: revision.current };
       if (kind === "review") await api.reviewDraft(draft.id, body);
-      else if (kind === "approve") await api.approveDraft(draft.id, body);
-      else await api.rejectDraft(draft.id, { reason: reason.trim(), score: body.score });
+      else if (kind === "approve") await api.approveDraft(draft.id, { ...body, ...guard });
+      else await api.rejectDraft(draft.id, { reason: reason.trim(), score: body.score, ...guard });
       await onDone({ approve: "approved", reject: "rejected" }[kind]);
       toast({ review: t("已记录"), approve: t("已通过"), reject: t("已驳回") }[kind], "ok");
-    } catch (e) { setError(e.message); }
-    finally { setBusy(false); }
+    } catch (e) {
+      if (!DEMO && kind!=="review" && e.status===409) { setError(""); onConflict(true); }
+      else setError(e.message);
+    } finally { setBusy(false); }
   }
 
   return (
@@ -329,9 +393,13 @@ function ReviewDialog({ kind, draft, onClose, onDone }) {
           <textarea aria-label={t("备注（可选）")} value={note} onChange={e => setNote(e.target.value)} />
         </Field>}
         {error && <p className="ed-reason" role="alert">{error}</p>}
+        {!DEMO && conflict && <RevisionNotice busy={busy} reload={async()=>{
+          setBusy(true);
+          try { await onReload(); } catch(e) { setError(e.message); } finally { setBusy(false); }
+        }}/>}
         <div className="ed-actions">
           <Btn type="button" disabled={busy} onClick={onClose}>{t("取消")}</Btn>
-          <Btn type="submit" kind="primary" busy={busy}>{t("确定")}</Btn>
+          <Btn type="submit" kind="primary" busy={busy} disabled={!!conflict}>{t("确定")}</Btn>
         </div>
       </form>
     </dialog>

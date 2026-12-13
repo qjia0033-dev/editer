@@ -1,6 +1,6 @@
 # Newsroom AI · BMI 编辑部工作台
 
-**江倩　/　FDE 作品集**　　[免登录体验中文工作台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/)　·　[浏览互动案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[查看演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
+**江倩　/　FDE 作品集**　　[免登录体验中文工作台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/)　·　[浏览互动案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[技术实测](https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md)　·　[查看演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
 
 打开审稿台，先看「原文」里的开店时间，再切回「核对建议」。你可以采用建议，也可以点击标题自己改。通过后可下载 CSV 或 JSON 文件。
 
@@ -39,6 +39,12 @@
 [切换五轮数据](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#results)　·　[查看试点方案](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#delivery)
 
 计时止于进入人工审核队列。WordPress 使用模拟接口，编辑工时、事实准确率和客户采用情况尚未实测。网页中的来稿为虚构示例，交互无需登录或模型密钥。
+
+## 如何复测
+
+首次运行 `scripts/setup.sh` 安装依赖。在 `frontend` 执行 `npm run install:ui` 安装 Chromium，回到仓库根目录运行 `RUN_UI=1 scripts/test.sh`。已有兼容浏览器时可用 `BROWSER_EXECUTABLE` 指定路径。测试脚本默认使用 `backend/.venv/bin/python`，也可用 `PYTHON` 指定装好依赖的 Python 解释器绝对路径。
+
+双窗口测试使用本地模拟来稿和预设模型回复。编辑先把 12 家店改为 120 家，旧窗口尝试批准。测试确认提交被拦截，撤销后旧窗口也无法覆盖新稿，重新核对后才可通过。
 
 ## 工程资料
 

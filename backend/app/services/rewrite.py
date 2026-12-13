@@ -500,6 +500,7 @@ def _rewrite_with_api(article: dict, messages: list[dict],
         raw_content = llm_call._call_rewrite_api(current_messages, "rewrite")
         try:
             parsed = _parse_article_rewrite_json(raw_content, source_text, expected_length,
+                                                 source_title=article.get("title", ""),
                                                  reference_extra=published_date_words(article.get("published_at")))
             if last_error and isinstance(parsed, dict):
                 parsed["revalidation_note"] = last_error  # 第一次为什么被打回（审核时能看到，评测能统计）

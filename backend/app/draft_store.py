@@ -47,6 +47,15 @@ def _change_ratio(before: str, after: str) -> float:
     return round(max(0.0, min(1.0, 1.0 - similarity)), 3)
 
 
+class RevisionConflict(ValueError):
+    """编辑或审批的内容版本已过期。"""
+
+
+def check_revision(draft: dict, expected_revision: int | None) -> None:
+    if expected_revision is not None and int(draft.get("edit_count") or 0) != expected_revision:
+        raise RevisionConflict("草稿已被修改，请刷新并核对最新内容后再操作。")
+
+
 class DraftStore:
     VALID_STATUSES = ("draft", "approved", "rejected", "published")
 
@@ -183,37 +192,43 @@ class DraftStore:
             del history[: len(history) - _MAX_HISTORY]
 
     def update(self, draft_id: str, title: str | None = None,
-               content: str | None = None) -> dict:
+               content: str | None = None, *, expected_revision: int | None = None) -> dict:
         with self._lock:
             draft = self._require(draft_id)
+            check_revision(draft, expected_revision)
             if draft.get("status") == "published":
                 raise ValueError("已发布草稿不能再编辑")
             old_title = draft.get("title", "") or ""
             old_content = draft.get("content", "") or ""
             new_title = old_title if title is None else title
             new_content = old_content if content is None else content
+            if new_title == old_title and new_content == old_content:
+                return dict(draft)
             ratio = _change_ratio(old_content, new_content)
             now = _now_iso()
-            if new_title != old_title or new_content != old_content:
-                draft["edit_count"] = int(draft.get("edit_count", 0)) + 1
-                draft["last_change_ratio"] = ratio
-                self._append_history(draft, {
-                    "type": "edit",
-                    "at": now,
-                    "from_title": old_title,
-                    "to_title": new_title,
-                    "from_excerpt": _excerpt(old_content),
-                    "to_excerpt": _excerpt(new_content),
-                    "from_char_count": len(old_content),
-                    "to_char_count": len(new_content),
-                    "change_ratio": ratio,
-                })
+            draft["edit_count"] = int(draft.get("edit_count") or 0) + 1
+            draft["last_change_ratio"] = ratio
+            self._append_history(draft, {
+                "type": "edit",
+                "at": now,
+                "from_title": old_title,
+                "to_title": new_title,
+                "from_excerpt": _excerpt(old_content),
+                "to_excerpt": _excerpt(new_content),
+                "from_char_count": len(old_content),
+                "to_char_count": len(new_content),
+                "change_ratio": ratio,
+            })
             draft["title"] = new_title
             draft["content"] = new_content
             # 编辑后回到待审核，原审批/驳回状态作废。
             draft["status"] = "draft"
             draft["approved_at"] = None
             draft["rejected_at"] = None
+            # 旧评分和意见仍可从修订历史查看，不继承到新稿。
+            draft["review_score"] = None
+            draft["review_note"] = ""
+            draft["reject_reason"] = ""
             draft["updated_at"] = now
             self._save_locked()
             return dict(draft)
@@ -237,9 +252,11 @@ class DraftStore:
             self._save_locked()
             return dict(draft)
 
-    def approve(self, draft_id: str, score: int | None = None, note: str = "") -> dict:
+    def approve(self, draft_id: str, score: int | None = None, note: str = "", *,
+                expected_revision: int | None = None) -> dict:
         with self._lock:
             draft = self._require(draft_id)
+            check_revision(draft, expected_revision)
             if draft.get("status") == "published":
                 raise ValueError("已发布草稿不能重复审核")
             if not (draft.get("title") or "").strip() or not (draft.get("content") or "").strip():
@@ -263,9 +280,11 @@ class DraftStore:
             self._save_locked()
             return dict(draft)
 
-    def reject(self, draft_id: str, reason: str = "", score: int | None = None) -> dict:
+    def reject(self, draft_id: str, reason: str = "", score: int | None = None, *,
+               expected_revision: int | None = None) -> dict:
         with self._lock:
             draft = self._require(draft_id)
+            check_revision(draft, expected_revision)
             if draft.get("status") == "published":
                 raise ValueError("已发布草稿不能驳回")
             now = _now_iso()

@@ -2,7 +2,12 @@ import { getLang, t } from "./i18n.js";
 // 后端接口封装。构建后与后端同源，开发时由 vite.config.js 的 proxy 转发。
 const BASE = import.meta.env.DEV ? "" : "";
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
 
 // 登录（只有后端 AUTH_MODE=on 时用）：token 存在 localStorage，每个请求带上
 const TOKEN_KEY = "editer.token";
@@ -50,7 +55,7 @@ export async function request(path, opt = {}) {
         msg = `This action needs the “${need}” role; you are “${have}”.`;
       }
     } catch { /* 非 JSON 错误体，原样抛出 */ }
-    throw new ApiError(String(msg));
+    throw new ApiError(String(msg), res.status);
   }
   if (res.status === 204) return {};
   return res.json();
@@ -81,7 +86,7 @@ export const api = {
 
   workflowGraph: () => request("/workflow/graph"),
   workflowStats: () => request("/workflow/stats"),
-  workflowRuns: () => request("/workflow/runs"),
+  workflowRuns: () => request("/workflow/queue"),
   workflowRun: (id) => request(`/workflow/runs/${encodeURIComponent(id)}`),
   startWorkflow: (body) => request("/workflow/runs", { method: "POST", body }),
   decideWorkflow: (id, body) => request(`/workflow/runs/${encodeURIComponent(id)}/decision`, { method: "POST", body }),

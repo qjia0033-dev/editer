@@ -1,5 +1,6 @@
 """改写结果的解析与硬校验（字数、结构、总结腔）。"""
 from __future__ import annotations
+from datetime import datetime
 import json
 import re
 
@@ -153,24 +154,23 @@ def _length_note(text: str, expected_length: str, source_text: str) -> str:
 
 
 def published_date_words(published_at: str | None) -> str:
-    """发布日期写成文字（"12 November 2026 Nov 12"），给数字核对当参照。
-
-    提示词里带了文章的发布日期，模型写新闻电头（"KUALA LUMPUR, Nov 12 —"）时会用上它。
-    这个日期有出处，不算编造；但它不在正文里，只拿正文比对会被当成「原文没有的数字」。
-    2026-11-13 真实模型跑 30 篇，5 次打回全是这个原因。
-    """
-    import datetime as _dt
+    """返回一个完整日期供电头核对，不能拆成可任意使用的日、月或年份。"""
     if not published_at:
         return ""
     try:
-        d = _dt.datetime.fromisoformat(str(published_at).replace("Z", "+00:00"))
+        d = datetime.fromisoformat(str(published_at).replace("Z", "+00:00"))
     except ValueError:
         return ""
-    return f"{d.day} {d:%B} {d.year} {d:%b} {d.day} {d.year}年{d.month}月{d.day}日"
+    return f"{d.year:04d}年{d.month}月{d.day}日"
+
+
+def check_draft_numbers(source_text: str, title: str, body: str, reference_extra: str = "") -> dict:
+    published = datetime.strptime(reference_extra, "%Y年%m月%d日").date() if reference_extra else None
+    return fact_check.check_article(source_text, title, body, published)
 
 
 def _parse_article_rewrite_json(raw: str, source_text: str, expected_length: str = "",
-                                reference_extra: str = "") -> dict:
+                                reference_extra: str = "", *, source_title: str = "") -> dict:
     """文章改写的硬校验。任何一条不过就抛错，由上层触发一次重写重试。
 
     校验清单（对应产品要求）：
@@ -219,14 +219,14 @@ def _parse_article_rewrite_json(raw: str, source_text: str, expected_length: str
         raise RewriteValidationError(violation)
     parsed["length_note"] = _length_note(text, expected_length, source_text)
 
-    numbers = fact_check.compare(source_text, text)
-    if numbers["new"] and reference_extra:
-        # reference_extra：正文以外、模型也拿到了的事实（目前是发布日期）。只用来判断「有没有编造」，
-        # 不参与「原文数字有没有漏写」——不然稿子没写电头时，日期里的年、日都会被算成漏写。
-        numbers["new"] = fact_check.compare(source_text + "\n" + reference_extra, text)["new"]
+    title = parsed.get("suggested_title")
+    if not isinstance(title, str) or not title.strip():
+        raise RewriteValidationError("suggested_title 需要非空标题")
+    numbers = check_draft_numbers(f"{source_title or ''}\n{source_text}", title, text, reference_extra)
     if numbers["new"]:
-        raise RewriteValidationError(
-            "改写稿出现了原文没有的数字（疑似编造数据）：" + "、".join(numbers["new"][:8]))
+        parts = [area + "：" + "、".join(numbers[key][:8])
+                 for key, area in (("title_new", "标题"), ("body_new", "正文")) if numbers[key]]
+        raise RewriteValidationError("改写稿出现了原文没有的数字（疑似编造数据）：" + "；".join(parts))
     parsed["number_check"] = numbers
 
     # 兼容旧字段：草稿库/审核页仍按这些键读取，保持不破坏历史数据结构。

@@ -33,6 +33,7 @@ _SCHEMA = (
         summary TEXT NOT NULL DEFAULT '{}'
     )""",
     "CREATE INDEX IF NOT EXISTS idx_runs_updated ON workflow_runs (updated_at)",
+    "CREATE INDEX IF NOT EXISTS idx_runs_status_article ON workflow_runs (status, article_id)",
     """CREATE TABLE IF NOT EXISTS workflow_events (
         id {autoinc},
         run_id TEXT NOT NULL,

@@ -56,5 +56,6 @@ class EditLog:
             "draft_id": draft.get("id", ""), "article_id": draft.get("article_id", ""),
             "model": draft.get("model", ""), "prompt_version": draft.get("prompt_version", ""),
             "score": score, "note": note,
-            "content": draft.get("content", ""),
+            "revision": int(draft.get("edit_count") or 0),
+            "title": draft.get("title", ""), "content": draft.get("content", ""),
         })

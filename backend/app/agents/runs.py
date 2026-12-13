@@ -26,6 +26,7 @@ from langgraph.types import Command
 
 from .. import db as dbmod, faults, pricing, state as app_state
 from ..logging_setup import run_id_var
+from ..draft_store import RevisionConflict, check_revision
 from . import editorial_graph as eg, events
 
 log = logging.getLogger("workflow")
@@ -33,6 +34,10 @@ log = logging.getLogger("workflow")
 ACTIVE = ("running",)
 WAITING = ("waiting_duplicate", "waiting_review")
 RETRYABLE = ("failed", "interrupted")
+OPEN = ACTIVE + WAITING + RETRYABLE
+_OPEN_MARKS = ",".join("?" for _ in OPEN)
+# 与 JSON 草稿库一样，协调单个应用进程内的并发请求。不得在锁内调用模型、发布或跑图。
+review_ownership_lock = threading.Lock()
 FINAL = ("stopped", "dropped", "rejected", "approved", "published")
 PUBLISH_PLATFORMS = ("website",)
 PUBLISH_MODES = ("draft", "publish")
@@ -150,7 +155,8 @@ def _drive(run_id: str, payload) -> None:
         status = "waiting_duplicate" if (pending or {}).get("type") == "duplicate" else "waiting_review"
         events.emit(run_id, node, "status", "等编辑处理",
                     en="Waiting for a reviewer" if node == "human_review" else "Waiting for an editor")
-        _set(run_id, status, current_node=node, error="", error_en="", pending=pending)
+        _set(run_id, status, current_node=node, error="", error_en="", pending=pending,
+             draft_id=(snap.values or {}).get("draft_id", ""))
         return
     values = snap.values or {}
     outcome = values.get("outcome")
@@ -190,11 +196,6 @@ def start(article_id: str, *, user: str = "", publish_platform: str | None = Non
     if publish_mode and publish_mode not in PUBLISH_MODES:
         raise RunError("发布方式只能是 draft（存草稿）或 publish（直接发布）")
     db = dbmod.get_db()
-    busy = db.query_one(
-        "SELECT run_id FROM workflow_runs WHERE article_id = ? AND status IN (?, ?, ?, ?, ?)",
-        (article_id, *ACTIVE, *WAITING, *RETRYABLE))
-    if busy:
-        raise RunError(f"这篇文章已经有一个没走完的流程：{busy['run_id']}", 409)
     run_id = "run-" + uuid.uuid4().hex[:12]
     now = dbmod.now_iso()
     if output_language not in ("en", "zh"):
@@ -203,9 +204,21 @@ def start(article_id: str, *, user: str = "", publish_platform: str | None = Non
                "publish_platform": publish_platform or None, "publish_mode": publish_mode or None,
                "style_library": style_library or None, "instruction": instruction or None}
     spec = faults.clean_spec(fault_spec)
-    db.execute("INSERT INTO workflow_runs (run_id, article_id, status, current_node, created_by, created_at, "
-               "updated_at, summary) VALUES (?, ?, 'running', 'load_article', ?, ?, ?, ?)",
-               (run_id, article_id, user, now, now, dbmod.dumps({"options": options, "faults": spec})))
+    with review_ownership_lock:
+        busy = db.query_one(
+            f"SELECT run_id FROM workflow_runs WHERE article_id = ? AND status IN ({_OPEN_MARKS})",
+            (article_id, *OPEN))
+        if busy:
+            raise RunError(f"这篇文章已经有一个没走完的流程：{busy['run_id']}", 409)
+        existing = eg._existing_draft(article_id)
+        if existing and existing.get("status") != "draft":
+            raise RunError("这篇来稿已经审核过，请到「审核发布」查看或修改已有稿件。", 409)
+        summary = {"options": options, "faults": spec}
+        if existing:
+            summary["draft_id"] = existing["id"]
+        db.execute("INSERT INTO workflow_runs (run_id, article_id, status, current_node, created_by, created_at, "
+                   "updated_at, summary) VALUES (?, ?, 'running', 'load_article', ?, ?, ?, ?)",
+                   (run_id, article_id, user, now, now, dbmod.dumps(summary)))
     if spec:
         faults.arm(run_id, spec)
     events.emit(run_id, "workflow", "start", "流程开始" + (f"（注入故障：{spec}）" if spec else ""), {"by": user},
@@ -214,17 +227,34 @@ def start(article_id: str, *, user: str = "", publish_platform: str | None = Non
     return get(run_id)
 
 
-def decide(run_id: str, decision: str, *, user: str = "", note: str = "", score: int | None = None) -> dict:
+def decide(run_id: str, decision: str, *, user: str = "", note: str = "", score: int | None = None,
+           expected_revision: int | None = None) -> dict:
     row = _row(run_id)
     expect = {"waiting_duplicate": ("continue", "stop"), "waiting_review": ("approve", "reject")}.get(row["status"])
     if not expect:
         raise RunError("这个流程现在不在等人拍板", 409)
     if decision not in expect:
         raise RunError(f"现在只能选：{' / '.join(expect)}")
+    answer = {"decision": decision, "by": user, "note": note, "score": score}
+    if row["status"] == "waiting_review":
+        summary = dbmod.loads(row.get("summary"))
+        draft_id = (summary.get("pending") or {}).get("draft_id") or get(run_id).get("draft_id")
+        draft = app_state.draft_store.get(draft_id)
+        if not draft:
+            raise RunError("草稿不存在", 404)
+        try:
+            check_revision(draft, expected_revision)
+        except RevisionConflict as e:
+            raise RunError(str(e), 409) from e
+        # 旧客户端未发版本时也将本次确认绑定到接收请求时的内容。
+        answer["expected_revision"] = int(draft.get("edit_count") or 0)
     if not _claim(run_id, (row["status"],)):
         raise RunError("别人刚处理过这个流程，刷新看看", 409)
-    _submit(_drive, run_id, Command(resume={"decision": decision, "by": user, "note": note, "score": score}))
-    return get(run_id)
+    _submit(_drive, run_id, Command(resume=answer))
+    result = get(run_id)
+    if result["status"] == "waiting_review" and (result.get("pending") or {}).get("revision_conflict"):
+        raise RunError(result["pending"]["question"], 409)
+    return result
 
 
 def retry(run_id: str, *, user: str = "") -> dict:
@@ -243,9 +273,12 @@ def stop(run_id: str, *, user: str = "") -> dict:
     row = _row(run_id)
     if row["status"] not in RETRYABLE + WAITING:
         raise RunError("正在跑或已经结束的流程不能停止", 409)
+    # 停止与重试、审核竞争同一条运行。不得把已由其他请求恢复的运行误标为停止。
+    if not _claim(run_id, (row["status"],)):
+        raise RunError("别人刚处理过这个流程，刷新看看", 409)
     events.emit(run_id, row["current_node"] or "workflow", "status", "编辑手动停止", {"by": user},
                 en=f"Stopped by {user or 'local'}")
-    _set(run_id, "stopped", pending=None)
+    _set(run_id, "stopped", pending=None, current_node="", error="", error_en="")
     return get(run_id)
 
 
@@ -352,6 +385,42 @@ def list_runs(limit: int = 50) -> list[dict]:
     rows = dbmod.get_db().query("SELECT * FROM workflow_runs ORDER BY updated_at DESC, run_id DESC LIMIT ?",
                                 (max(1, min(int(limit), 200)),))
     return [_public_row(r) for r in rows]
+
+
+def _desk_rows(rows: list[dict]) -> list[dict]:
+    """队列与独立审批使用同一个归属判断，覆盖后台任务中断和旧检查点。"""
+    items = [_public_row(row) for row in rows]
+    latest = None
+    for item in items:
+        if item["status"] not in OPEN:
+            continue
+        draft_id = (item["pending"] or {}).get("draft_id") or item["draft_id"]
+        if not draft_id:
+            # 生成器写入草稿到流程写入检查点之间，也不能走独立审批。
+            # 旧运行尚未保存 draft_id 时，与 generate 选择同一篇最新的草稿。
+            if latest is None:
+                latest = eg.latest_drafts()
+            draft_id = latest.get(item["article_id"], {}).get("id", "")
+        item["draft_id"] = draft_id
+    return items
+
+
+def desk_queue() -> list[dict]:
+    """历史记录的条数限制不能隐藏未完成的稿件。"""
+    rows = dbmod.get_db().query(
+        f"SELECT * FROM workflow_runs WHERE status IN ({_OPEN_MARKS}) "
+        "OR run_id IN (SELECT run_id FROM workflow_runs ORDER BY updated_at DESC, run_id DESC LIMIT 50) "
+        "ORDER BY updated_at DESC, run_id DESC", OPEN)
+    return _desk_rows(rows)
+
+
+def pending_review_for(draft: dict) -> bool:
+    if not draft.get("article_id"):
+        return False
+    rows = dbmod.get_db().query(
+        f"SELECT * FROM workflow_runs WHERE article_id = ? AND status IN ({_OPEN_MARKS})",
+        (draft["article_id"], *OPEN))
+    return any(item["draft_id"] == draft["id"] for item in _desk_rows(rows))
 
 
 def mermaid() -> str:

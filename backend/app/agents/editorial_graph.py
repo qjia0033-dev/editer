@@ -24,6 +24,7 @@ from langgraph.types import RetryPolicy, interrupt
 
 from .. import faults, state as app_state
 from ..api_errors import ServiceError
+from ..draft_store import RevisionConflict, check_revision
 from ..llm.errors import LLMRateLimited, LLMTimeout, LLMUnavailable
 from . import events
 
@@ -63,7 +64,7 @@ class EditorialState(TypedDict, total=False):
     checks: dict             # 数字核对、事实锚点、提示词版本、模型
     attention: list          # 审核时要重点看的地方（中文）
     attention_en: list       # 同上，英文
-    review: dict             # decision / by / note / score
+    review: dict             # decision / by / note / score / revision
     publish: dict
     outcome: str             # dropped / rejected / approved / published
 
@@ -158,9 +159,17 @@ def retrieve_style(s: EditorialState) -> dict:
     return {"style_ctx": ctx, "style": style}
 
 
+def latest_drafts() -> dict[str, dict]:
+    """DraftStore.list 按最近修改时间倒排，同一来稿只使用第一条。"""
+    latest = {}
+    for draft in app_state.draft_store.list():
+        if draft.get("article_id"):
+            latest.setdefault(draft["article_id"], draft)
+    return latest
+
+
 def _existing_draft(article_id: str) -> dict | None:
-    drafts = [d for d in app_state.draft_store.list() if d.get("article_id") == article_id]
-    return drafts[0] if drafts else None
+    return latest_drafts().get(article_id)
 
 
 def _target_length(article: dict, lang: str) -> str:
@@ -197,6 +206,9 @@ def generate(s: EditorialState) -> dict:
     if _has_rewrite(article_id):
         existing = _existing_draft(article_id)
         if existing:
+            if existing.get("status") != "draft":
+                raise StepFailed("已有稿件已审核，请停止流程并到「审核发布」查看。",
+                                 en="Stop this run and open the reviewed draft in Review & publish.")
             events.emit(run_id, "generate", "done", "这篇文章已经有草稿，直接接着用", {"draft_id": existing["id"]},
                         en="A draft already exists for this article; reusing it")
             return {"draft_id": existing["id"]}
@@ -279,32 +291,42 @@ def human_review(s: EditorialState) -> dict:
     """人工节点：编辑通过或退回。interrupt 之前不做任何写操作（恢复时这个节点会从头再跑一遍）。"""
     prompt = {"type": "review", "question": "审核这篇稿子", "draft_id": s.get("draft_id", ""),
               "attention": s.get("attention", []), "checks": s.get("checks", {})}
-    answer = interrupt(prompt) or {}
-    # An approval saved by an earlier release could select a different text, even with a null selector.
-    # A new interrupt requires a decision on the currently displayed draft before it can be sent.
-    if answer.get("decision") == "approve" and "version" in answer and answer["version"] != "model":
-        answer = interrupt({**prompt, "question": "请重新核对当前显示的草稿，再决定是否签发。"}) or {}
-    decision = answer.get("decision")
-    if decision not in ("approve", "reject"):
-        raise StepFailed("审核只能选「通过」或「退回」", en="Review accepts only approve or reject")
     draft_id = s["draft_id"]
-    draft = app_state.draft_store.get(draft_id)
-    if not draft:
-        raise StepFailed("草稿不存在", en="Draft not found")
-    score = answer.get("score")
-    note = (answer.get("note") or "").strip()
-    from ..services.drafts import _log_review
-    try:
-        if decision == "approve" and draft.get("status") not in ("approved", "published"):
-            _log_review(draft_id, "approve", score, note)
-            app_state.draft_store.approve(draft_id, score=score, note=note)
-        elif decision == "reject" and draft.get("status") != "rejected":
-            _log_review(draft_id, "reject", score, note)
-            app_state.draft_store.reject(draft_id, reason=note, score=score)
-    except ValueError as e:
-        raise StepFailed(str(e), en="Could not record the review decision") from e
+    # Each conflict suspends at a new interrupt. On resume LangGraph replays previous
+    # answers in order. A stale revision can never match again, even after an undo.
+    while True:
+        answer = interrupt(prompt) or {}
+        decision = answer.get("decision")
+        if decision == "approve" and "version" in answer and answer["version"] != "model":
+            prompt = {**prompt, "question": "请重新核对当前显示的草稿，再决定是否签发。"}
+            continue
+        if decision not in ("approve", "reject"):
+            raise StepFailed("审核只能选「通过」或「退回」", en="Review accepts only approve or reject")
+        draft = app_state.draft_store.get(draft_id)
+        if not draft:
+            raise StepFailed("草稿不存在", en="Draft not found")
+        score = answer.get("score")
+        note = (answer.get("note") or "").strip()
+        revision = answer.get("expected_revision")
+        try:
+            check_revision(draft, revision)
+            if decision == "approve" and draft.get("status") not in ("approved", "published"):
+                reviewed = app_state.draft_store.approve(draft_id, score=score, note=note, expected_revision=revision)
+            elif decision == "reject" and draft.get("status") != "rejected":
+                reviewed = app_state.draft_store.reject(draft_id, reason=note, score=score, expected_revision=revision)
+            else:
+                reviewed = draft  # 服务重启前已保存相同的决定。
+                break
+        except RevisionConflict as e:
+            prompt = {**prompt, "question": str(e), "revision_conflict": True}
+            continue
+        except ValueError as e:
+            raise StepFailed(str(e), en="Could not record the review decision") from e
+        app_state.edit_log.record_review(reviewed, decision, score, note)
+        break
     by = answer.get("by", "")
-    review = {"decision": decision, "by": by, "note": note, "score": score}
+    review = {"decision": decision, "by": by, "note": note, "score": score,
+              "revision": int(reviewed.get("edit_count") or 0)}
     verb_en = "approved" if decision == "approve" else "rejected"
     events.emit(s["run_id"], "human_review", "decision",
                 ("审核通过" if decision == "approve" else "退回") + (f"：{note}" if note else ""), review,
@@ -324,7 +346,14 @@ def publish(s: EditorialState) -> dict:
 
     opts = s.get("options") or {}
     platform = opts.get("publish_platform")
-    draft = app_state.draft_store.get(s["draft_id"]) or {}
+    draft = app_state.draft_store.get(s["draft_id"])
+    if not draft:
+        raise StepFailed("草稿不存在", en="Draft not found")
+    # 同一份快照先验版再组装发布内容。旧检查点没有版本，只能确认未经编辑的初稿。
+    review = s.get("review") or {}
+    if review.get("decision") != "approve" or review.get("revision", 0) != int(draft.get("edit_count") or 0):
+        raise StepFailed("稿件版本已变，不能按旧审批发布。请停止流程，重新送审。",
+                         en="The draft changed after sign-off. Stop this run and submit the new version for review.")
     req = PublishReq(platform=platform, mode=opts.get("publish_mode") or "",
                      version={"title": draft.get("title", ""), "body": draft.get("content", "")},
                      draft_id=s["draft_id"])

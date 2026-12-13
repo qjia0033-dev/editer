@@ -39,6 +39,52 @@ function Figures({text}) {
   return text.split(/(\d[\d,]*(?:\.\d+)?%?)/g).map((piece,i)=>i%2?<mark key={i}>{piece}</mark>:piece);
 }
 
+// Only display results tied to the exact saved text. Initial model checks
+// remain attached to the workflow and never stand in for an edited version.
+export function CurrentCheck({ draft }) {
+  const check = draft.current_check;
+  const revision = draft.edit_count ?? 0;
+  const current = check?.revision === revision;
+  const available = current && check.available;
+  const warning = !available || check.new.length > 0;
+  const figures = values => values.join(tf("、", ", "));
+  return (
+    <section className="draft-check" aria-live="polite" data-warning={warning}>
+      <div className="check-title">
+        <strong>{tf("当前稿数字核对", "Current draft figures")}</strong>
+        <span>{tf("修订 {n} 次", "{n} edits", { n: revision })}</span>
+      </div>
+      {!current ? <p>{tf("本版暂无核对结果，请手动核实。", "No results for this revision. Please check it manually.")}</p>
+        : !available ? <p>{tf("缺少原文，无法核对数字。请查阅来稿确认。", "Source unavailable. Check the figures against the original material.")}</p>
+        : <>
+          {warning ? <>
+            <p>{tf("以下数字在原文中找不到，请核对出处。", "These figures are not in the source. Verify their origin.")}</p>
+            <dl>
+              {!!check.title_new.length && <><dt>{tf("标题新增", "New in headline")}</dt><dd>{figures(check.title_new)}</dd></>}
+              {!!check.body_new.length && <><dt>{tf("正文新增", "New in body")}</dt><dd>{figures(check.body_new)}</dd></>}
+            </dl>
+          </> : <p>{tf("未发现原文以外的数字。", "No new figures found.")}</p>}
+          {!!check.dropped.length && <p>{tf("原文有、当前稿未写入的数字", "Source figures omitted")}　{figures(check.dropped)}</p>}
+          <small>{tf("仅比对数值，时间、单位和对应对象仍需人工确认。", "This compares numbers only. Check dates, units and context manually.")}</small>
+        </>}
+    </section>
+  );
+}
+
+export function RevisionNotice({ reload, busy, editing }) {
+  return (
+    <div className="revision-notice" role="alert">
+      <strong>{tf("稿件已更新，本次操作未提交。", "The draft changed. Your action was not submitted.")}</strong>
+      <p>{editing
+        ? tf("请先复制想保留的文字。重新加载会舍弃当前未保存的修改。", "Copy any edits you want to keep. Reloading discards unsaved changes.")
+        : tf("请重新核对最新版本，再决定是否通过或退回。", "Read the latest version before deciding whether to approve or return it.")}</p>
+      <button type="button" className="btn outline" disabled={busy} onClick={reload}>
+        {tf("重新加载最新版本", "Reload latest version")}
+      </button>
+    </div>
+  );
+}
+
 function Sheet({heading,close,children}) {
   const dialog=useRef(null);
   useEffect(()=>{
@@ -54,7 +100,7 @@ function Sheet({heading,close,children}) {
 
 export default function Desk({run,position,count,busy,act,onStep,onQueue,children}){
   const lang=useLang(), {navigate}=useApp(), toast=useToast();
-  const st=run.state || {}, draftId=run.draft_id || st.draft_id;
+  const st=run.state || {}, draftId=run.pending?.draft_id || run.draft_id || st.draft_id;
   const [source,setSource]=useState(null), [draft,setDraft]=useState(null);
   const [loadError,setLoadError]=useState(""),[attempt,setAttempt]=useState(0);
   const [tab,setTab]=useState("proof"), [sheet,setSheet]=useState("");
@@ -62,11 +108,16 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
   const [edit,setEdit]=useState({}), [undo,setUndo]=useState(null);
   const [note,setNote]=useState(""),[score,setScore]=useState("");
   const [dialogError,setDialogError]=useState("");
+  const [conflict,setConflict]=useState(false);
   const aside=useRef(null);
+  const notesPane=useRef(null);
+  const revision=draft?.edit_count ?? 0;
+  const edited=!DEMO && revision>0;
   const [historyOpen, setHistoryOpen]=useState(false);
   const [fresh,setFresh]=useState(false);
   const [preview,setPreview]=useState(false);
   const pending=run.status==="waiting_review", canEdit=pending && draft?.status==="draft";
+  const asyncConflict=!DEMO && pending && !!run.pending?.revision_conflict;
   const proof=DEMO && draft?.proof;
   const needsFix=!!(proof && draft.title===draft.initial_title);
   const accepted=!!(proof && draft.title===draft.suggestion);
@@ -84,11 +135,22 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
   useEffect(()=>{
     let active=true;
     setLoadError("");
-    Promise.all([api.article(run.article_id),draftId?api.draft(draftId):null])
+    // A resumed review can lose a race after a successful HTTP response.
+    // Discard the stale undo target, then read the draft before any new decision.
+    if (asyncConflict) {
+      setDraft(null); setUndo(null); setFresh(false);
+      setPreview(false); setTab("proof"); notesPane.current?.scrollTo(0,0);
+    }
+    const article=api.article(run.article_id).catch(e=>{
+      // A saved draft can outlive the article it was based on.
+      if (!DEMO && draftId && e.status===404) return {title:tf("原文不可用","Source unavailable")};
+      throw e;
+    });
+    Promise.all([article,draftId?api.draft(draftId):null])
       .then(([a,d])=>{if(active){setSource(a.article || a); setDraft(d);}})
       .catch(e=>{if(active)setLoadError(e.message);});
     return ()=>{active=false;};
-  },[run.article_id,draftId,run.status,attempt]);
+  },[run.article_id,draftId,run.status,attempt,asyncConflict]);
   useEffect(()=>{setTab("proof");setNote("");setScore("");setSheet("");},[run.status]);
   useEffect(()=>{
     if(!preview)return;
@@ -97,8 +159,23 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
     return ()=>document.removeEventListener("keydown",end);
   },[preview]);
 
+  async function reloadVersion() {
+    if (lock) return;
+    setDialogError("");
+    await act("reload",async()=>{
+      try {
+        const [latest,currentRun] = await Promise.all([api.draft(draftId),api.workflowRun(run.run_id)]);
+        setDraft(latest); setUndo(null); setFresh(false); setConflict(false);
+        setSheet(""); setEdit({}); setNote(""); setScore(""); setTab("proof");
+        return currentRun;
+      } catch(e) {
+        if(sheet)setDialogError(e.message);else toast(e.message,"err");
+        return run;
+      }
+    });
+  }
   function editStory(){
-    if(!canEdit || lock)return;
+    if(!canEdit || lock || conflict)return;
     setEdit({title:draft.title,content:draft.content});setDialogError("");setSheet("edit");
   }
   function showProof(){
@@ -106,26 +183,44 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
     aside.current?.scrollIntoView({block:"nearest"});
   }
   async function save(next,undoing=false) {
-    if (!canEdit || lock) return;
+    if (!canEdit || lock || conflict) return;
     const title=next.title.trim(), content=next.content.trim();
     if (!title || !content) return setDialogError(tf("请填写标题和正文。","Enter a title and story text."));
     if (title===draft.title && content===draft.content) {setSheet("");return;}
     setSaving(true);
     try {
-      const updated=await api.updateDraft(draftId,{title,content});
+      const updated=await api.updateDraft(draftId,{
+        title, content, ...(!DEMO && { expected_revision: revision }),
+      });
       setDraft(DEMO ? await api.draft(draftId) : updated);
       setUndo(undoing?null:{title:draft.title,content:draft.content});
       setSheet("");setIgnored(false);setTab("proof");if(!undoing)setHistoryOpen(true);setFresh(!undoing);
+      if (!DEMO) notesPane.current?.scrollTo(0,0);
       await act("update",()=>api.workflowRun(run.run_id));
-    } catch(e) {if(sheet)setDialogError(e.message);else toast(e.message,"err");}
+    } catch(e) {
+      if (!DEMO && e.status===409) {setConflict(true);setDialogError("");setTab("proof");}
+      else if(sheet)setDialogError(e.message);
+      else toast(e.message,"err");
+    }
     finally {setSaving(false);}
   }
   function decide(decision) {
-    if(lock || (decision==="approve" && needsFix))return;
+    if(lock || conflict || (decision==="approve" && needsFix))return;
     return act(decision,async()=>{
       let r;
-      try { r=await api.decideWorkflow(run.run_id,{decision,note:note.trim(),...(score?{score:Number(score)}:{})}); }
-      catch(e) {if (sheet) {setDialogError(e.message); return run;} throw e;}
+      const reviewing=decision==="approve" || decision==="reject";
+      try {
+        r=await api.decideWorkflow(run.run_id,{
+          decision, note:note.trim(), ...(score?{score:Number(score)}:{}),
+          ...(!DEMO && reviewing && { expected_revision: revision }),
+        });
+      } catch(e) {
+        if (!DEMO && reviewing && e.status===409) {
+          setConflict(true); setDialogError(""); setTab("proof"); return run;
+        }
+        if (sheet) {setDialogError(e.message); return run;}
+        throw e;
+      }
       setSheet("");return r;
     });
   }
@@ -140,8 +235,10 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
     rejected:t("已退回"),dropped:t("判定重复"),stopped:t("已停止"),running:t("进行中")}[run.status];
 
   function actionPanel() {
-    if (error) return <>
-      <h2><I name="clock"/>{tf("流程暂停","Workflow paused")}</h2><p>{error}</p>
+    if (!DEMO && conflict) return <RevisionNotice busy={lock} reload={reloadVersion} />;
+    if (run.status==="failed" || run.status==="interrupted") return <>
+      <h2><I name="clock"/>{tf("流程暂停","Workflow paused")}</h2>
+      <p>{error || tf("流程未完成，可以从断点继续。","The workflow stopped before completion. Resume it from the last checkpoint.")}</p>
       <div className="desk-actions">
         <button className="solid" disabled={lock} onClick={()=>act("retry",()=>api.retryWorkflow(run.run_id))}>{t("从断点重试")}</button>
         <button disabled={lock} onClick={()=>act("stop",()=>api.stopWorkflow(run.run_id))}>{t("停止")}</button>
@@ -162,6 +259,13 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
       {draft && run.status!=="running" && <div className="desk-actions">
         <button className="solid" onClick={toDraft}>{DEMO?({approved:"前往导出",rejected:"修改草稿",published:"查看文件"})[run.status] || t("查看草稿"):t("查看草稿")}</button>
       </div>}
+    </>;
+    if (!DEMO && draft && draft.status!=="draft") return <>
+      <h2>{tf("稿件已处理","Draft already reviewed")}</h2>
+      <p>{tf("这篇稿件已有审核结果。请停止此流程，再到「审核发布」查看稿件。","This draft has a decision. Stop this workflow, then open Review & publish.")}</p>
+      <div className="desk-actions">
+        <button className="solid" disabled={lock} onClick={()=>act("stop",()=>api.stopWorkflow(run.run_id))}>{tf("停止此流程","Stop this workflow")}</button>
+      </div>
     </>;
     if(!canEdit) return <p>{tf("请刷新并检查最新的草稿状态。","Refresh and check the current draft status.")}</p>;
     if (showIssue) return <>
@@ -194,10 +298,12 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
       </>;
     }
     return <>
-      <h2>{tf("请核对稿件","Check the draft")}</h2>
-      {notes.map((v,i)=><p key={i}>{v}</p>)}
-      {draft.editorial_review_notes && <p>{draft.editorial_review_notes}</p>}
-      {draft.fact_map && <><h3>{t("事实锚点")}</h3><p>{draft.fact_map}</p></>}
+      {!edited && <>
+        <h2>{tf("请核对稿件","Check the draft")}</h2>
+        {notes.map((v,i)=><p key={i}>{v}</p>)}
+        {draft.editorial_review_notes && <p>{draft.editorial_review_notes}</p>}
+        {draft.fact_map && <><h3>{t("事实锚点")}</h3><p>{draft.fact_map}</p></>}
+      </>}
       {DEMO && <div className="desk-actions"><button className="outline" onClick={editStory}><I name="edit"/>{tf("修改草稿","Edit draft")}</button></div>}
     </>;
   }
@@ -216,22 +322,22 @@ return <div className={"desk"+(preview?" previewing":"")}>
           <button disabled={lock||!source} className="outline" onClick={()=>{setFresh(false);setPreview(true);}}><I name="eye"/>{tf("预览","Preview")}</button>
           {canEdit && <>
             <i/>
-            <button className="outline" disabled={lock} onClick={()=>setSheet("reject")}>{tf("退回修改","Return")}</button>
-            <button className="solid" disabled={lock||needsFix} title={needsFix?"请先修改标题中的开店时间":approve} onClick={()=>DEMO?decide("approve"):setSheet("approve")}>{approve}</button>
+            <button className="outline" disabled={lock||conflict} onClick={()=>setSheet("reject")}>{tf("退回修改","Return")}</button>
+            <button className="solid" disabled={lock||conflict||needsFix} title={needsFix?"请先修改标题中的开店时间":approve} onClick={()=>DEMO?decide("approve"):setSheet("approve")}>{approve}</button>
           </>}
         </div>
       </>}
     </div>
     {loadError ? <div className="desk-loading">{loadError} <button onClick={()=>setAttempt(n=>n+1)}>{t("刷新")}</button></div> :
       !source || (draftId && !draft) ? <div className="desk-loading" role="status">{tf("正在加载稿件…","Loading story…")}</div> :
-    <DeskSplit preview={preview} revealOn={run.status}>
+    <DeskSplit preview={preview} revealOn={DEMO ? run.status : [run.status,revision,conflict,asyncConflict].join("/")}>
       <article className="desk-article">
         <div className="story-meta">
           {story && <>{story[0]} <span>/</span> {story[1]} <span>·</span></>}{t(source.source || "来稿")}
-          {canEdit && !preview && <button className="edit-story" onClick={editStory} disabled={lock} title={tf("修改草稿","Edit draft")} aria-label={tf("编辑标题和正文","Edit headline and body")}><I name="edit"/></button>}
+          {canEdit && !preview && <button className="edit-story" onClick={editStory} disabled={lock||conflict} title={tf("修改草稿","Edit draft")} aria-label={tf("编辑标题和正文","Edit headline and body")}><I name="edit"/></button>}
         </div>
         <h1>
-          {canEdit && !preview ? <button className="story-heading" onClick={editStory} aria-label={tf("编辑标题","Edit headline")} disabled={lock}>
+          {canEdit && !preview ? <button className="story-heading" onClick={editStory} aria-label={tf("编辑标题","Edit headline")} disabled={lock||conflict}>
             {displaySource ? <Figures text={headline}/> : showIssue ? <Phrase text={headline} part={proof.problem} kind="problem"/> : headline}
           </button> : headline}
           {!preview && !displaySource && showIssue && <button className="see-note" aria-label="查看开店时间批注" onClick={showProof}><I name="note"/></button>}
@@ -240,7 +346,7 @@ return <div className={"desk"+(preview?" previewing":"")}>
         <div className="story-body">{content.split(/\n\s*\n/).map((v,i)=><p key={i}>{displaySource && draft ? <Figures text={v}/> : v}</p>)}</div>
       </article>
       {!preview && <aside className="desk-notes" ref={aside}>
-        <div className="notes-inner">
+        <div className="notes-inner" ref={notesPane}>
           <div className="desk-tabs">
             <button aria-pressed={!displaySource} onClick={()=>setTab("proof")}>{reviewLabel}{showIssue && <span>1</span>}</button>
             <button aria-pressed={displaySource} onClick={()=>{setFresh(false);setTab("source");}}>{sourceLabel}</button>
@@ -249,10 +355,27 @@ return <div className={"desk"+(preview?" previewing":"")}>
             {displaySource ? <>
               <h2>{source.title}</h2>
               {source.url && <a href={source.url} target="_blank" rel="noreferrer">{t("原文链接 ↗")}</a>}
-              <p className="source-copy"><Figures text={sourceText}/></p>
-            </> : actionPanel()}
+              <p className="source-copy">{sourceText ? <Figures text={sourceText}/> : tf("当前没有可供核对的原文。","No source text available.")}</p>
+            </> : <>
+              {asyncConflict && !conflict && <div role="alert" className="revision-notice">
+                <strong>{tf("上次审核未生效，已重新加载稿件。", "The previous decision was not applied. The draft has been reloaded.")}</strong>
+                <p>{lang==="zh" && run.pending.question
+                  ? run.pending.question
+                  : tf("草稿已被修改，请核对最新内容后再操作。", "The draft changed during review. Check the latest text before deciding again.")}</p>
+              </div>}
+              {!DEMO && !conflict && draft && (edited || draft.current_check?.available===false || draft.current_check?.new?.length>0)
+                && <CurrentCheck draft={draft}/>}
+              {actionPanel()}
+              {edited && !conflict && (notes.length>0 || draft.editorial_review_notes || draft.fact_map) &&
+                <details className="initial-evidence">
+                  <summary>{tf("初稿提示与事实依据","Original draft notes and evidence")}</summary>
+                  {notes.map((v,i)=><p key={i}>{v}</p>)}
+                  {draft.editorial_review_notes && <p>{draft.editorial_review_notes}</p>}
+                  {draft.fact_map && <p>{draft.fact_map}</p>}
+                </details>}
+            </>}
           </div>
-          {canEdit && !DEMO && <button className="outline" onClick={editStory}><I name="edit"/>{tf("编辑稿件","Edit story")}</button>}
+          {canEdit && !DEMO && !conflict && <button className="outline" onClick={editStory}><I name="edit"/>{tf("编辑稿件","Edit story")}</button>}
           {canEdit && DEMO && !showIssue && !needsFix && <button className="quiet-review" onClick={()=>setSheet("rate")}>{t("评分 / 备注")}</button>}
           <div className="desk-log">
             <button className="log-toggle" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(value=>!value)}>
@@ -273,6 +396,7 @@ return <div className={"desk"+(preview?" previewing":"")}>
       {sheet==="history" ? <div className="stack">{children}</div> :
       <form onSubmit={async e=>{
         e.preventDefault();
+        if (conflict || lock) return;
         if (sheet==="edit") return save(edit);
         if (sheet==="rate") {
           setSaving(true);
@@ -296,9 +420,10 @@ return <div className={"desk"+(preview?" previewing":"")}>
             <option value="">{t("不评分")}</option>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} / 5</option>)}
           </select></label>
         </>}
+        {!DEMO && conflict && <RevisionNotice busy={lock} reload={reloadVersion} editing={sheet==="edit"}/>}
         <div className="desk-actions">
           <button type="button" disabled={lock} onClick={()=>setSheet("")}>{t("取消")}</button>
-          <button className="solid" disabled={lock||(sheet==="reject"&&!note.trim())||(sheet==="edit"&&(!edit.title.trim()||!edit.content.trim()))}>
+          <button className="solid" disabled={lock||conflict||(sheet==="reject"&&!note.trim())||(sheet==="edit"&&(!edit.title.trim()||!edit.content.trim()))}>
             {sheet==="edit"?t("保存编辑"):sheet==="approve"?approve:sheet==="reject"?tf("确认退回","Confirm return"):t("确定")}
           </button>
         </div>

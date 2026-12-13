@@ -203,3 +203,6 @@
   .ed-review .ed-toolbar .ed-actions { margin-left: 0; }
   .ed-review .ed-file small { display: none; }
 }
+.ed-review .ed-paper .draft-check,
+.ed-review .ed-paper .revision-notice { margin-block:18px; font-size:14px; }
+.ed-review .ed-dialog .revision-notice { margin-bottom:0; }

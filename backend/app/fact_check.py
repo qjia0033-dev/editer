@@ -1,126 +1,117 @@
-"""数字事实校验：改写稿里的数字必须能在原文找到，不能凭空多出来。
-
-为什么不能只做字符串比对
-------------------------
-原文英文、草稿中文时，"1 billion" 会被正常改写成"10 亿"——数字串完全不同，
-但值是一样的。所以这里按**数值**比对：把中英文的量级词（k/m/bn/million/
-billion 和 万/亿/百万/十亿）都归一成浮点数再比。这样：
-
-  "1 billion" ≡ "10 亿" ≡ "1,000,000,000"     → 不算新增
-  "$24,950"   ≡ "24950 美元"                   → 不算新增
-  原文没有的 "3.2 亿"                           → 判定为新增数字（编造数据）
-
-百分比单独成一类：4.2% 和 4.2 不是同一个事实。
-"""
+"""比对数值及其类型，提供原始写法供编辑回查。不会推断数字的主语或事件。"""
 from __future__ import annotations
 
+from datetime import date
+from decimal import Decimal
 import re
 
-# 量级词 → 倍数。先长后短匹配，避免 "billion" 被 "b" 抢先命中。
-_SCALES: list[tuple[str, float]] = [
-    ("trillion", 1e12), ("billion", 1e9), ("million", 1e6), ("thousand", 1e3),
-    ("万亿", 1e12), ("十亿", 1e9), ("百万", 1e6), ("亿", 1e8), ("万", 1e4), ("千", 1e3),
-    ("bn", 1e9), ("k", 1e3), ("m", 1e6), ("b", 1e9),
-]
-_SCALE_RE = "|".join(re.escape(s) for s, _ in _SCALES)
-_NUM_RE = re.compile(
-    r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)"      # 1,234,567 或 24950 或 4.2
-    r"\s*(?:(" + _SCALE_RE + r")(?![A-Za-z]))?"            # 可选量级词（后面紧跟字母的不算：3.0 mounts 不是 3 百万）
-    r"\s*([%％])?",                                        # 可选百分号
-    re.IGNORECASE,
-)
-# 行首列表序号（"1." "2、" "3)"）不是事实数字，不参与新增判定。
-_LIST_MARKER_RE = re.compile(r"(?m)^\s*\d{1,2}\s*[.、)）]\s")
-
-# 英文月份 → 月份数字。跨语言改写时 "Nov" 会变成 "11 月"，两边要能对上。
-_MONTHS = {
-    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
-    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
-    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
-    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+# 量级以十进制位数表示。移动小数点不经过浮点或相对误差判断。
+_POWERS = {
+    "trillion": 12, "billion": 9, "million": 6, "thousand": 3,
+    "万亿": 12, "十亿": 9, "百万": 6, "亿": 8, "万": 4, "千": 3,
+    "bn": 9, "k": 3, "m": 6, "b": 9,
 }
+_SCALES = "|".join(_POWERS)
+# 兼容既有规则：百分数和百分点归入比率组，不能拿门店数等裸数字作证据。
+_PERCENT = r"[%％]|(?:个\s*)?百分点|percent(?:age)?(?:\s+points?)?\b|per\s+cent\b"
+_NUM_RE = re.compile(
+    r"(?<![\d.])(?P<digits>[−+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)"
+    rf"(?:[ \t]*(?P<scale>{_SCALES})(?![A-Za-z]))?"
+    rf"(?:[ \t]*(?P<pct>{_PERCENT}))?", re.I,
+)
+_LIST_MARKER_RE = re.compile(r"(?m)^[ \t]*\d{1,2}[ \t]*[.、)）][ \t]+")
+_QUARTER_RE = re.compile(
+    r"(?<![a-z])Q([1-4])(?!\d)|第([一二三四1-4])季度|"
+    r"\b(first|second|third|fourth)[ -]quarter\b|\b([1-4])(?:st|nd|rd|th)[ -]quarter\b", re.I
+)
+_ORDINALS = dict(zip(("first", "second", "third", "fourth", "一", "二", "三", "四"), "12341234"))
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+           "August", "September", "October", "November", "December")
+_MONTH_VALUE = {label.lower(): i for i, month in enumerate(_MONTHS, 1) for label in (month, month[:3])}
+_MONTH_VALUE["sept"] = 9
+_MONTH_RE = re.compile(
+    r"(?<![A-Za-z])(" + "|".join(_MONTH_VALUE) + r")(?![A-Za-z])", re.I
+)
 
 
-def _scale_factor(word: str | None) -> float:
-    if not word:
-        return 1.0
-    low = word.lower()
-    for name, factor in _SCALES:
-        if low == name.lower():
-            return factor
-    return 1.0
+def _scaled_value(digits: str, scale: str | None) -> Decimal:
+    value = Decimal(digits.replace(",", "").replace("−", "-"))
+    if not scale:
+        return value
+    sign, coefficient, exponent = value.as_tuple()
+    return Decimal((sign, coefficient, exponent + _POWERS[scale.lower()]))
 
 
 def extract_numbers(text: str, skip_list_markers: bool = True) -> list[dict]:
-    """抽出文本里的数值事实。返回 [{raw, value, kind}]，kind 为 num / pct。"""
+    """按出现次序提取可核对的数字。只在有日期上下文时把英文月份算作数字。"""
     text = text or ""
-    skip_spans: list[tuple[int, int]] = []
     if skip_list_markers:
-        skip_spans = [m.span() for m in _LIST_MARKER_RE.finditer(text)]
-
-    out: list[dict] = []
-    # 英文月份名在中文稿里会变成数字（Nov → 11 月），先按数值收进来，
-    # 否则正常的日期翻译会被误判成"新增数字"。
-    for name, number in _MONTHS.items():
-        if re.search(r"(?<![A-Za-z])" + name + r"(?![A-Za-z])", text, re.IGNORECASE):
-            out.append({"raw": name.title(), "value": float(number), "kind": "num"})
+        text = _LIST_MARKER_RE.sub(" ", text)
+    items = []
+    for m in _MONTH_RE.finditer(text):
+        if re.match(r"\.?\s+\d", text[m.end():m.end()+12]) or re.search(r"\d\s+$", text[max(0,m.start()-8):m.start()]):
+            items.append((m.start(), m.group(), Decimal(_MONTH_VALUE[m.group().lower()]), "month"))
+    for m in _QUARTER_RE.finditer(text):
+        word = next(g for g in m.groups() if g).lower()
+        items.append((m.start(), m.group(), Decimal(_ORDINALS.get(word, word)), "quarter"))
+    text = _QUARTER_RE.sub(lambda m: " " * len(m.group()), text)
     for m in _NUM_RE.finditer(text):
-        if any(a <= m.start(1) < b for a, b in skip_spans):
-            continue
-        digits = m.group(1).replace(",", "")
-        try:
-            value = float(digits)
-        except ValueError:
-            continue
-        value *= _scale_factor(m.group(2))
-        kind = "pct" if m.group(3) else "num"
-        out.append({"raw": m.group(0).strip(), "value": value, "kind": kind})
-    return out
+        value = _scaled_value(m["digits"], m["scale"])
+        kind = "pct" if m["pct"] else "num"
+        if kind == "num" and re.match(r"[ \t]*月", text[m.end():m.end()+5]):
+            kind = "month"
+        items.append((m.start(), m.group(), value, kind))
+    return [{"raw": raw, "value": value, "kind": kind} for _, raw, value, kind in sorted(items)]
 
 
-def _same(a: float, b: float) -> bool:
-    """数值相等：绝对量级下用相对误差，接近 0 时用绝对误差。"""
-    if a == b:
-        return True
-    scale = max(abs(a), abs(b), 1.0)
-    return abs(a - b) / scale < 1e-9
+def _key(item: dict):
+    return item["kind"], item["value"]
 
 
-def compare(source: str, rewritten: str) -> dict:
-    """比对原文与改写稿的数字。
+def _missing(items, known) -> list[str]:
+    missing = {}
+    for item in items:
+        key = _key(item)
+        if key not in known:
+            missing.setdefault(key, item["raw"])
+    return list(missing.values())
 
-    返回：
-      new       改写稿里有、原文里找不到的数字 —— 编造数据，必须拦。
-      dropped   原文里有、改写稿里没有的数字 —— 压缩改写时属正常取舍，作为提示。
-    """
+
+def _without_publication_date(text: str, published: date) -> str:
+    """只豁免与发布日期相符的日期表达，不能用日、月、年来证明任意业务数字。"""
+    y, m, d = published.year, published.month, published.day
+    month = _MONTHS[m-1]
+    name = rf"(?:{month}|{month[:3]}{'|Sept' if m == 9 else ''})\.?"
+    # 年份显式出现时也必须匹配，不能把带错年份的日期部分吞掉。
+    forms = (
+        rf"{y}[-/]0?{m}[-/]0?{d}",
+        rf"(?:{y}年)?0?{m}月0?{d}日",
+        rf"{name}\s+0?{d}(?:,?\s+{y})?",
+        rf"0?{d}\s+{name}(?:,?\s+{y})?",
+    )
+    return re.sub(r"(?<![\dA-Za-z])(?:" + "|".join(forms) + r")(?![\dA-Za-z%％])", " ", text, flags=re.I)
+
+
+def check_article(source: str, title: str, body: str, published: date | None = None) -> dict:
+    """标题与正文分别标记新增值，合并评估遗漏。单次提取原文，按类型与精确值建立索引。"""
     src = extract_numbers(source)
-    dst = extract_numbers(rewritten)
-
-    def _match(item: dict, pool: list[dict]) -> bool:
-        for other in pool:
-            if item["kind"] == other["kind"] and _same(item["value"], other["value"]):
-                return True
-            # 百分比与裸数字互认一次：原文 "4.2%"、改写 "4.2 个百分点" 也算保住了
-            if _same(item["value"], other["value"]):
-                return True
-        return False
-
-    new = [i for i in dst if not _match(i, src)]
-    dropped = [i for i in src if not _match(i, dst)]
-
-    def _dedupe(items: list[dict]) -> list[str]:
-        seen: set[float] = set()
-        out: list[str] = []
-        for i in items:
-            if i["value"] in seen:
-                continue
-            seen.add(i["value"])
-            out.append(i["raw"])
-        return out
-
+    known = {_key(i) for i in src}
+    headline = extract_numbers(title, skip_list_markers=False)
+    article = extract_numbers(body)
+    # 日期例外只参与新增判定，不增加来源中的漏写项。
+    filtered = extract_numbers(_without_publication_date(body, published)) if published else article
+    dst = headline + article
     return {
         "source_count": len(src),
         "rewritten_count": len(dst),
-        "new": _dedupe(new),
-        "dropped": _dedupe(dropped),
+        "new": _missing(headline + filtered, known),
+        "title_new": _missing(headline, known),
+        "body_new": _missing(filtered, known),
+        "dropped": _missing(src, {_key(i) for i in dst}),
     }
+
+
+def compare(source: str, rewritten: str) -> dict:
+    """保留既有正文比较接口。"""
+    result = check_article(source, "", rewritten)
+    return {k: result[k] for k in ("source_count", "rewritten_count", "new", "dropped")}
