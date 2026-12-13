@@ -7,7 +7,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .cover-copy { padding: 12mm; }
 .cover h1 { font-size: 60pt; }
 .cover .intro { font-size: 13pt; }
-.print-only.byline { display: block; color: #b8ff36; margin-top: 14mm; }
+.print-only.byline { display: block; color: #111; margin-top: 14mm; }
 .brief, .workspace { color: var(--ink); background: white; }
 .section h2 { font-size: 28pt; }
 .brief-grid { margin-top: 10mm; }
@@ -30,7 +30,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .plate figcaption p, .plate figcaption span, .plate a { color: var(--ink); }
 .frame { grid-column: 2; aspect-ratio: auto; height: 162mm; padding: 3mm; }
 .frame img { cursor: default; }
-.headline { height: 176mm; padding: 30mm 14mm; }
+.headline { height: 176mm; padding: 10mm 0; }
 .headline .wrap { padding: 0; border: 0; }
 .headline p { font-size: 13pt; }
 .handover { gap: 10mm; }
