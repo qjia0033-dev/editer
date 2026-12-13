@@ -6,7 +6,9 @@ FastAPI 提供新闻采集、草稿审核和 WordPress 发布接口，LangGraph 
 
 | 操作 | 接口 | 结果 |
 | --- | --- | --- |
-| 选择或粘贴来稿 | `GET /articles`、`POST /articles/paste` | 得到文章编号 |
+| 接入 RSS | `POST /sources`、`POST /jobs/ingest` | 保存订阅并采集来稿 |
+| 选择稿件 | `POST /filter`、`POST /confirm` | 先筛选，确认要写的文章。也可用 `POST /articles/paste` 粘贴正文 |
+| 设置来源风格 | `PUT /sources/style` | 给指定来源保存默认风格库和写作要求 |
 | 启动编辑流程 | `POST /workflow/runs` | 返回运行编号，开始查重、检索范文和生成草稿 |
 | 查看处理进度 | `GET /workflow/runs/{run_id}` | 查看当前步骤、草稿编号、核对提示、模型用量和事件 |
 | 确认重复或审核稿件 | `POST /workflow/runs/{run_id}/decision` | 记录编辑或审稿人的决定 |
@@ -14,6 +16,31 @@ FastAPI 提供新闻采集、草稿审核和 WordPress 发布接口，LangGraph 
 | 查看接口定义 | `GET /openapi.json` | 返回当前服务的参数和响应格式 |
 
 流程支持停在审核通过，也支持通过后写入 WordPress。使用真实站点前，管理员需要配置发布账号。已完成的发布验证使用模拟接口。[编辑操作手册](../docs/bmi/user-manual.md)
+
+## 给一个来源绑定风格
+
+从 `GET /sources` 和 `GET /style/libraries` 取名称。假设已添加「槟城商报」和「业绩报道」范文库，向 `PUT /sources/style` 提交以下内容。
+
+```json
+{"source": "槟城商报", "style_library": "业绩报道", "instruction": "先写门店变动，再写营收。"}
+```
+
+两项都传 `null` 即可解绑。绑定保存在来源配置中。已启动的稿件继续沿用原先的选择。
+
+| 启动 `POST /workflow/runs` 时的选项 | 这篇稿件的写法 |
+| --- | --- |
+| 只传 `article_id` | 沿用来源设置。未绑定库时跨库检索 |
+| 只另传 `instruction` | 保留来源风格库，替换本篇要求。传 `null` 清空要求 |
+| 指定 `style_library` | 只查所选库。传 `null` 改为跨库检索 |
+| `use_style: false` | 跳过范文检索和品牌声音 |
+
+单篇换库或关闭风格时，写作要求也改用这次传入的内容。`/rewrite/brief`、`/rewrite`、`/rewrite/batch` 和对应后台任务遵循同样的规则，批量改写逐篇匹配。
+
+- RSS 只按配置里的来源全名匹配。两个来源同名时，需先改成不同名称。节目名和文章标题不参与匹配。
+- 新粘贴的稿件和外部搜索导入的稿件不继承 RSS 规则。旧稿若未记录导入方式，系统只能按来源名判断。外部稿与 RSS 同名时，请为该篇显式选库。
+- 同一范文在原库重导会更新全部片段，跨库重导会提示冲突。若有人在后台直接改了来源配置，请刷新核对后再保存。
+
+[查看离线测试](tests/test_source_style.py)
 
 ## SME Magazine 原刊选读
 

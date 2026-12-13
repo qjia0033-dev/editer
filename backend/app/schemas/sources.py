@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from .common import JSONDict, OpenOut, Out
 
@@ -12,6 +12,14 @@ class SourceReq(BaseModel):
     url: str
     name: str | None = None
     max_results: int = 25
+
+
+class SourceStyleReq(BaseModel):
+    """完整替换来源规则。库名和要求都为 null 时解除绑定。"""
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    source: str = Field(min_length=1)
+    style_library: str | None = Field(min_length=1)
+    instruction: str | None = Field(default=None, max_length=2000)
 
 
 class SourceSearchReq(BaseModel):
@@ -26,6 +34,10 @@ class SourcesOut(Out):
     count: int
     sources: list[JSONDict]  # 来源配置 + 健康状态，字段由 source_health.decorate 决定
     health_summary: JSONDict
+
+
+class SourceStyleOut(Out):
+    source: JSONDict
 
 
 class SourceSearchOut(OpenOut):

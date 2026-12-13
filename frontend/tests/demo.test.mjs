@@ -23,6 +23,59 @@ test("初稿时间有误时须先改稿，审核通过后才能导出",async()=>
   await assert.rejects(api.updateDraft(d.id,d),/无法再修改/);
 });
 
+test("标题批注在只改空白或标点时仍然有效，恢复初稿后重新核对",async()=>{
+  const {api}=await load("headline-check");
+  const draft=await api.draft("retail");
+  for (const title of [draft.initial_title+"！",draft.initial_title.replace("明年再开","明年 再开")]) {
+    await api.updateDraft(draft.id,{title,content:draft.content});
+    assert.equal((await api.draft(draft.id)).title_issue,true);
+    await assert.rejects(api.approveDraft(draft.id,{}),/修改标题/);
+  }
+  await api.updateDraft(draft.id,{title:draft.suggestion,content:draft.content});
+  assert.equal((await api.draft(draft.id)).title_issue,false);
+  await api.updateDraft(draft.id,draft);
+  const restored=await api.draft(draft.id);
+  assert.equal(restored.title_issue,true);
+  assert.equal(restored.current_check.revision,4);
+  assert.deepEqual(restored.current_check.new,[]);
+});
+
+test("数字随改稿更新，区分标题和正文、门店数和百分比",async()=>{
+  const {api}=await load("current-check");
+  const d=await api.draft("retail");
+  await api.updateDraft(d.id,{title:d.suggestion.replace("12","120"),content:d.content.replace("18%","12%")});
+  const first=(await api.draft(d.id)).current_check;
+  assert.deepEqual(first.title_new,["120"]);
+  assert.deepEqual(first.body_new,["12%"]);
+  assert.deepEqual(first.dropped,["12","18%"]);
+  await api.approveDraft(d.id,{note:"人工确认"});
+  assert.equal((await api.draft(d.id)).status,"approved");
+  await api.updateDraft(d.id,{title:d.suggestion,content:d.content});
+  const resolved=await api.draft(d.id);
+  assert.equal(resolved.status,"draft");
+  assert.equal(resolved.current_check.revision,2);
+  assert.deepEqual(resolved.current_check.new,[]);
+  assert.deepEqual(resolved.current_check.dropped,[]);
+});
+
+test("全部样本可对照原文，精确比较季度、单位、符号和小数",async()=>{
+  const {examples}=await load("figures");
+  const {checkDraft}=await import("../src/demo/checks.js");
+  for (const {full_text:original,headline:title,copy:content} of examples) {
+    const result=checkDraft({original,title,content,edit_count:0}).current_check;
+    assert.deepEqual(result.new,[]);
+    assert.deepEqual(result.dropped,[]);
+  }
+  const original="第三季度，收入 1,234.50 million，下降 8 个百分点，净增 -3.2%。";
+  const compare=(title,content)=>checkDraft({original,title,content,edit_count:1}).current_check;
+  const same=compare("Q3 收入 12.345 亿","1. 下降 8％，净增 −3.20%。");
+  assert.deepEqual(same.new,[]);
+  assert.deepEqual(same.dropped,[]);
+  const changed=compare("第四季度 8 家店","净增 3.2%，收入 12.34500000000000001 亿。");
+  assert.deepEqual(changed.title_new,["第四季度","8"]);
+  assert.deepEqual(changed.body_new,["3.2%","12.34500000000000001 亿"]);
+});
+
 test("重复稿件由人选择继续或停止",async()=>{
   for(const decision of ["continue","stop"]){
     const {api}=await load(decision);

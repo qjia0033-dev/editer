@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Desk, { Cover } from "./Desk.jsx";
+import "./Write.css";
 import { api } from "../api.js";
 import { useApp } from "../App.jsx";
 import { Btn, Empty, Field, Panel, Pill, Seg, clip, relTime, useToast } from "../components/ui.jsx";
@@ -50,11 +51,36 @@ const fmtSec = (s) => {
 };
 const fmtUsd = (v) => (v == null ? "—" : v === 0 ? "$0" : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(2)}`);
 
-export default function Pipeline() {
+// 预览和正式流程使用相同的原文、条数及余弦阈值（editorial_graph.retrieve_style）。
+// 切换文章、修改粘贴正文或更换样本库时卸载当前预览，旧响应不再写回。
+function MatchPreview({ articleId, text, library, lang }) {
+  const [matches, setMatches] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    async function previewMatch() {
+      const article = articleId ? await api.article(articleId) : null;
+      if (!active) return;
+      const body = article ? article.full_text || article.summary || article.title : text.trim();
+      const result = await api.matchStyle({ text: body, voice_id: library || null, top_k: 3, lang });
+      if (active) setMatches(result.matched_examples.filter(sample => sample.score >= 0.18));
+    }
+    previewMatch().catch(e => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [articleId, text, library, lang]);
+  if (error) return <p role="alert">{error}</p>;
+  return <div className="rewrite-match" aria-live="polite">
+    {matches === null ? tf("正在匹配范文…", "Finding matches…")
+      : matches.length ? matches.map((x, i) => <div key={i}><b>{x.title}</b><p>{x.snippet}</p></div>)
+        : tf("没有相近的范文。可以换个风格库或导入范文。", "No close matches. Try another library or import samples.")}
+  </div>;
+}
+
+export default function Pipeline({ openSource, compose = false }) {
   const lang = useLang();
-  const { core, reload, takeHandoff } = useApp();
+  const { core, reload, takeHandoff, navigate } = useApp();
   const toast = useToast();
-  const [inQueue, setInQueue] = useState(false);
+  const [inQueue, setInQueue] = useState(compose);
   const [runs, setRuns] = useState(null);
   const [stats, setStats] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -63,9 +89,67 @@ export default function Pipeline() {
     publish: "", mode: "draft", fault: "" });
   const [styleSource, setStyleSource] = useState(null);
   const [editedInstruction, setEditedInstruction] = useState(null);
+  const [library, setLibrary] = useState("");
+  const [settings, setSettings] = useState(null);
+  const [settingsError, setSettingsError] = useState("");
+  const [settingsVersion, setSettingsVersion] = useState(0);
+  const [showMatches, setShowMatches] = useState(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const showForm = !DEMO && (inQueue || runs?.length === 0);
+
+  useEffect(() => {
+    if (!showForm) return;
+    let active = true;
+    setSettings(null);
+    setSettingsError("");
+    setShowMatches(false);
+    Promise.all([api.sources(), api.brandVoices(lang)]).then(([sources, voices]) => {
+      if (active) setSettings({
+        sources: sources.sources,
+        libraries: voices.voices.filter(v => v.id !== "__all__"),
+      });
+    }).catch(e => { if (active) setSettingsError(e.message); });
+    return () => { active = false; };
+  }, [showForm, lang, settingsVersion]);
+
+  const sourceArticle = form.source === "library" ? core.articles?.articles.find(a => a.id === form.article_id) : null;
+  const fromFeed = sourceArticle?.source && (sourceArticle.source_kind === "rss" ||
+    (sourceArticle.source_kind == null && sourceArticle.source !== "粘贴导入"));
+  const sources = fromFeed && settings ? settings.sources.filter(s => s.name === sourceArticle.source) : [];
+  const binding = sources.length === 1 ? sources[0] : null;
+  const inherit = library === "";
+  const resolvedLibrary = inherit ? binding?.style_library : library.startsWith("lib:") ? library.slice(4) : null;
+  const boundName = settings?.libraries.find(v => v.id === binding?.style_library)?.name;
+  const inheritLabel = form.source === "library" && !sourceArticle
+    ? tf("沿用所选文章的来源设置", "Use the selected story’s feed settings")
+    : sources.length ? tf("沿用来源", "Use source settings") + " · " +
+      (boundName || binding?.style_library || tf("跨库匹配", "All libraries"))
+      : tf("默认匹配全部范文", "Default (all samples)");
+  const styleError = inherit && sources.length > 1
+    ? tf("有多个同名来源，请先修改来源名称或另选风格。", "Multiple feeds share this name. Rename them or choose a style.")
+    : settings && resolvedLibrary && !settings.libraries.some(v => v.id === resolvedLibrary)
+      ? tf("找不到这个风格库，请重新选择。", "This library is unavailable. Choose another style.") : "";
+  const ready = !!settings && !styleError && (form.source === "paste"
+    ? Array.from(form.text.trim()).length >= 40 : !!sourceArticle);
+
+  function changeArticle(changes) {
+    if (changes.source === form.source) return;
+    setForm(old => ({ ...old, ...changes }));
+    setShowMatches(false);
+    // 从风格库过来时，保留首次选稿前指定的写法。换稿后重新读取该稿的来源设置。
+    if (form.source === "library" ? form.article_id : form.text.trim()) {
+      setLibrary("");
+      setStyleSource(null);
+      setEditedInstruction(null);
+    }
+  }
   const instruction = editedInstruction ?? (styleSource
     ? t("参考下述结构。稿件中的事实、数字和引语只取自本次来稿。") + "\n\n" + (lang === "en" ? styleSource.style_note_en : styleSource.style_note)
-    : "");
+    : inherit ? binding?.instruction || "" : "");
   const [faultsOn, setFaultsOn] = useState(false);
   const [busy, setBusy] = useState("");
 
@@ -88,12 +172,14 @@ export default function Pipeline() {
     if (handoff?.articleId) {
       setForm((f) => ({ ...f, article_id: handoff.articleId })); setInQueue(true);
     }
+    if (handoff?.library) setLibrary(handoff.library === "__all__" ? "all" : "lib:" + handoff.library);
     if (handoff?.styleSource) {setStyleSource(handoff.styleSource); setInQueue(true);}
   }, [takeHandoff, loadRuns]);
   useEffect(() => {
-    if (!runs?.length) return;
-    setSelectedId(id => id ?? runs.find(x => x.status.startsWith("waiting"))?.run_id ?? runs[0].run_id);
-  }, [runs]);
+    if (compose || !runs?.length) return;
+    const sourceRun = openSource && runs.find(x => x.article_id === "retail");
+    setSelectedId(id => id ?? sourceRun?.run_id ?? runs.find(x => x.status.startsWith("waiting"))?.run_id ?? runs[0].run_id);
+  }, [compose, runs, openSource]);
 
   const runStatus = run?.status;
   useEffect(() => {
@@ -135,43 +221,56 @@ export default function Pipeline() {
     setBusy(label);
     try {
       const r = await fn();
+      if (compose) {
+        await reload();
+        if (mounted.current) navigate("pipeline", { runId: r.run_id });
+        return;
+      }
       setSelectedId(r.run_id);
       setRun(r);
       setInQueue(false);
       await Promise.all([loadRuns(), reload()]);
     } catch (e) { toast(e.message, "err"); }
-    setBusy("");
+    finally { setBusy(""); }
   }
 
   const start = () => {
     const f = form.fault !== "" ? FAULTS[Number(form.fault)] : null;
-    const picked = candidates.find((a) => a.id === form.article_id);
+    if (!ready || busy) return;
     return act("start", async () => {
       let articleId = form.article_id;
       if (form.source === "paste") {
         // 粘贴来稿（新闻稿、邮件来稿）：先建成一篇已确认的文章，再走同一条流程
         const p = await api.pasteArticle({ text: form.text, title: form.title, url: "" });
         articleId = p.article.id;
-      } else if (picked && picked.status === "new") await api.confirm([picked.id]);  // 后端只接已确认的文章
+      } else if (sourceArticle.status === "new") await api.confirm([sourceArticle.id]);  // 后端只接已确认的文章
       const run = await api.startWorkflow({
         article_id: articleId, output_language: form.lang || lang,
-        ...(instruction.trim() ? { instruction: instruction.trim() } : {}),
+        // 默认值交给后端在启动时读取。显式 null 表示取消本篇的来源设置。
+        use_style: library !== "none",
+        ...(!inherit ? { style_library: resolvedLibrary } : {}),
+        ...(editedInstruction !== null || styleSource ? { instruction: instruction.trim() || null } : {}),
         ...(form.publish ? { publish_platform: form.publish, publish_mode: form.mode } : {}),
         ...(f ? { faults: { [f[0]]: f[1] } } : {}),
       });
       setForm((x) => ({ ...x, article_id: "", title: "", text: "", fault: "" }));
       setStyleSource(null);
       setEditedInstruction(null);
+      setLibrary("");
+      setShowMatches(false);
       return run;
     });
   };
 
   const selectedIndex = (runs || []).findIndex(r => r.run_id === selectedId);
-  const openRun = id => { setSelectedId(id); setInQueue(false); };
+  const openRun = id => {
+    if (compose) navigate("pipeline", { runId: id });
+    else { setSelectedId(id); setInQueue(false); }
+  };
   if (!inQueue && runs?.length) {
     if (!run || run.run_id !== selectedId) return <div className="desk-loading" role="status">{tf("正在打开来稿…","Opening story…")}</div>;
     const state = run.state || {};
-    return <Desk key={run.run_id} run={run} busy={busy} act={act} position={selectedIndex}
+    return <Desk key={run.run_id} openSource={openSource && run.article_id === "retail"} run={run} busy={busy} act={act} position={selectedIndex}
       count={runs.length} onQueue={()=>setInQueue(true)} onStep={i=>openRun(runs[i].run_id)}>
       {!DEMO && <><Graph run={run} st={state}/><Evidence st={state} metrics={run.metrics} /></>}
       <Timeline events={run.events || []}/>
@@ -179,61 +278,88 @@ export default function Pipeline() {
   }
   if (!runs && DEMO) return <div className="desk-loading" role="status">正在打开来稿…</div>;
   return (
-    <div className="desk-queue">
-      <div className="queue-heading"><h1>{tf("来稿队列","Story queue")}</h1>
-        <span>{runs?.length}</span>
-        {!DEMO && <Btn sm onClick={()=>Promise.all([loadRuns(),reload()])}>{t("刷新")}</Btn>}
+    <div className={compose ? "desk-queue write-workspace" : "desk-queue"}>
+      <div className="queue-heading">
+        <h1>{compose ? tf("改写台", "Rewrite") : tf("来稿队列", "Story queue")}</h1>
+        {!compose && <span>{runs?.length}</span>}
+        {!DEMO && <Btn sm disabled={!!busy} onClick={() => {
+          setSettingsVersion(v => v + 1);
+          return Promise.all([loadRuns(), reload()]);
+        }}>{t("刷新")}</Btn>}
       </div>
-      {!DEMO && <details className="desk-stats"><summary>{tf("流程概览","Workflow report")}</summary><StatsStrip stats={stats} /></details>}
+      {!DEMO && !compose && <details className="desk-stats"><summary>{tf("流程概览","Workflow report")}</summary><StatsStrip stats={stats} /></details>}
       <div className="queue-layout">
-          {!DEMO && <Panel title={t("开始一篇")}>
-            <div style={{ marginBottom: 12 }}>
-              <Seg value={form.source} onChange={(v) => setForm({ ...form, source: v })}
-                options={[["library", t("从文章库选")], ["paste", t("粘贴来稿")]]} />
-            </div>
+          {!DEMO && <fieldset className="rewrite-fields" aria-label={tf("改写设置", "Rewrite settings")} disabled={busy === "start"}>
+            <legend hidden={compose}>{tf("来稿与写作要求", "Story and instructions")}</legend>
+            <Seg value={form.source} onChange={source => changeArticle({ source })}
+              options={[["library", t("从文章库选")], ["paste", t("粘贴来稿")]]} />
             {form.source === "library" ? (
               <Field label={t("文章")}>
-                <select value={form.article_id} onChange={(e) => setForm({ ...form, article_id: e.target.value })}>
+                <select aria-label={t("文章")} value={form.article_id} onChange={e => changeArticle({ article_id: e.target.value })}>
                   <option value="">{candidates.length ? t("选一篇") : t("没有可用的文章")}</option>
                   {handed && <option value={handed.id}>{handed.possible_duplicate_of?.length ? "⚠ " : ""}{clip(handed.title, 70)}</option>}
-                  {candidates.map((a) => <option key={a.id} value={a.id}>{a.possible_duplicate_of?.length ? "⚠ " : ""}{clip(a.title, 70)}</option>)}
+                  {candidates.map(a => <option key={a.id} value={a.id}>{a.possible_duplicate_of?.length ? "⚠ " : ""}{clip(a.title, 70)}</option>)}
                 </select>
               </Field>
             ) : (
               <>
-                <Field label={t("标题")}><input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
-                <Field label={t("正文")} hint={t("新闻稿、邮件来稿都可以；不用再贴进公网 AI。")}>
-                  <textarea value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} style={{ minHeight: 140 }} />
+                <Field label={t("标题") + t("（选填）")}>
+                  <input type="text" aria-label={t("标题")} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
+                </Field>
+                <Field label={t("正文")} hint={tf("至少 40 个字符", "At least 40 characters")}>
+                  <textarea aria-label={t("正文")} rows={5} value={form.text} onChange={e => {
+                    setForm({ ...form, text: e.target.value });
+                    setShowMatches(false);
+                  }} />
                 </Field>
               </>
             )}
-            {styleSource && (
-              <div className="field style-instruction">
-                <label htmlFor="style-instruction">{t("写作提示")}</label>
-                <div className="style-instruction-source">{styleSource.title}</div>
-                <textarea id="style-instruction" rows={5} maxLength={2000} value={instruction}
-                  onChange={(e) => setEditedInstruction(e.target.value)} />
-                <button type="button" className="reading-action" onClick={() => { setStyleSource(null); setEditedInstruction(null); }}>
-                  {t("清除提示")}
-                </button>
-              </div>
-            )}
-            <>
+            <Field label={tf("写作风格", "Writing style")}>
+              <select aria-label={tf("写作风格", "Writing style")} value={library} disabled={!settings}
+                onChange={e => {
+                  setLibrary(e.target.value);
+                  setShowMatches(false);
+                  if (e.target.value === "none") setStyleSource(null);
+                }}>
+                <option value="">{inheritLabel}</option>
+                {settings?.libraries.map(v => <option key={v.id} value={"lib:" + v.id}>{v.name}</option>)}
+                {library.startsWith("lib:") && styleError && <option value={library} disabled>{resolvedLibrary}</option>}
+                {(sources.length > 0 || library === "all" || (form.source === "library" && !sourceArticle)) &&
+                  <option value="all">{tf("跨库匹配", "Match across all libraries")}</option>}
+                <option value="none">{tf("不参考范文", "No style samples")}</option>
+              </select>
+              {(settingsError || styleError) && <p role="alert">{settingsError || styleError}</p>}
+              {library !== "none" && <button type="button" className="reading-action" disabled={!ready}
+                aria-expanded={showMatches} onClick={() => setShowMatches(open => !open)}>
+                {showMatches ? tf("收起匹配范文", "Hide matches") : tf("查看匹配范文", "Preview matches")}
+              </button>}
+              {showMatches && ready && <MatchPreview articleId={sourceArticle?.id} text={form.text} library={resolvedLibrary} lang={lang} />}
+            </Field>
+            <div className="field style-instruction">
+              <label htmlFor="style-instruction">{tf("写作要求", "Writing instructions")}</label>
+              {styleSource && <div className="style-instruction-source">{styleSource.title}</div>}
+              <textarea id="style-instruction" rows={3} maxLength={2000} value={instruction} disabled={!settings}
+                placeholder={tf("例如，先写营收变化，再写成本。保留原文时间。", "Lead with revenue, then costs. Retain the original dates.")}
+                onChange={e => setEditedInstruction(e.target.value)} />
+              {(styleSource || editedInstruction !== null) && <button type="button" className="reading-action"
+                onClick={() => { setStyleSource(null); setEditedInstruction(null); }}>{tf("恢复默认要求", "Restore default")}</button>}
+            </div>
+            <div className="rewrite-options">
               <Field label={t("稿子语言")}>
-                <select value={form.lang || lang} onChange={(e) => setForm({ ...form, lang: e.target.value })}>
+                <select aria-label={t("稿子语言")} value={form.lang || lang} onChange={e => setForm({ ...form, lang: e.target.value })}>
                   <option value="zh">{t("中文")}</option><option value="en">{t("英文")}</option>
                 </select>
               </Field>
               <Field label={t("审核通过后")}>
-                <select value={form.publish} onChange={(e) => setForm({ ...form, publish: e.target.value })}>
+                <select aria-label={t("审核通过后")} value={form.publish} onChange={e => setForm({ ...form, publish: e.target.value })}>
                   <option value="">{t("只走到审核通过")}</option>
                   <option value="website">{t("发到 WordPress")}</option>
                 </select>
               </Field>
-            </>
+            </div>
             {form.publish && (
               <Field label={t("发布方式")}>
-                <select value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
+                <select aria-label={t("发布方式")} value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>
                   <option value="draft">{t("存成 WordPress 草稿")}</option>
                   <option value="publish">{t("直接发布")}</option>
                 </select>
@@ -241,17 +367,34 @@ export default function Pipeline() {
             )}
             {faultsOn && (
               <Field label={t("演示：制造一个故障")} hint={t("服务端开了 WORKFLOW_FAULTS，平时不会出现")}>
-                <select value={form.fault} onChange={(e) => setForm({ ...form, fault: e.target.value })}>
+                <select aria-label={t("演示：制造一个故障")} value={form.fault} onChange={e => setForm({ ...form, fault: e.target.value })}>
                   <option value="">{t("不制造故障")}</option>
                   {FAULTS.map((f, i) => <option key={i} value={i}>{t(f[2])}</option>)}
                 </select>
               </Field>
             )}
-            <Btn kind="primary" block disabled={form.source === "paste" ? form.text.trim().length < 200 : !form.article_id}
-              busy={busy === "start"} onClick={start}>{t("开始流程")}</Btn>
-          </Panel>}
+            <Btn kind="primary" block disabled={!ready || !!busy}
+              busy={busy === "start"} onClick={start}>{tf("生成初稿", "Generate draft")}</Btn>
+          </fieldset>}
 
           <div className="queue-stories">
+            {compose && <div className="write-context">
+              <div className="write-summary">
+                <p className="write-caption">{sourceArticle ? sourceArticle.source : form.source === "paste"
+                  ? t("粘贴来稿") : tf("来稿预览", "Story preview")}</p>
+                <h2>{sourceArticle?.title || (form.source === "paste"
+                  ? form.title.trim() || tf("粘贴正文后开始改写", "Paste your story to begin")
+                  : tf("先选一篇来稿", "Choose a story"))}</h2>
+                {sourceArticle && <p>{sourceArticle.summary}</p>}
+                {form.source === "paste" && form.text.trim() && <p>{clip(form.text.trim(), 320)}</p>}
+                <div className="write-links">
+                  <Btn sm onClick={() => navigate("library")}>{tf("筛选文章", "Filter stories")}</Btn>
+                  <Btn sm onClick={() => navigate("sources")}>{tf("设置来源风格", "Feed settings")}</Btn>
+                  <Btn sm onClick={() => navigate("voice")}>{tf("导入范文", "Import samples")}</Btn>
+                </div>
+              </div>
+              <h3>{tf("最近的改写", "Recent rewrites")}</h3>
+            </div>}
             {runs && runs.length ? runs.map((r, index) => (
               <button type="button" key={r.run_id} className="run-choice"
                 aria-current={selectedId===r.run_id?"true":undefined} onClick={()=>openRun(r.run_id)}>
@@ -263,7 +406,7 @@ export default function Pipeline() {
                 </span>
                 <span aria-hidden="true">→</span>
               </button>
-            )) : <Empty title={tf("还没有来稿","No stories yet")} sub={tf("从文章库选择一篇，或粘贴来稿。","Choose a story from your library or paste a new one.")} />}
+            )) : compose ? <p className="write-empty">{runs ? tf("生成初稿后，可以在这里继续审稿。", "Drafts will appear here for review.") : tf("加载中…", "Loading…")}</p> : <Empty title={tf("还没有来稿","No stories yet")} sub={tf("从文章库选择一篇，或粘贴来稿。","Choose a story from your library or paste a new one.")} />}
           </div>
         </div>
     </div>

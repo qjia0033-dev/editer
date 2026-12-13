@@ -32,7 +32,7 @@ def jobs_ingest(req: IngestReq | None = None):
 
 @router.post("/jobs/rewrite", response_model=JobOut)
 def jobs_rewrite(req: RewriteReq):
-    return state.job_manager.submit("rewrite", req.model_dump(), title="重写草稿")
+    return state.job_manager.submit("rewrite", req.model_dump(exclude_unset=True), title="重写草稿")
 
 
 @router.post("/jobs/rewrite/batch", response_model=JobOut)
@@ -40,7 +40,7 @@ def jobs_rewrite_batch(req: BatchRewriteReq):
     if not req.article_ids:
         raise HTTPException(status_code=400, detail="请选择要重写的文章")
     title = f"批量重写 {len(req.article_ids)} 篇"
-    return state.job_manager.submit("rewrite_batch", req.model_dump(), title=title)
+    return state.job_manager.submit("rewrite_batch", req.model_dump(exclude_unset=True), title=title)
 
 
 @router.get("/jobs", response_model=JobListOut)

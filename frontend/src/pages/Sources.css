@@ -1,0 +1,64 @@
+.feed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.feed-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-top: 1px solid var(--hairline);
+}
+.feed-details { min-width: 0; overflow-wrap: anywhere; }
+.feed-heading, .feed-status, .feed-actions, .feed-default,
+.feed-style-actions, .feed-style-empty {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.feed-heading strong { color: var(--ink); font-size: 15px; }
+.feed-address, .feed-status { color: var(--muted); margin-top: 3px; }
+.feed-address, .feed-default span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-status { font-size: 12px; }
+.feed-status:empty { display: none; }
+.feed-default { gap: 10px; margin-top: 8px; font-size: 13px; color: var(--text-2); }
+.feed-default span { min-width: 0; flex: 1 1 120px; }
+.feed-actions { flex: none; gap: 8px; }
+.feed-style {
+  width: min(490px, calc(100% - 24px));
+  max-width: none;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--popup-inset);
+  border: 1px solid var(--hairline);
+  border-radius: calc(var(--control-radius) + var(--popup-inset));
+  background: var(--sheet);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.feed-style::backdrop { background: rgb(22 21 20 / 33%); }
+.feed-style h2 { font: 700 25px/1.4 var(--serif); color: var(--ink); margin: 0; }
+.feed-style p { margin: 6px 0 18px; color: var(--muted); }
+.feed-style p.feed-style-name { margin: 8px 0 0; font-weight: 600; color: var(--ink); }
+.feed-style .field { margin-block: 16px; }
+.feed-style select { text-overflow: ellipsis; }
+.feed-style textarea { display: block; width: 100%; resize: vertical; }
+.feed-style .hint { text-align: right; font-variant-numeric: tabular-nums; }
+.feed-style-empty { justify-content: space-between; font-size: 13px; margin-top: 12px; }
+.feed-style .feed-style-error, .feed-list .feed-style-error { color: var(--red); margin-top: 8px; }
+.feed-style-actions { justify-content: flex-end; margin-top: 20px; gap: 8px; }
+.feed-style-actions .ghost { margin-right: auto; }
+@media (max-width: 620px) {
+  .feed-list li { display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .feed-actions .btn { flex: 1 1 auto; }
+  .feed-style-actions .btn { padding-inline: 10px; }
+  .feed-style .feed-style-actions .ghost { padding-inline: 3px; }
+}

@@ -134,21 +134,28 @@ def duplicate_gate(s: EditorialState) -> dict:
 
 
 def retrieve_style(s: EditorialState) -> dict:
-    from ..services.style import _resolve_style
+    from ..services.style import _resolve_style, require_style_library
     opts = s.get("options") or {}
+    use_style = opts.get("use_style", True)
+    library = opts.get("style_library")
+    if use_style and library is not None:
+        require_style_library(library)
     article = app_state.store.get_article(s["article_id"]) or {}
     with faults.active(s["run_id"]):
-        if faults.peek("empty_retrieval"):
+        if use_style and faults.peek("empty_retrieval"):
             ctx = {"examples": [], "status": "empty", "confidence": 0.0, "profile": {},
                    "diagnostics": {"injected": True}}
         else:
-            ctx = _resolve_style(_source_text(article), True, int(opts.get("style_top_k") or 3),
-                                 opts.get("style_library"), float(opts.get("style_min_score") or 0.18))
+            ctx = _resolve_style(_source_text(article), use_style, int(opts.get("style_top_k") or 3),
+                                 library, float(opts.get("style_min_score") or 0.18))
     examples = [{"article_id": e.get("article_id", ""), "title": e.get("title", ""), "url": e.get("url", ""),
                  "score": e.get("score")} for e in ctx.get("examples") or []]
-    style = {"status": ctx.get("status", ""), "confidence": float(ctx.get("confidence") or 0.0),
+    style = {"library": library, "status": ctx.get("status", ""), "confidence": float(ctx.get("confidence") or 0.0),
              "examples": examples, "best_score": (ctx.get("diagnostics") or {}).get("best_score")}
-    if examples:
+    if not use_style:
+        events.emit(s["run_id"], "retrieve_style", "done", "本篇不使用风格库", style,
+                    en="House style disabled for this story")
+    elif examples:
         events.emit(s["run_id"], "retrieve_style", "done",
                     f"找到 {len(examples)} 篇风格样例，置信度 {style['confidence']:.2f}", style,
                     en=f"Found {len(examples)} house-style example(s), confidence {style['confidence']:.2f}")
@@ -219,7 +226,7 @@ def generate(s: EditorialState) -> dict:
         "Rewrite this as an English business news article for small and medium business owners in Malaysia. "
         "Keep every fact, figure, name and quote from the source; add nothing that is not in the source."
         if lang == "en" else "写成一篇中文商业新闻稿，保留事实，不新增原文没有的信息。")
-    req = RewriteReq(article_id=article_id, use_style=True, instruction=instruction,
+    req = RewriteReq(article_id=article_id, use_style=opts.get("use_style", True), instruction=instruction,
                      style_top_k=int(opts.get("style_top_k") or 3),
                      style_min_score=float(opts.get("style_min_score") or 0.18),
                      style_library=opts.get("style_library"),
@@ -269,9 +276,9 @@ def validate(s: EditorialState) -> dict:
         n = len(s["duplicates"])
         flag(f"采集时标出 {n} 篇疑似重复，编辑已确认继续", f"{n} possible duplicate(s); an editor chose to continue")
     style = s.get("style") or {}
-    if not style.get("examples"):
+    if style.get("status") != "disabled" and not style.get("examples"):
         flag("没有用上风格样例，重点看语气和格式", "No house-style example was used; check tone and format")
-    elif float(style.get("confidence") or 0) < LOW_STYLE_CONFIDENCE:
+    elif style.get("examples") and float(style.get("confidence") or 0) < LOW_STYLE_CONFIDENCE:
         c = float(style["confidence"])
         flag(f"风格样例不够像（置信度 {c:.2f}）", f"House-style examples are a weak match (confidence {c:.2f})")
     if checks["dropped_numbers"]:

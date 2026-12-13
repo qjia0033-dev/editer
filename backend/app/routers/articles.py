@@ -73,7 +73,7 @@ def paste_article(req: PasteArticleReq):
         id=art_id,
         title=title,
         url=url,
-        source="粘贴导入",
+        source="粘贴导入", source_kind="paste",
         published_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         summary=_short_text(text, 300),
         full_text=text,

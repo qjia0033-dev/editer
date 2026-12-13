@@ -29,7 +29,7 @@ function BmiReadingList({ lang }) {
               <h3><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></h3>
               <div className="reading-credit">{source.byline} <span aria-hidden="true">·</span> {t("版本日期")} {source.published_at}</div>
               <p>{lang === "en" ? source.style_note_en : source.style_note}</p>
-              <button className="reading-action" type="button" onClick={() => navigate("pipeline", { styleSource: source })}>
+              <button className="reading-action" type="button" onClick={() => navigate("write", { styleSource: source })}>
                 {t("用于改写")} <span aria-hidden="true">→</span>
               </button>
             </li>
@@ -41,6 +41,7 @@ function BmiReadingList({ lang }) {
 }
 
 export default function Voice() {
+  const {navigate}=useApp();
   const toast = useToast();
   const [voices, setVoices] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -124,6 +125,7 @@ export default function Voice() {
         <div className="stack">
           {!v ? <Panel><Empty title={t("选择一个风格库")} sub={t("左侧点开，看这个库的写法画像和范文。")} /></Panel> : (
             <>
+              <Btn kind="primary" onClick={() => navigate("write", {library:v.id})}>{tf("用这个风格改写","Rewrite in this style")}</Btn>
               <Panel title={v.name} sub={v.version} right={<Pill kind={READY[v.readiness?.level] || ""}>{v.readiness?.label_zh}</Pill>}>
                 <div className="kv"><span className="k">{t("用途")}</span><span className="v">{v.purpose}</span></div>
                 <div className="kv"><span className="k">{t("样本数")}</span><span className="v">{v.sample_count}</span></div>

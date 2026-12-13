@@ -1,0 +1,53 @@
+/* 工程版的改写表单同时用于改写台和空队列。 */
+.rewrite-fields {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.rewrite-fields legend { padding: 0; margin-bottom: 16px; font-size: 16px; font-weight: 600; }
+.rewrite-fields .seg { margin-bottom: 18px; }
+.rewrite-fields .seg button { min-height: 36px; padding: 6px 16px; font-size: 14px; }
+.rewrite-fields :is(input[type=text], select, textarea) { font-size: 15px; min-height: 42px; }
+.rewrite-fields select { text-overflow: ellipsis; }
+.rewrite-fields .field > label { font-size: 14px; }
+.rewrite-fields .reading-action { display: block; margin-top: 4px; min-height: 32px; font-size: 14px; }
+.rewrite-fields .reading-action:disabled { opacity: .5; cursor: not-allowed; }
+.rewrite-fields .btn.primary { font-size: 16px; min-height: 46px; }
+.rewrite-fields p[role=alert] { margin-block: 8px; color: var(--red); }
+.rewrite-match { padding: 12px 16px; margin-top: 6px; background: var(--panel-3); font-size: 14px; line-height: 1.7; }
+.rewrite-match p { margin: 3px 0 0; color: var(--muted); }
+.rewrite-match div + div { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.write-workspace { max-width: 1260px; padding: 0; }
+.write-workspace .queue-heading h1 { margin-right: auto; }
+.write-workspace .queue-layout {
+  grid-template-columns: minmax(395px, 44%) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 72px);
+  margin-top: 28px;
+}
+.write-workspace .rewrite-options { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
+.write-workspace .queue-stories { min-width: 0; }
+.write-workspace .write-summary { overflow-wrap: anywhere; }
+.write-summary h2 { margin: 10px 0 14px; font: 700 clamp(25px, 2.35vw, 38px)/1.36 var(--serif); }
+.write-summary p { font: 17px/1.85 var(--serif); margin: 0; color: var(--text-2); white-space: pre-wrap; }
+.write-summary .write-caption, .write-empty { font: inherit; color: var(--muted); }
+.write-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.write-links .btn.sm { font-size: 14px; min-height: 36px; }
+.write-context h3 { margin: 32px 0 0; padding: 20px 0 12px; border-top: 1px solid var(--border); font-size: 16px; }
+.write-workspace .run-choice { padding: 14px 0; gap: 16px; }
+.write-workspace .queue-item b { font-size: 20px; }
+.write-workspace .queue-item span { overflow-wrap: anywhere; }
+@media (min-width: 881px) {
+  .write-workspace .queue-stories { border-left: 1px solid var(--border); padding-left: clamp(24px, 4vw, 72px); }
+}
+@media (max-width: 880px) {
+  .write-workspace .queue-layout { grid-template-columns: minmax(0, 1fr); }
+  .write-workspace .queue-stories { border-top: 1px solid var(--border); padding-top: 20px; }
+}
+@media (max-width: 520px) {
+  .rewrite-fields :is(input[type=text], select, textarea) { font-size: 16px; }
+  .write-workspace .rewrite-options { display: block; margin-bottom: 14px; }
+  .rewrite-fields .seg button { padding: 6px 12px; }
+  .write-workspace .queue-layout { margin-top: 20px; }
+}

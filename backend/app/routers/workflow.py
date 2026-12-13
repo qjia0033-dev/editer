@@ -43,10 +43,11 @@ def workflow_queue():
 @router.post("/workflow/runs", response_model=WorkflowRunOut)
 def start_workflow_run(req: WorkflowStartReq, request: Request):
     user = auth.current_user(request)
+    # 不把省略的属性序列化为 null：省略表示继承，显式 null 表示本篇清空。
+    overrides = req.model_dump(include={"style_library", "instruction"}, exclude_unset=True)
     return _call(runs.start, req.article_id, user=user.username, output_language=req.output_language,
                  publish_platform=req.publish_platform,
-                 publish_mode=req.publish_mode, style_library=req.style_library,
-                 instruction=req.instruction, fault_spec=req.faults)
+                 publish_mode=req.publish_mode, use_style=req.use_style, fault_spec=req.faults, **overrides)
 
 
 @router.get("/workflow/runs/{run_id}", response_model=WorkflowRunOut)

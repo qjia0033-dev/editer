@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import HTTPException
 
 from .. import auto_plan, brand_voice as brand_voice_mod, state
+from ..api_errors import ServiceError
 from ..models import Article
 from ..schemas.sources import SourceReq
 from ..schemas.style import BmiSourcesOut, BrandVoiceTestReq
@@ -76,10 +77,10 @@ def style_document(document_id: str):
 def ingest_style(req: SourceReq):
     """导入风格样本。RSS/Atom 会批量导入；普通网页会按单篇导入。"""
     name = (req.name or "").strip() or "style-source"
+    if name == brand_voice_mod._ALL_ID:
+        raise HTTPException(status_code=400, detail="请换一个库名，__all__ 代表全部风格库")
     try:
         source = make_source(req.url, name, req.max_results)
-        imported = state.style_store.import_feed(source)
-        mode = "feed"
     except Exception as feed_error:
         source = {"name": name, "url": req.url, "max_results": 1}
         existing = None
@@ -98,11 +99,19 @@ def ingest_style(req: SourceReq):
             try:
                 imported = state.style_store.import_page(req.url, name)
                 mode = "page"
+            except ServiceError:
+                raise
             except Exception as page_error:
                 raise HTTPException(
                     status_code=400,
                     detail=f"风格导入失败：RSS 解析失败：{feed_error}；网页正文抓取失败：{page_error}",
                 )
+    else:
+        try:
+            imported = state.style_store.import_feed(source)
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
+        mode = "feed"
 
     return {"mode": mode, "source": source, "imported": imported, "style": state.style_store.stats()}
 

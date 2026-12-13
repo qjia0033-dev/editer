@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { api, runJob } from "../api.js";
 import { useApp } from "../App.jsx";
 import { Btn, Empty, Field, Loading, Notice, Panel, Pill, Stat, clip, num, relTime, useToast } from "../components/ui.jsx";
-import { t, tf } from "../i18n.js";
+import { getLang, t, tf } from "../i18n.js";
+import "./Sources.css";
 
 const HEALTH = { healthy: ["green", "健康"], warning: ["amber", "警告"], failing: ["red", "失败"], unknown: ["", "未采集"] };
 
@@ -19,17 +20,120 @@ export default function Sources() {
   );
 }
 
+function SourceStyle({ source, onClose, onSaved, onImport }) {
+  const modal = React.useRef(null);
+  const [library, setLibrary] = useState(source.style_library || "");
+  const [instruction, setInstruction] = useState(source.instruction || "");
+  const [voices, setVoices] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const bound = !!(source.style_library || source.instruction);
+  const missing = voices && library && !voices.some(v => v.id === library);
+  const changed = library !== (source.style_library || "") || instruction.trim() !== (source.instruction || "");
+
+  useEffect(() => {
+    const dialog = modal.current;
+    dialog.showModal();
+    // 载入风格库时，避免键盘焦点落在「解除绑定」上。
+    dialog.querySelector("h2").focus();
+    return () => dialog.close();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setLoadError("");
+    api.brandVoices(getLang()).then(({ voices }) => {
+      if (active) setVoices(voices.filter(v => v.id !== "__all__"));
+    }).catch(e => { if (active) setLoadError(e.message); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  async function save(clear = false) {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const result = await api.setSourceStyle({
+        source: source.name,
+        style_library: clear ? null : library || null,
+        instruction: clear ? null : instruction.trim() || null,
+      });
+      onSaved(result.source);
+    } catch (e) {
+      setError(e.message);
+      setSaving(false);
+    }
+  }
+
+  return <dialog ref={modal} className="feed-style" aria-labelledby="feed-style-title"
+    onCancel={event => { event.preventDefault(); if (!saving) onClose(); }}>
+    <h2 id="feed-style-title" tabIndex={-1}>{tf("绑定风格", "Bind style")}</h2>
+    <p className="feed-style-name">{source.name}</p>
+    <p>{tf("此来源的来稿会沿用这些设置，改写时仍可单独调整。",
+      "New drafts from this feed use these defaults. You can change them for one story.")}</p>
+    {loadError ? <div className="feed-style-error" role="alert">
+      {loadError} <Btn sm onClick={() => setAttempt(n => n + 1)}>{tf("重试", "Retry")}</Btn>
+    </div> : !voices ? <Loading text={tf("正在读取风格库…", "Loading styles…")} /> : <>
+      <div className="field">
+        <label htmlFor="feed-style-library">{tf("默认风格库", "Default style library")}</label>
+        <select id="feed-style-library" value={library} disabled={saving || (!voices.length && !library)}
+          onChange={e => setLibrary(e.target.value)}>
+          <option value="">{voices.length ? tf("跨库匹配", "Match across libraries") : tf("未指定风格库", "No library selected")}</option>
+          {missing && <option disabled value={library}>{library} · {tf("不可用", "Unavailable")}</option>}
+          {voices.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+        </select>
+        {missing && <p className="feed-style-error" role="alert">{tf("原风格库已不可用，请重新选择。", "Select a library to replace the unavailable one.")}</p>}
+        {!voices.length && <div className="feed-style-empty">
+          <span>{tf("还没有范文，可先保存写作要求。", "No samples yet. You can still save writing instructions.")}</span>
+          <Btn sm disabled={saving} onClick={onImport}>{tf("去风格库导入", "Import samples")}</Btn>
+        </div>}
+      </div>
+      <div className="field">
+        <label htmlFor="feed-style-instruction">{tf("默认写作要求", "Default writing instructions")}</label>
+        <textarea id="feed-style-instruction" rows={4} maxLength={2000} disabled={saving}
+          placeholder={tf("例如，先写当季营收，再写同比变化。", "For example, lead with quarterly revenue, then compare it with last year.")}
+          value={instruction} onChange={e => setInstruction(e.target.value)} />
+        <div className="hint">{instruction.length} / 2000</div>
+      </div>
+    </>}
+    {error && <p className="feed-style-error" role="alert">{error}</p>}
+    <div className="feed-style-actions">
+      {bound && <Btn kind="ghost" disabled={saving} onClick={() => save(true)}
+        title={tf("清除来源的风格和默认写作要求", "Clear the default library and writing instructions")}>
+        {tf("解除绑定", "Unbind")}
+      </Btn>}
+      <Btn onClick={onClose} disabled={saving}>{t("取消")}</Btn>
+      <Btn kind="primary" busy={saving} disabled={!voices || !!missing || !changed} onClick={() => save()}>{t("保存")}</Btn>
+    </div>
+  </dialog>;
+}
+
 function Feeds() {
   const { reload, trackJob, navigate } = useApp();
   const toast = useToast();
   const [data, setData] = useState(null);
+  const [sourceError, setSourceError] = useState("");
   const [add, setAdd] = useState({ url: "", name: "" });
   const [busy, setBusy] = useState("");
   const [disc, setDisc] = useState({ q: "", results: null, busy: false });
+  const [editing, setEditing] = useState(null);
+
+  function styleSaved(source) {
+    // 清空设置时服务端会移除对应字段，只沿用旧条目的采集状态。
+    setData(prev => ({...prev, sources: prev.sources.map(row =>
+      row.name === source.name ? {...source, health: row.health} : row)}));
+    setEditing(null);
+    toast(source.style_library || source.instruction
+      ? tf("已保存来源的写作设置", "Feed defaults saved")
+      : tf("已解除绑定", "Feed defaults cleared"), "ok");
+  }
 
   const load = React.useCallback(async () => {
-    try { setData(await api.sources()); } catch (e) { toast(e.message, "err"); setData({ sources: [] }); }
-  }, [toast]);
+    setSourceError("");
+    try { setData(await api.sources()); } catch (e) { setSourceError(e.message); }
+  }, []);
   useEffect(() => { load(); }, [load]);
 
   async function ingest(name) {
@@ -64,6 +168,11 @@ function Feeds() {
     } catch (e) { setDisc((d) => ({ ...d, busy: false })); toast(e.message, "err"); }
   }
 
+  if (sourceError) return <Panel>
+    <div role="alert" className="feed-style-error">
+      {sourceError} <Btn sm onClick={load}>{tf("重试", "Retry")}</Btn>
+    </div>
+  </Panel>;
   if (!data) return <Panel><Loading /></Panel>;
   const ss = data.health_summary || {};
   const list = data.sources || [];
@@ -81,30 +190,43 @@ function Feeds() {
         <Panel title={t("订阅来源")} sub={String(list.length)} flush
           right={<Btn sm busy={busy === "all"} onClick={() => ingest(null)}>{t("全部采集")}</Btn>}>
           {list.length ? (
-            <table className="tbl">
-              <thead><tr><th>{t("来源")}</th><th className="nowrap">{t("健康")}</th><th className="nowrap">{t("最近采集")}</th><th className="nowrap">{t("失败")}</th><th /></tr></thead>
-              <tbody>
+            <ul className="feed-list">
                 {list.map((s) => {
                   const h = s.health || {};
                   const [kind, label] = HEALTH[h.status] || ["", h.status || "—"];
                   return (
-                    <tr key={s.url}>
-                      <td>
-                        <div className="ttl">{s.name || s.url}</div>
-                        <div className="meta mono">{clip(s.url, 62)}</div>
-                        {h.last_error && <div className="meta" style={{ color: "var(--red)" }}>{clip(h.last_error, 80)}</div>}
-                      </td>
-                      <td className="nowrap"><Pill kind={kind}>{HEALTH[h.status] ? t(label) : label}</Pill></td>
-                      <td className="nowrap meta">{relTime(h.last_success_at || h.last_fetch_at)}{h.last_count != null && <><br />{tf("{n} 篇", "{n} items", { n: h.last_count })}</>}</td>
-                      <td className="nowrap meta">{h.consecutive_failures || 0}</td>
-                      <td className="nowrap right"><Btn sm busy={busy === (s.name || s.url)} onClick={() => ingest(s.name || s.url)}>{t("采集")}</Btn></td>
-                    </tr>
+                    <li key={s.url}>
+                      <div className="feed-details">
+                        <div className="feed-heading">
+                          <strong>{s.name || s.url}</strong>
+                          <Pill kind={kind}>{HEALTH[h.status] ? t(label) : label}</Pill>
+                        </div>
+                        <div className="feed-address mono" title={s.url}>{s.url}</div>
+                        <div className="feed-status">
+                          {h.last_fetch_at && <span>{t("最近采集")} {relTime(h.last_fetch_at)}</span>}
+                          {h.last_count != null && <span>{tf("{n} 篇", "{n} items", { n: h.last_count })}</span>}
+                          {h.consecutive_failures > 0 && <span>{tf("连续失败 {n} 次", "{n} consecutive failures", { n: h.consecutive_failures })}</span>}
+                        </div>
+                        {h.last_error && <div className="feed-style-error">{clip(h.last_error, 80)}</div>}
+                        {(s.style_library || s.instruction) && <div className="feed-default" title={s.instruction || ""}>
+                          <strong>{s.style_library || tf("跨库匹配", "Across libraries")}</strong>
+                          {s.instruction && <span>{s.instruction}</span>}
+                        </div>}
+                      </div>
+                      <div className="feed-actions">
+                        <Btn sm disabled={!!busy} onClick={() => setEditing(s)} aria-haspopup="dialog">
+                          {tf("绑定风格", "Bind style")}
+                        </Btn>
+                        <Btn sm disabled={!!busy} busy={busy === (s.name || s.url)} onClick={() => ingest(s.name || s.url)}>{t("采集")}</Btn>
+                      </div>
+                    </li>
                   );
                 })}
-              </tbody>
-            </table>
+            </ul>
           ) : <Empty title={t("还没有来源")} sub={t("右侧添加 RSS 源，或用「发现来源」。")} />}
         </Panel>
+        {editing && <SourceStyle source={editing} onClose={() => setEditing(null)} onSaved={styleSaved}
+          onImport={() => navigate("voice")} />}
 
         <div className="stack">
           <Panel title={t("添加来源")}>

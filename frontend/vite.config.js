@@ -7,7 +7,7 @@ const demoModule = (name) => fileURLToPath(new URL("./src/demo/" + name, import.
 export default defineConfig(({mode}) => ({
   resolve: { alias: mode === "demo" ? [
     {find: /^\.{1,2}\/api\.js$/, replacement: demoModule("data.js")},
-    ...["Settings", "Sources", "Voice"].map(name => ({find: "./pages/"+name+".jsx", replacement: demoModule(name+".jsx")})),
+    ...["Settings", "Sources", "Voice", "Write"].map(name => ({find: "./pages/"+name+".jsx", replacement: demoModule(name+".jsx")})),
   ] : [] },
   plugins: [react()],
   base: "./",

@@ -14,7 +14,7 @@ from ..services import llm_call
 from ..services.articles import _article_status, _has_rewrite
 from ..services.rewrite_parse import (ARTICLE_REWRITE_KEYS, ARTICLE_STRICT_KEYS, _parse_article_rewrite_json,
                                       published_date_words)
-from ..services.style import _brand_voice_preview, _resolve_brand_voice, _resolve_style
+from ..services.style import _brand_voice_preview, _resolve_brand_voice, _resolve_style, resolve_source_style
 from ..style_store import summarize_profile
 from ..textutil import _short_text
 
@@ -670,13 +670,12 @@ def _perform_single_rewrite(req: RewriteReq, style_ctx: dict | None = None) -> d
     return {"article_id": req.article_id, "rewrite": rewrite_result, "draft": draft}
 
 
-def _rewrite_req_from_batch(req: BatchRewriteReq, article_id: str) -> RewriteReq:
-    return RewriteReq(
-        article_id=article_id,
-        instruction=req.instruction,
-        use_style=req.use_style,
-        style_top_k=req.style_top_k,
-        style_min_score=req.style_min_score,
-        style_library=req.style_library,
-        structured=req.structured,
-    )
+def resolved_rewrite_request(req: RewriteReq | BatchRewriteReq, article_id: str) -> RewriteReq:
+    """预览、直接改写和后台任务都在这里按篇选库，保留各入口原本的通用写作要求。"""
+    article = state.store.get_article(article_id) or {}
+    overrides = req.model_dump(include={"style_library", "instruction"}, exclude_unset=True)
+    options = resolve_source_style(article, use_style=req.use_style, **overrides)
+    if options["instruction"] is None:
+        options["instruction"] = type(req).model_fields["instruction"].default
+    return RewriteReq(article_id=article_id, style_top_k=req.style_top_k, style_min_score=req.style_min_score,
+                      structured=req.structured, **options)

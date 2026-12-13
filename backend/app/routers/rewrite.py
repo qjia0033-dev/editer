@@ -6,7 +6,7 @@ from .. import state
 from ..api_errors import ServiceError
 from ..schemas.rewrite import BatchRewriteReq, RewriteReq
 from ..services.articles import _article_status, _get_article_or_404, _has_rewrite
-from ..services.rewrite import (_build_brief_summary, _perform_single_rewrite, _plan_context, _rewrite_req_from_batch)
+from ..services.rewrite import (_build_brief_summary, _perform_single_rewrite, _plan_context, resolved_rewrite_request)
 from ..services.style import _brand_voice_preview, _resolve_brand_voice, _resolve_style
 from ..style_store import summarize_profile
 from ..schemas.rewrite import RewriteBatchOut, RewriteBriefOut, RewriteOut
@@ -22,6 +22,7 @@ def rewrite_brief(req: RewriteReq):
     自动识别（输出类型 + 语气库）在这里就完成，并与真正生成时共用同一套
     _plan_context，所以前端预览到的 format/tone 就是生成时实际采用的。
     """
+    req = resolved_rewrite_request(req, req.article_id)
     structured = req.structured.model_dump() if req.structured else None
     article = state.store.get_article(req.article_id)
     source_text = ""
@@ -64,6 +65,7 @@ def rewrite_brief(req: RewriteReq):
         "tone_source": plan_ctx["tone_source"],
         "tone_reason": plan_ctx["tone_reason"],
         "style_library": req.style_library,
+        "instruction": req.instruction,
         "style_top_k": req.style_top_k,
         "use_style": req.use_style,
         "style_status": style_ctx["status"],
@@ -79,7 +81,7 @@ def rewrite_brief(req: RewriteReq):
 def rewrite(req: RewriteReq):
     """对已确认文章进行重写，并保存重写结果（同步接口，保持原行为）。"""
     try:
-        return _perform_single_rewrite(req)
+        return _perform_single_rewrite(resolved_rewrite_request(req, req.article_id))
     except ServiceError as e:
         raise HTTPException(status_code=e.status_code, detail=str(e))
 
@@ -99,7 +101,7 @@ def rewrite_batch(req: BatchRewriteReq):
             skipped.append(article_id)
             continue
         try:
-            result = _perform_single_rewrite(_rewrite_req_from_batch(req, article_id))
+            result = _perform_single_rewrite(resolved_rewrite_request(req, article_id))
         except ServiceError as e:
             raise HTTPException(status_code=e.status_code, detail=str(e))
         drafts.append(result["draft"])

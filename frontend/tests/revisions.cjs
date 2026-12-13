@@ -1,10 +1,12 @@
 // 真实 React / FastAPI 界面，测试服务使用独立数据库和固定回复，不调用外部模型。
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
+const checkRewriteForm = require("./write.cjs");
 
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE });
   try {
+    await checkRewriteForm(browser, process.argv[2]);
     const [editor, reviewer] = await Promise.all([1, 2].map(() =>
       browser.newPage({ viewport: { width: 1440, height: 960 }, locale: "zh-CN" })
     ));
@@ -36,14 +38,30 @@ async function main() {
     assert.equal(candidates.length, 1);
     await button(editor, "清除智能筛选").waitFor();
     await visible(editor, ".library-preview h2", candidates[0].title);
-    await button(editor, "送到审稿台").click();
+    await button(editor, "设置改写").click();
     await editor.locator("select").first().locator("option:checked").filter({hasText: candidates[0].title}).waitFor({state:"attached"});
     assert.equal(await editor.locator("select").first().inputValue(), candidates[0].id);
     assert.deepEqual(starts, []);
-    await button(editor, "开始流程").click();
+    await button(editor, "查看匹配范文").click();
+    await visible(editor, ".rewrite-match", "没有相近的范文");
+    assert.deepEqual(starts, []);
+    const instructions = "先写门店数，再写营收变化。";
+    await editor.getByLabel("写作要求").fill(instructions);
+    const [start] = await Promise.all([
+      editor.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === "/workflow/runs"),
+      button(editor, "生成初稿").click(),
+    ]);
+    assert.equal(start.status(), 200);
+    const started = await start.json();
+    assert.equal(started.options.instruction, instructions);
+    assert.equal(started.options.output_language, "zh");
+    assert.equal(started.options.use_style, true);
+    assert.equal(started.options.style_library, null);
+    await editor.locator('.view-pipeline .desk').waitFor();
     await visible(editor, ".proof-note", "请核对稿件");
     assert.deepEqual(starts, [candidates[0].id]);
     await open(reviewer);
+    await button(reviewer, "审稿台").click();
     await visible(reviewer, ".proof-note", "请核对稿件");
     await button(reviewer, "审核通过").click();
 

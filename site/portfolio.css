@@ -331,3 +331,42 @@ blockquote { font: 600 clamp(19px,1.55vw,26px)/1.8 var(--sans); margin: 24px 0; 
   .funnel {gap:24px;}
   .funnel li+li::before {width:24px;}
 }
+
+.revision-lab {min-width:0;border-block:1px solid var(--ink);}
+.lab-head,.lab-pair h3 {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.lab-head {padding-block:12px;font-size:clamp(15px,1.18vw,20px);font-weight:550;}
+.lab-head button {color:inherit;background:none;border:0;padding:8px 0 8px 8px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px;}
+.lab-pair {display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line);}
+.lab-pair > div {padding:25px 0;}
+.lab-pair > div:first-child {padding-right:clamp(16px,2vw,35px);}
+.lab-pair > div+div {border-left:1px solid var(--line);padding-left:clamp(16px,2vw,35px);}
+.lab-pair h3 {font-size:18px;font-weight:600;flex-wrap:wrap;}
+.lab-pair small {font-weight:400;color:var(--muted);font-size:15px;}
+.lab-title {font-size:clamp(20px,1.8vw,32px);line-height:1.55;font-weight:500;margin:20px 0;font-variant-numeric:tabular-nums;}
+.lab-title span {white-space:nowrap;}
+.lab-title .changed {color:#ad3619;text-decoration:underline;text-underline-offset:.18em;}
+.lab-pair .read {font-size:16px;width:100%;padding-inline:8px;}
+#sign-copy {background:white;color:var(--ink);}
+.lab-pair button:disabled {opacity:.53;cursor:default;}
+.lab-status {padding:15px 0;min-height:calc(3.4em + 30px);font-size:17px;}
+.lab-status.blocked {font-weight:600;color:#a53318;}
+@media(max-width:1100px) { .versions .incident {grid-template-columns:1fr;gap:28px;} }
+@media(max-width:560px) {
+  .lab-head {font-size:14px;gap:4px;}
+  .lab-pair > div {padding-block:17px;}
+  .lab-pair > div:first-child {padding-right:9px;}
+  .lab-pair > div+div {padding-left:9px;}
+  .lab-pair h3 {display:grid;gap:0;font-size:16px;}
+  .lab-title {font-size:clamp(15px,4.5vw,22px);margin-block:12px;}
+  .lab-pair .read {padding-inline:0;font-size:clamp(13px,3.8vw,16px);}
+  .lab-status {font-size:16px;}
+}
+
+.cover-copy .actions {margin-top:30px;}
+.cover-figure .cover-link {box-shadow:none;border:0;}
+.cover-image {aspect-ratio:2.6;object-fit:cover;}
+.format-tabs {display:flex;align-items:center;gap:clamp(18px,2.6vw,44px);border-bottom:1px solid var(--line);padding-top:12px;}
+.format-tabs button {border:0;border-bottom:3px solid transparent;font-weight:500;color:var(--muted);padding:11px 0;background:none;font-size:clamp(16px,1.4vw,22px);}
+.format-tabs button[aria-pressed=true] {border-color:currentColor;color:var(--ink);font-weight:650;}
+.format-copy h2 {font:700 clamp(22px,2.23vw,37px)/1.35 "Songti SC","Noto Serif CJK SC",serif;margin-top:17px;text-wrap:balance;}
+@media (max-width:700px){.format-copy{min-height:4.5em;}.cover-copy .actions{margin-top:14px;}.format-tabs{padding-top:4px;}.format-tabs button{font-size:15px;}}

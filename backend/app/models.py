@@ -24,6 +24,9 @@ class Article:
     # 入库语义去重的标记：[{id, score, title_score, method}]，只提示、不丢弃（见 retrieval/dedup.py）
     possible_duplicate_of: list[dict] = field(default_factory=list)
 
+    # 旧记录仅有来源名。区分新采集、粘贴和外部搜索，防止同名稿件误用 RSS 写作要求。
+    source_kind: str | None = None
+
     def to_dict(self) -> dict:
         return asdict(self)
 

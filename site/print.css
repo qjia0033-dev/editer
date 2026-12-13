@@ -38,19 +38,17 @@ body > :not(.print-case) {display:none!important;}
 .picker img {width:1220px;left:-20px;top:-152px;}
 .headline {height:360px;}
 .headline img {width:1086px;left:-42px;top:-154px;}
-.revision strong {display:flex;align-items:center;justify-content:space-between;font-size:150px;letter-spacing:-.02em;line-height:1;font-weight:590;padding:0 40px 0 20px;}
-.revision em {font:400 80px/1 var(--sans);color:#777;}
-.revision u {text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:10px;text-decoration-color:#ba3f1a;}
-.revision .alert {width:590px;height:178px;margin:44px 0 0 18px;}
-.alert img {width:2232px;left:-558px;top:-877px;}
 .series {display:block;}
 .series .caption {display:block;font-size:25px;font-weight:530;}
 .series .values {display:flex;align-items:end;justify-content:space-between;height:300px;border-bottom:1px solid #999;}
 .series b {width:100px;text-align:center;font-size:39px;font-weight:560;line-height:1;}
 .series b::after {content:"";display:block;height:calc(var(--n) * 7px);margin-top:14px;background:#151515;}
 .series b:nth-child(-n+2)::after {background:#aaa;}
-.trial-view {height:294px;}
-.trial-view img {width:1178px;left:-70px;top:-149px;}
+
 .series .phases {display:grid;grid-template-columns:232px 364px;gap:32px;text-align:center;font-size:22px;margin-top:10px;}
 .series .phases span {border-top:2px solid #444;padding-top:7px;}
 .series .phases span:first-child {color:#666;border-color:#aaa;}
+
+.formats span {display:block;border-top:1px solid #999;padding:20px 0 28px;font-size:22px;color:#555;}
+.formats b {display:block;margin-top:9px;color:#111;font:700 36px/1.38 "Songti SC",serif;}
+.prefs img {width:100%;height:auto;display:block;}

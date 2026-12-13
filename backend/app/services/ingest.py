@@ -2,6 +2,8 @@
 from __future__ import annotations
 import logging
 import os
+import threading
+from contextlib import contextmanager
 import yaml
 from pathlib import Path
 
@@ -17,19 +19,37 @@ from ..source_health import friendly_error
 log = logging.getLogger("ingest")
 
 
+_source_lock = threading.Lock()
+
+
+@contextmanager
+def edit_sources():
+    """在一次读改写内串行处理新增来源与绑定更新，写入成功前不动当前配置。"""
+    with _source_lock:
+        current = [dict(s) for s in settings.sources]
+        yield current
+        _write_sources(current)
+
+
 def _write_sources(sources_list: list[dict]):
     config_path = Path(settings.config_path)
-    with open(config_path, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f) or {}
+    data = dict(settings.yaml)
+    expected = settings.yaml_snapshot
     data["sources"] = sources_list
     # 原子写：先写同目录临时文件再 os.replace，避免崩溃时损坏 clients.yaml。
     tmp = config_path.with_suffix(config_path.suffix + ".tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, config_path)
-    settings._yaml = None
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)
+            f.flush()
+            os.fsync(f.fileno())
+        if not config_path.is_file() or config_path.read_bytes() != expected:
+            settings._yaml = None
+            raise ServiceError("来源配置已被其他程序修改，请刷新后重新确认", 409)
+        os.replace(tmp, config_path)
+        settings._yaml = None
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def _resolve_ingest_sources(source_keys: list[str] | None) -> list[dict]:
@@ -100,6 +120,7 @@ def _perform_ingest(source_keys: list[str] | None = None, on_progress=None) -> d
 
     fresh = [a for a in deduped if not state.store.is_seen(a.id)]
     for a in fresh:
+        a.source_kind = "rss"
         enrich(a)
     possible_duplicates = flag_possible_duplicates(fresh)
     state.store.add_candidates(fresh)

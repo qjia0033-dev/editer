@@ -2,6 +2,49 @@
 from __future__ import annotations
 
 from .. import brand_voice as brand_voice_mod, state
+from ..api_errors import ServiceError
+from ..config import settings
+
+
+def source_by_name(sources: list[dict], name: str) -> dict | None:
+    """来稿的 source 字段保存完整来源名。未关联的文章不套用名称相近的规则。"""
+    matches = [source for source in sources if source.get("name") == name]
+    if len(matches) > 1:
+        raise ServiceError("RSS 来源重名，请先在配置里改为不同名称", 409)
+    return matches[0] if matches else None
+
+
+def require_style_library(library: str) -> None:
+    # __all__ 是品牌声音的聚合视图，不能当作单独的样本库。
+    if (not isinstance(library, str) or not library.strip()
+            or library == brand_voice_mod._ALL_ID or not _style_available(library)):
+        raise ServiceError("找不到指定的风格库，请先导入范文或重新选择风格库", 400)
+
+
+# 只有未指定的选项继承来源默认值；显式 None 表示取消这个默认值。
+INHERIT = object()
+
+
+def resolve_source_style(article: dict, *, use_style: bool, style_library=INHERIT, instruction=INHERIT) -> dict:
+    """按单篇请求解析来源默认值。工作流保存解析后的结果，旧接口按每篇稿件独立解析。"""
+    source = {}
+    library = style_library
+    if library is INHERIT:
+        kind, name = article.get("source_kind"), article.get("source")
+        # 新文章按导入方式区分，旧文章仅能按现有唯一来源全名匹配。
+        from_feed = kind == "rss" or (kind is None and name != "粘贴导入")
+        if use_style and from_feed and name:
+            source = source_by_name(settings.sources, name) or {}
+        library = source.get("style_library")
+    if library is not None:
+        if not use_style:
+            raise ServiceError("关闭风格匹配时不能同时指定风格库")
+        require_style_library(library)
+    if instruction is INHERIT:
+        instruction = source.get("instruction")
+    if instruction is not None and (not isinstance(instruction, str) or len(instruction) > 2000):
+        raise ServiceError("写作要求必须是 2000 字以内的文本")
+    return {"use_style": use_style, "style_library": library, "instruction": (instruction or "").strip() or None}
 
 
 def _style_available(library: str | None) -> bool:

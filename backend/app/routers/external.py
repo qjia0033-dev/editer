@@ -9,7 +9,7 @@ from ..fetch import enrich
 from ..models import Article, stable_id
 from ..schemas.external import AddFeedReq, ExternalImportReq, ExternalSearchReq, FeedSearchReq
 from ..services.articles import _existing_article_urls
-from ..services.ingest import _write_sources
+from ..services.ingest import edit_sources
 from ..services.settings import _resolve_search_key
 from ..source_discovery import FeedDiscoveryError, discover_feed_url, make_source, source_name_from_url
 from ..schemas.external import ExternalImportOut, ExternalSearchOut, FeedSearchOut
@@ -107,7 +107,7 @@ def external_import(req: ExternalImportReq):
             id=art_id,
             title=(item.title or "").strip() or url,
             url=url,
-            source=(item.source or "").strip() or "external-search",
+            source=(item.source or "").strip() or "external-search", source_kind="external",
             published_at=item.published_at,
             summary=(item.snippet or "").strip(),
         )
@@ -135,13 +135,14 @@ def external_add_feed(req: AddFeedReq):
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"来源解析失败：{e}")
 
-    current = list(settings.sources)
-    if any(item.get("url") == source["url"] for item in current):
-        raise HTTPException(status_code=400, detail="这个来源已经存在")
-    # 名称冲突时自动加后缀，避免从 feedsearch 批量加入时撞名失败。
-    if any(item.get("name") == source["name"] for item in current):
-        source["name"] = f"{source['name']}-{len(current) + 1}"
-
-    current.append(source)
-    _write_sources(current)
+    with edit_sources() as current:
+        if any(item.get("url") == source["url"] for item in current):
+            raise HTTPException(status_code=400, detail="这个来源已经存在")
+        # 批量添加时保证最终名称唯一，来源规则按完整名称查找。
+        names = {item.get("name") for item in current}
+        base, suffix = source["name"], len(current) + 1
+        while source["name"] in names:
+            source["name"] = f"{base}-{suffix}"
+            suffix += 1
+        current.append(source)
     return {"source": source, "count": len(current)}

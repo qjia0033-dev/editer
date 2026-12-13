@@ -110,6 +110,8 @@ export const api = {
   exports: () => request("/exports"),
 
   sources: () => request("/sources"),
+  setSourceStyle: (body) => request("/sources/style", {method: "PUT", body}),
+  matchStyle: (body) => request("/brand-voices/test", { method:"POST", body }),
   addSource: (body) => request("/sources", { method: "POST", body, timeoutMs: 60000 }),
   searchSources: (body) => request("/sources/search", { method: "POST", body, timeoutMs: 60000 }),
   externalSearch: (body) => request("/external/search", { method: "POST", body, timeoutMs: 60000 }),

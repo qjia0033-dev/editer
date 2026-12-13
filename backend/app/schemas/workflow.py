@@ -13,8 +13,9 @@ class WorkflowStartReq(BaseModel):
     output_language: Literal["en", "zh"] = "zh"
     publish_platform: Literal["website"] | None = None   # 审核通过后自动发到 WordPress；不填就只走到审核通过
     publish_mode: Literal["draft", "publish"] | None = None
-    style_library: str | None = None
-    instruction: str | None = Field(default=None, max_length=2000)
+    use_style: bool = Field(default=True, strict=True, description="关闭后不载入来源默认值或风格样本")
+    style_library: str | None = Field(default=None, min_length=1, description="省略时沿用来源风格，null 改用全库检索")
+    instruction: str | None = Field(default=None, max_length=2000, description="省略时沿用绑定要求，null 清空要求")
     faults: JSONDict | None = None   # 故障注入，只在 WORKFLOW_FAULTS=on 时生效，见 app/faults.py
 
 

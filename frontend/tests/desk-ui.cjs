@@ -3,7 +3,7 @@ const {chromium}=require("playwright");
 const assert=require("node:assert/strict");
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');
-const target=pathToFileURL(path.resolve(__dirname,"../dist-demo/index.html")).href;
+const target=pathToFileURL(path.resolve(__dirname,"../dist-demo/index.html")).href+"#desk";
 const near=(a,b,tolerance=1.5)=>Math.abs(a-b)<=tolerance;
 let checks=0;
 function check(value,msg){assert(value,msg);checks++}

@@ -94,3 +94,82 @@ resume.addEventListener("click", () => {
   document.getElementById("stage").textContent = complete ? "数字核对完成，等待审稿" : "暂停，等待重试";
   resume.textContent = complete ? "重新回放" : "从改写处重试";
 });
+
+// Interactive replay of the two-window test. Each window keeps its own revision.
+function mountRevisionLab() {
+  const byId = id => document.getElementById(id);
+  const source = {stores:12, growth:18};
+  const changed = {stores:120, growth:12};
+  const edit = byId("change-copy");
+  const sign = byId("sign-copy");
+  const status = byId("lab-status");
+  let latest, viewed, conflict, approved;
+
+  function fillWindow(id, draft) {
+    byId(id + "-version").textContent = "第 " + draft.version + " 版";
+    const value = (key, unit) => {
+      const span = document.createElement("span");
+      span.textContent = draft[key] + unit;
+      if (draft[key] !== source[key]) span.className = "changed";
+      return span;
+    };
+    byId(id + "-copy").replaceChildren("新开 ", value("stores", " 家店"),
+      document.createElement("br"), "营收增长 ", value("growth", "%"));
+  }
+
+  function render(message) {
+    fillWindow("written", latest);
+    fillWindow("read", viewed);
+    edit.textContent = latest.stores === source.stores ? "改成 120 家、12%" : "改回原稿";
+    edit.disabled = sign.disabled = approved;
+    sign.textContent = approved ? "已通过" : conflict ? "重新加载" : "审核通过";
+    status.classList.toggle("blocked", conflict);
+    status.textContent = message;
+  }
+
+  function reset() {
+    latest = viewed = {...source, version:1};
+    conflict = approved = false;
+    render("两个窗口都在看第 1 版。");
+  }
+
+  edit.addEventListener("click", () => {
+    const copy = latest.stores === source.stores ? changed : source;
+    latest = {...copy, version:latest.version + 1};
+    const note = copy === changed ? "120 家和 12% 在原稿里找不到。" : "已改回原稿，版本号已更新。";
+    render(note + (conflict ? "请重新加载。" : "试试从旧窗口签发。"));
+  });
+  sign.addEventListener("click", () => {
+    if (conflict) {
+      viewed = latest;
+      conflict = false;
+      render(viewed.stores !== source.stores
+        ? "读到新版了。店数和增幅都变了，试试在编辑窗口改回原稿。"
+        : "已读到最新的第 " + viewed.version + " 版，可以重新审核。");
+      return;
+    }
+    if (viewed.version !== latest.version) {
+      conflict = true;
+      render("审批被拦下。你看到的是第 " + viewed.version + " 版，稿件已更新到第 " + latest.version + " 版。");
+      return;
+    }
+    approved = true;
+    render("第 " + viewed.version + " 版已通过。" + (viewed.stores !== source.stores
+      ? "版本一致，但数字和原稿不同。编辑签发前仍要核对。" : "店数和增幅与原稿一致。"));
+  });
+  byId("restart-lab").addEventListener("click", reset);
+  reset();
+  byId("revision-lab").hidden = false;
+}
+mountRevisionLab();
+
+const formats = document.querySelectorAll(".format-tabs button");
+formats.forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".cover-link, .cover .read").forEach(link=>{
+    link.hash = button.dataset.style === "brief" ? "write" : "write/" + button.dataset.style;
+  });
+  for (const option of formats) {
+    option.setAttribute("aria-pressed",String(option===button));
+    document.getElementById(option.dataset.copy).hidden=option!==button;
+  }
+}));

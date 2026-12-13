@@ -37,7 +37,7 @@ function Download({ url, name, children }) {
 }
 
 export default function Review() {
-  const { core, reload, takeHandoff } = useApp();
+  const { core, reload, takeHandoff, dirtyReview } = useApp();
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -64,6 +64,17 @@ export default function Review() {
   },[core.drafts]);
   const [busy, setBusy] = useState(false);
   const [unsaved, setUnsaved] = useState({});
+  const hasEdits = Object.keys(unsaved).length > 0;
+  useEffect(() => {
+    if (!hasEdits) return;
+    const warn = event => {event.preventDefault(); event.returnValue = true;};
+    dirtyReview.current = true;
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      dirtyReview.current = false;
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [hasEdits, dirtyReview]);
   const stats = core.drafts || {};
   const drafts = stats.drafts || [];
   const tabs = [
@@ -251,7 +262,7 @@ function ReviewEditor({ draft, label, edit, openRun, workflowState, checking, on
             {!openRun && draft.status !== "rejected" && <Btn sm disabled={checking || controlsBlocked} onClick={() => setDialog("reject")}>{t("驳回")}</Btn>}
             {!openRun && category(draft) === "inbox" && <Btn sm kind="primary" disabled={checking || controlsBlocked} busy={busy === "submit"}
               onClick={() => act("submit", () => api.submitDraft(draft.id), t("已送审"), "pending")}>{t("送审")}</Btn>}
-            {!openRun && !approved && <Btn sm kind={category(draft) === "inbox" ? "" : "primary"} disabled={checking || controlsBlocked || (DEMO && draft.proof && draft.initial_title===draft.title)}
+            {!openRun && !approved && <Btn sm kind={category(draft) === "inbox" ? "" : "primary"} disabled={checking || controlsBlocked || (DEMO && draft.title_issue)}
               onClick={() => setDialog("approve")}>{t("通过")}</Btn>}
             {!openRun && approved && <Btn sm kind="primary" busy={busy === "publish"} disabled={checking || controlsBlocked}
               onClick={() => act("publish", () => api.publishDraft(draft.id),
@@ -278,6 +289,8 @@ function ReviewEditor({ draft, label, edit, openRun, workflowState, checking, on
           {quality.dropped_numbers?.length > 0 && <span>{tf("未写入数字", "Omitted figures")} {quality.dropped_numbers.length}</span>}
           {quality.strict_self_check_passed && <span>{t("自检通过")}</span>}
         </div>
+        {DEMO && !edit && draft.title_issue && <p className="ed-reason">{draft.proof.explanation} 请先修改标题。</p>}
+        {DEMO && !edit && revision>0 && <CurrentCheck draft={draft}/>}
         {!DEMO && !conflict && !edit && revision>0 &&
           <SavedCheck key={revision} draft={draft} onConflict={setStale}/>}
         {published ? <><h2>{title}</h2><p className="ed-body">{content}</p></> : <>
@@ -377,6 +390,7 @@ function ReviewDialog({ kind, draft, conflict, onConflict, onReload, onClose, on
       <form onSubmit={submit}>
         <h2 id="ed-dialog-title">{titles[kind]}</h2>
         <p>{draft.title}</p>
+        {DEMO && kind==="approve" && draft.current_check.new.length>0 && <CurrentCheck draft={draft}/>}
         {kind === "reject" && (
           <Field label={t("驳回原因")}>
             <textarea aria-label={t("驳回原因")} value={reason} onChange={e => setReason(e.target.value)}

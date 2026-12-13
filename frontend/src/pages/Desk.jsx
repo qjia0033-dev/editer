@@ -99,12 +99,12 @@ function Sheet({heading,close,children}) {
   </dialog>;
 }
 
-export default function Desk({run,position,count,busy,act,onStep,onQueue,children}){
+export default function Desk({run,position,count,busy,act,onStep,onQueue,openSource,children}){
   const lang=useLang(), {navigate}=useApp(), toast=useToast();
   const st=run.state || {}, draftId=run.pending?.draft_id || run.draft_id || st.draft_id;
   const [source,setSource]=useState(null), [draft,setDraft]=useState(null);
   const [loadError,setLoadError]=useState(""),[attempt,setAttempt]=useState(0);
-  const [tab,setTab]=useState("proof"), [sheet,setSheet]=useState("");
+  const [tab,setTab]=useState(openSource?"source":"proof"), [sheet,setSheet]=useState("");
   const [saving,setSaving]=useState(false), [ignored,setIgnored]=useState(false);
   const [edit,setEdit]=useState({}), [undo,setUndo]=useState(null);
   const [note,setNote]=useState(""),[score,setScore]=useState("");
@@ -120,7 +120,8 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
   const pending=run.status==="waiting_review", canEdit=pending && draft?.status==="draft";
   const asyncConflict=!DEMO && pending && !!run.pending?.revision_conflict;
   const proof=DEMO && draft?.proof;
-  const needsFix=!!(proof && draft.title===draft.initial_title);
+  const needsFix=DEMO && draft?.title_issue;
+  const warnNumbers=DEMO && draft?.current_check?.new.length>0;
   const accepted=!!(proof && draft.title===draft.suggestion);
   const lock=!!busy || saving;
   const notes=(lang==="en" && st.attention_en) || st.attention || [];
@@ -152,7 +153,15 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
       .catch(e=>{if(active)setLoadError(e.message);});
     return ()=>{active=false;};
   },[run.article_id,draftId,run.status,attempt,asyncConflict]);
-  useEffect(()=>{setTab("proof");setNote("");setScore("");setSheet("");},[run.status]);
+  useEffect(()=>{
+    setTab(openSource && pending?"source":"proof");
+    setNote("");setScore("");setSheet("");
+  },[run.status,openSource,pending]);
+  useEffect(()=>{
+    if (openSource && source && window.matchMedia("(max-width: 800px)").matches) {
+      aside.current?.scrollIntoView({block:"start"});
+    }
+  },[openSource,source]);
   useEffect(()=>{
     if(!preview)return;
     const end=e=>{if(e.key==="Escape")setPreview(false);};
@@ -196,7 +205,7 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
       setDraft(DEMO ? await api.draft(draftId) : updated);
       setUndo(undoing?null:{title:draft.title,content:draft.content});
       setSheet("");setIgnored(false);setTab("proof");if(!undoing)setHistoryOpen(true);setFresh(!undoing);
-      if (!DEMO) notesPane.current?.scrollTo(0,0);
+      notesPane.current?.scrollTo(0,0);
       await act("update",()=>api.workflowRun(run.run_id));
     } catch(e) {
       if (!DEMO && e.status===409) {setConflict(true);setDialogError("");setTab("proof");}
@@ -324,14 +333,14 @@ return <div className={"desk"+(preview?" previewing":"")}>
           {canEdit && <>
             <i/>
             <button className="outline" disabled={lock||conflict} onClick={()=>setSheet("reject")}>{tf("退回修改","Return")}</button>
-            <button className="solid" disabled={lock||conflict||needsFix} title={needsFix?"请先修改标题中的开店时间":approve} onClick={()=>DEMO?decide("approve"):setSheet("approve")}>{approve}</button>
+            <button className="solid" disabled={lock||conflict||needsFix} title={needsFix?"请先修改标题中的开店时间":approve} onClick={()=>DEMO && !warnNumbers?decide("approve"):setSheet("approve")}>{approve}</button>
           </>}
         </div>
       </>}
     </div>
     {loadError ? <div className="desk-loading">{loadError} <button onClick={()=>setAttempt(n=>n+1)}>{t("刷新")}</button></div> :
       !source || (draftId && !draft) ? <div className="desk-loading" role="status">{tf("正在加载稿件…","Loading story…")}</div> :
-    <DeskSplit preview={preview} revealOn={DEMO ? run.status : [run.status,revision,conflict,asyncConflict].join("/")}>
+    <DeskSplit preview={preview} revealOn={[run.status,revision,conflict,asyncConflict].join("/")}>
       <article className="desk-article">
         <div className="story-meta">
           {story && <>{story[0]} <span>/</span> {story[1]} <span>·</span></>}{t(source.source || "来稿")}
@@ -364,7 +373,7 @@ return <div className={"desk"+(preview?" previewing":"")}>
                   ? run.pending.question
                   : tf("草稿已被修改，请核对最新内容后再操作。", "The draft changed during review. Check the latest text before deciding again.")}</p>
               </div>}
-              {!DEMO && !conflict && draft && (edited || draft.current_check?.available===false || draft.current_check?.new?.length>0)
+              {!conflict && draft && (revision>0 || draft.current_check?.available===false || draft.current_check?.new?.length>0)
                 && <CurrentCheck draft={draft}/>}
               {actionPanel()}
               {edited && !conflict && (notes.length>0 || draft.editorial_review_notes || draft.fact_map) &&
@@ -415,6 +424,7 @@ return <div className={"desk"+(preview?" previewing":"")}>
           <label>{t("标题")}<input type="text" autoFocus required value={edit.title} onChange={e=>setEdit({...edit,title:e.target.value})}/></label>
           <label>{t("正文")}<textarea rows="9" required value={edit.content} onChange={e=>setEdit({...edit,content:e.target.value})}/></label>
         </> : <>
+          {sheet==="approve" && warnNumbers && <CurrentCheck draft={draft}/>}
           {sheet==="approve" && publish && <p>{tf("此操作会将稿件发送到 WordPress。","This sends the story to WordPress.")}</p>}
           <label>{sheet==="reject"?tf("退回原因","Reason for return"):t("备注（可选）")}<textarea autoFocus required={sheet==="reject"} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/></label>
           <label>{t("评分（可选）")}<select value={score} onChange={e=>setScore(e.target.value)}>

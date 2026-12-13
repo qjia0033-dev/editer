@@ -26,6 +26,7 @@ from langgraph.types import Command
 
 from .. import db as dbmod, faults, pricing, state as app_state
 from ..logging_setup import run_id_var
+from ..services.style import INHERIT, resolve_source_style
 from ..draft_store import RevisionConflict, check_revision
 from . import editorial_graph as eg, events
 
@@ -183,11 +184,12 @@ def _pending_interrupt(snap) -> dict | None:
 
 # ------------------------------------------------------------------ 对外
 def start(article_id: str, *, user: str = "", publish_platform: str | None = None,
-          publish_mode: str | None = None, style_library: str | None = None,
-          instruction: str | None = None, fault_spec: dict | None = None,
+          publish_mode: str | None = None, use_style: bool = True, style_library=INHERIT,
+          instruction=INHERIT, fault_spec: dict | None = None,
           output_language: str = "zh") -> dict:
     from ..services.articles import _article_status
-    if not app_state.store.get_article(article_id):
+    article = app_state.store.get_article(article_id)
+    if not article:
         raise RunError("文章不存在", 404)
     if _article_status(article_id) != "saved":
         raise RunError("先在文章库确认这篇文章，再开始流程")
@@ -202,7 +204,7 @@ def start(article_id: str, *, user: str = "", publish_platform: str | None = Non
         raise RunError("稿子语言只能是 en 或 zh")
     options = {"output_language": output_language,
                "publish_platform": publish_platform or None, "publish_mode": publish_mode or None,
-               "style_library": style_library or None, "instruction": instruction or None}
+               **resolve_source_style(article, use_style=use_style, style_library=style_library, instruction=instruction)}
     spec = faults.clean_spec(fault_spec)
     with review_ownership_lock:
         busy = db.query_one(

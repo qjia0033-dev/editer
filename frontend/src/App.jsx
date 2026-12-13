@@ -7,16 +7,18 @@ import Sources from "./pages/Sources.jsx";
 import Review from "./pages/Review.jsx";
 import Settings from "./pages/Settings.jsx";
 import Pipeline from "./pages/Pipeline.jsx";
+import Write from "./pages/Write.jsx";
 import { getLang, setLang, t, tf, useLang } from "./i18n.js";
 import { useInteractionGuard } from "./components/InteractionGuard.jsx";
 import "./shell.css";
 
 const DEMO = import.meta.env.MODE === "demo";
 const NAV = [
-  { id: "pipeline", zh: "审稿台", en: "Desk", page: Pipeline },
+  { id: "write", zh: "改写台", en: "Rewrite", page: Write },
   { id: "library", zh: "文章库", en: "Library", page: Library },
-  { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: DEMO && "从虚构的订阅源采集来稿。" },
-  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: DEMO && "查看每类报道的写法和示例。" },
+  { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: DEMO && "选择 RSS 样例，为同一来源的来稿绑定风格。" },
+  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: DEMO && "同一篇来稿，换种写法读一读。" },
+  { id: "pipeline", zh: "审稿台", en: "Desk", page: Pipeline },
   { id: "review", zh: "审核发布", en: "Review & publish", page: Review, sub: "草稿箱、待审、通过与导出", demo: DEMO && "编辑、审核并导出文件。" },
   { id: "settings", zh: "设置", en: "Settings", page: Settings, sub: "写作模型、外部搜索与用量", demo: DEMO && "演示说明与数据管理。" },
 ];
@@ -62,7 +64,7 @@ function Masthead({ view, lang, health, user, onLogout }) {
         aria-expanded={open === "nav"} onClick={() => toggle("nav")}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={open === "nav" ? "M5 5l14 14M5 19L19 5" : "M3 5h18M3 12h18M3 19h18"} /></svg>
       </button>
-      <button type="button" className="mast-home" aria-label="Newsroom AI" onClick={() => go("pipeline")}><Wordmark /></button>
+      <button type="button" className="mast-home" aria-label="Newsroom AI" onClick={() => go("write")}><Wordmark /></button>
       <nav id="desk-nav" className="desk-nav" aria-label={tf("工作台导航", "Workspace")} data-open={open === "nav"}>
         {NAV.filter(n => n.id !== "settings").map(n => (
           <button type="button" key={n.id} onClick={() => go(n.id)} aria-current={view === n.id ? "page" : undefined}>
@@ -160,10 +162,21 @@ function useCore() {
   return { core, reload };
 }
 
+function entryRoute() {
+  if (!DEMO) return location.hash === "#desk" ? "pipeline" : "write";
+  const target = location.hash.slice(1);
+  if (target === "desk") return "pipeline";
+  if (target === "write/faq" || target === "write/business") return target;
+  return ["filter","source","voice","sources","review","library"].includes(target) ? target : "write";
+}
+
 function Main({ user, onLogout }) {
   const lang = useLang();          // 订阅语言：切换时整棵树重渲染
-  const [route, setRoute] = useState(() => DEMO && location.hash === "#filter" ? "filter" : "pipeline");
-  const view = route === "filter" ? "library" : route;
+  const [route, setRoute] = useState(entryRoute);
+  const view = route.startsWith("write/") ? "write" : route === "filter" ? "library" : route === "source" ? "pipeline" : route;
+  const dirtyReview = useRef(false);
+  const canLeave = useCallback(id => id === "review" || !dirtyReview.current ||
+    window.confirm(tf("还有未保存的修改。放弃修改并离开？","Discard unsaved draft changes and leave?")), []);
   const [jobs, setJobs] = useState([]);
   const [health, setHealth] = useState(null);
   const { core, reload } = useCore();
@@ -192,22 +205,28 @@ function Main({ user, onLogout }) {
 
   useEffect(() => {
     if (!DEMO) return;
-    function followHash() {
+    function followHash(event) {
+      const next = entryRoute();
+      if (!canLeave(next)) {
+        history.replaceState(history.state, "", event.oldURL);
+        return;
+      }
       handoff.current = null;
-      setRoute(location.hash === "#filter" ? "filter" : "pipeline");
+      setRoute(next);
     }
     window.addEventListener("hashchange", followHash);
     return () => window.removeEventListener("hashchange", followHash);
-  }, []);
+  }, [canLeave]);
 
   const navigate = useCallback((id, payload) => {
+    if (!canLeave(id)) return;
     handoff.current = payload || null;
-    if (DEMO && location.hash === "#filter") history.replaceState(history.state, "", location.href.split("#")[0]);
+    if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
     setRoute(id);
-  }, []);
+  }, [canLeave]);
   const takeHandoff = useCallback(() => { const v = handoff.current; handoff.current = null; return v; }, []);
 
-  const ctx = useMemo(() => ({ core, reload, trackJob, navigate, takeHandoff }), [core, reload, trackJob, navigate, takeHandoff]);
+  const ctx = useMemo(() => ({ core, reload, trackJob, navigate, takeHandoff, dirtyReview }), [core, reload, trackJob, navigate, takeHandoff]);
   const item = NAV.find((n) => n.id === view) || NAV[0];
   const Page = item.page;
   useEffect(() => {
@@ -243,13 +262,13 @@ function Main({ user, onLogout }) {
           )}
 
           <main className="content">
-            {view !== "pipeline" && view !== "library" && (
+            {view !== "pipeline" && view !== "library" && view !== "write" && (
               <header className="section-intro">
                 <h1>{item[lang]}</h1>
                 <p>{DEMO ? item.demo : t(item.sub)}</p>
               </header>
             )}
-            <PageBoundary viewId={route}><Page key={route} filterPreset={route === "filter"} /></PageBoundary>
+            <PageBoundary viewId={route}><Page key={route} initialStyle={route.split("/")[1]} filterPreset={route === "filter"} openSource={route === "source"} /></PageBoundary>
           </main>
         </div>
       </AppCtx.Provider>

@@ -1,4 +1,6 @@
 // 演示构建专用。所有操作仅影响当前页面内存。
+import { checkDraft } from "./checks.js";
+
 export const examples = [
   {
     id:"retail", coverKey:"retail", minutes:75, source:"槟城商业通讯", title:"槟城家具商公布第三季度业绩",
@@ -115,18 +117,27 @@ function generate(r) {
   r.draft_id = e.id;
   r.state.attention = [e.hint];
   lookup(articles,e.id).has_rewrite = true;
-  drafts.unshift({id:e.id,article_id:e.id,title:e.headline,content:e.copy,source:e.source,model:"示例稿",
+  const draft = {id:e.id,article_id:e.id,edit_count:0,title:e.headline,content:e.copy,source:e.source,model:"示例稿",
     status:"draft",submitted:true,revision_history:[],updated_at:now(),quality:{estimated_char_count:e.copy.length},
-    editorial_review_notes:e.guide,original:e.full_text,suggestion:e.suggestion,initial_title:e.headline,proof:e.proof});
+    editorial_review_notes:e.guide,original:e.full_text,suggestion:e.suggestion,initial_title:e.headline,proof:e.proof};
+  if (r.preview) {
+    const {title,content,style,reference}=r.preview;
+    Object.assign(draft,{title,content,initial_title:title,editorial_review_notes:style});
+    draft.quality.estimated_char_count=content.length;
+    r.state.style={examples:reference?[{title:reference}]:[]};
+    delete r.preview;
+  }
+  drafts.unshift({...draft,...checkDraft(draft)});
   log(r,"generate","载入预设初稿");
   log(r,"validate","提交人工核对");
 }
-function start(id) {
+function start(id,preview) {
   const old = runs.find(r=>r.article_id===id);
   if(old && !["stopped","dropped"].includes(old.status)) return old;
   const e = lookup(examples,id);
   const r = {run_id:String(runs.length+1),article_id:id,options:{output_language:"zh"},created_at:now(),
     events:[],state:{article:{title:e.title,chars:e.full_text.length},duplicates:[]}};
+  if(preview) r.preview=preview;
   runs.unshift(r);
   log(r,"load_article","读取"+e.source+"的来稿");
   if (e.similar) {
@@ -141,7 +152,7 @@ function start(id) {
   return r;
 }
 function prepare(r,e) {
-  log(r,"retrieve_style","参考写法："+e.style);
+  log(r,"retrieve_style","参考写法："+(r.preview?.style || e.style));
   r.state.style={examples:[{title:e.style}]};
   if(e.timeout) {
     r.status="failed";
@@ -160,6 +171,8 @@ function revise(id,type,body={}) {
     d.title=body.title.trim();
     d.content=body.content.trim();
     d.quality.estimated_char_count=d.content.length;
+    d.edit_count++;
+    Object.assign(d,checkDraft(d));
     d.status="draft"; d.reject_reason="";
   }
   if(type==="reject") {
@@ -167,7 +180,7 @@ function revise(id,type,body={}) {
     d.reject_reason=body.reason; d.status="rejected";
   }
   if(type==="approve") {
-    if(d.suggestion && d.title === lookup(examples,id).headline) throw Error("这个标题把第三季度的开店数写成了明年的计划。请先修改标题。");
+    if(d.title_issue) throw Error("这个标题把第三季度的开店数写成了明年的计划。请先修改标题。");
     d.status="approved"; d.reject_reason=""; d.approved_at=now();
   }
   if(type==="publish") {
@@ -185,12 +198,32 @@ function revise(id,type,body={}) {
   d.updated_at=now(); d.revision_history.push({type,at:d.updated_at,score:body.score,...(type==="edit"?{from_title:before,to_title:d.title}:{})});
   r.status=d.status==="draft"?"waiting_review":d.status;
   r.current_node=d.status==="draft"?"human_review":null;
-  r.state.attention=d.suggestion && d.title!==lookup(examples,id).headline?["标题已修改，请核对时间和数字。"]:[lookup(examples,id).hint];
+  r.state.attention=d.suggestion && !d.title_issue?["标题已修改，请核对时间和数字。"]:[lookup(examples,id).hint];
   log(r,type==="publish"?"publish":"human_review",({review:"保存评分",edit:d.title===d.suggestion?"采用标题建议":d.title===d.initial_title && before!==d.title?"恢复原标题":"修改草稿",approve:"通过审核",reject:"退回："+body.reason,publish:"已生成本地下载文件"})[type],"decision");
   return copy(r);
 }
 examples.filter(e=>!e.collect).forEach(ingest);
 start("cargo"); start("fx"); start("retail");
+// Transfer the chosen preview, never an unrelated default draft, to the same review queue.
+export function submitPreview(id, {title,content}, style, reference) {
+  const article=lookup(articles,id);
+  if(article.status==="ignored") throw Error("请先在文章库重新确认这篇来稿。");
+  const current=drafts.find(d=>d.article_id===id);
+  if (current && current.status!=="draft") throw Error("稿件已处理，请在审核发布中查看。");
+  const preview={title,content,style,reference};
+  const r=start(id,preview);
+  if(r.status==="failed" || r.status==="waiting_duplicate"){
+    r.preview=preview;
+    return r.run_id;
+  }
+  if (r.status!=="waiting_review") throw Error("当前稿件无法送审。");
+  const d=lookup(drafts,id);
+  if(current) revise(id,"edit",{title,content});
+  d.editorial_review_notes=style;
+  r.state.style={examples:reference?[{title:reference}]:[]};
+  log(r,"human_review","采用写法："+style,"decision");
+  return r.run_id;
+}
 export const api = {
   coverKey:id=>lookup(examples,id).coverKey,
   filterPreset:{source:"槟城商业通讯",rewritten:"no"},

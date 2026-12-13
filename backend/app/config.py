@@ -90,12 +90,16 @@ class Settings:
         self.publish_log_path = os.getenv("PUBLISH_LOG_PATH", "data/publish_log.jsonl")
         self.trusted_clients = os.getenv("TRUSTED_CLIENTS", "").strip()
         self._yaml = None
+        self.yaml_snapshot = None
 
     @property
     def yaml(self) -> dict:
         if self._yaml is None:
-            with open(self.config_path, "r", encoding="utf-8") as f:
-                self._yaml = yaml.safe_load(f)
+            with open(self.config_path, "rb") as f:
+                snapshot = f.read()
+            parsed = yaml.safe_load(snapshot)
+            self.yaml_snapshot = snapshot
+            self._yaml = parsed
         return self._yaml
 
     @property

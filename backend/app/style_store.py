@@ -5,8 +5,10 @@ import logging
 import os
 import re
 import time
+import threading
 
 from . import embedding as emb
+from .api_errors import ServiceError
 from .fetch import enrich
 from .ingest import fetch_source
 from .models import Article, stable_id
@@ -188,6 +190,7 @@ def summarize_profile(profile: dict | None, lang: str = "zh") -> str:
 class StyleVectorStore:
     def __init__(self, path: str):
         self.path = path
+        self._write_lock = threading.Lock()
         self.documents: dict[str, dict] = {}
         self.chunks: dict[str, dict] = {}
         self.embedding_version: str = emb.EMBEDDING_VERSION
@@ -210,17 +213,24 @@ class StyleVectorStore:
         # 旧文件没有这个字段 -> 视为 legacy，触发重建。
         self.embedding_version = data.get("embedding_version", "legacy")
 
-    def _save(self):
-        self._rev += 1
+    def _save(self, documents: dict, chunks: dict):
+        """先落盘再公开这一批文档和分块，写入失败不污染库或检索缓存。"""
         os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
         tmp = f"{self.path}.tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({
-                "documents": self.documents,
-                "chunks": self.chunks,
-                "embedding_version": self.embedding_version,
-            }, f, ensure_ascii=False)
-        os.replace(tmp, self.path)  # 原子替换
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({
+                    "documents": documents,
+                    "chunks": chunks,
+                    "embedding_version": self.embedding_version,
+                }, f, ensure_ascii=False)
+            os.replace(tmp, self.path)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+        self.documents, self.chunks = documents, chunks
+        self._rev += 1
+        self.retrieval.invalidate()
 
     # ---- embedding 迁移 ----
     def _migrate_embeddings(self):
@@ -230,7 +240,7 @@ class StyleVectorStore:
         if not self.chunks:
             self.embedding_version = emb.EMBEDDING_VERSION
             if self.documents:
-                self._save()
+                self._save(self.documents, self.chunks)
             return
         log.warning("style_store.json embedding 版本 %s -> %s，开始重建向量（不动样本数据）",
                     self.embedding_version, emb.EMBEDDING_VERSION)
@@ -241,7 +251,7 @@ class StyleVectorStore:
         for (_, c), vec in zip(items, vectors):
             c["vector"] = vec.tolist()
         self.embedding_version = emb.EMBEDDING_VERSION
-        self._save()
+        self._save(self.documents, self.chunks)
         log.info("style_store.json 向量重建完成：%d 个 chunk，样本 %d 篇均保留",
                  len(items), len(self.documents))
 
@@ -357,42 +367,50 @@ class StyleVectorStore:
         return item
 
     def add_articles(self, articles: list[Article]) -> int:
-        added = 0
+        """同库重导替换此篇全部分块。跨库重名或 ID 冲突时整批停止。"""
         for article in articles:
             if not article.full_text or not article.chunks:
                 enrich(article)
-            body = article.full_text or article.summary or article.title
-            if not body.strip():
+            if not (article.full_text or article.summary or article.title).strip() or not article.chunks:
                 raise ValueError(f"风格样本没有正文：{article.url}")
 
-            self.documents[article.id] = {
-                "id": article.id,
-                "title": article.title,
-                "url": article.url,
-                "source": article.source,
-                "published_at": article.published_at,
-                "summary": article.summary,
-                "full_text": body,
-                "created_at": time.time(),
-            }
-            vectors = emb.embed_texts(article.chunks)
-            for idx, (chunk, vector) in enumerate(zip(article.chunks, vectors)):
-                self.chunks[f"{article.id}::{idx}"] = {
-                    "article_id": article.id,
-                    "text": chunk,
-                    "vector": vector.tolist(),
+        with self._write_lock:
+            documents = self.documents.copy()
+            by_url = {doc["url"]: aid for aid, doc in documents.items() if doc.get("url")}
+            updates: dict[str, list[str]] = {}
+            for article in articles:
+                # 同一 URL 通过 RSS 和网页导入时可能有不同 ID，沿用库内 ID。
+                aid = by_url.get(article.url, article.id)
+                if article.id in documents and (aid != article.id or documents[article.id]["url"] != article.url):
+                    raise ServiceError("范文编号与已有文章冲突，请检查来源", 409)
+                existing = documents.get(aid)
+                if existing and existing.get("source") != article.source:
+                    raise ServiceError(f"《{existing['title']}》已在「{existing['source']}」库，请使用原库", 409)
+                documents[aid] = {
+                    "id": aid, "title": article.title, "url": article.url, "source": article.source,
+                    "published_at": article.published_at, "summary": article.summary,
+                    "full_text": article.full_text or article.summary or article.title,
                     "created_at": time.time(),
                 }
-            added += 1
-        self._save()
-        return added
+                if article.url:
+                    by_url[article.url] = aid
+                updates[aid] = article.chunks
+
+            chunks = {key: chunk for key, chunk in self.chunks.items() if chunk["article_id"] not in updates}
+            for aid, texts in updates.items():
+                vectors = emb.embed_texts(texts)
+                for idx, (text, vector) in enumerate(zip(texts, vectors, strict=True)):
+                    chunks[f"{aid}::{idx}"] = {
+                        "article_id": aid, "text": text, "vector": vector.tolist(),
+                        "created_at": documents[aid]["created_at"],
+                    }
+            self._save(documents, chunks)
+            return len(updates)
 
     def import_feed(self, source: dict) -> int:
         articles = fetch_source(source)
         if not articles:
             raise ValueError("这个来源没有抓到文章")
-        for article in articles:
-            enrich(article)
         return self.add_articles(articles)
 
     def import_page(self, url: str, name: str) -> int:

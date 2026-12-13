@@ -24,7 +24,7 @@ class StructuredDraftReq(BaseModel):
 
 class RewriteReq(BaseModel):
     article_id: str
-    instruction: str = "写成一篇中文草稿，保留事实，不新增原文没有的信息。"
+    instruction: str | None = "写成一篇中文草稿，保留事实，不新增原文没有的信息。"
     use_style: bool = True
     style_top_k: int = 3
     style_min_score: float = 0.18
@@ -34,7 +34,7 @@ class RewriteReq(BaseModel):
 
 class BatchRewriteReq(BaseModel):
     article_ids: list[str]
-    instruction: str = "写成一篇中文商业短文草稿，保留事实，不新增原文没有的信息。"
+    instruction: str | None = "写成一篇中文商业短文草稿，保留事实，不新增原文没有的信息。"
     use_style: bool = True
     style_top_k: int = 3
     style_min_score: float = 0.18
@@ -87,6 +87,7 @@ class RewriteBatchOut(Out):
 
 
 class RewriteBriefOut(Out):
+    instruction: str
     summary: Any = None
     structured: Any = None
     auto_plan: JSONDict

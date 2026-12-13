@@ -156,16 +156,13 @@ export default function Library({filterPreset}) {
     } catch(e) {if(version===requestId.current) toast(e.message,"err");}
     finally {if(version===requestId.current) setFiltering(false);}
   }
-  async function updateArticle(kind,id,openDesk=false) {
+  async function updateArticle(kind,id) {
     setUpdating(true);
     try {
       await (kind === "confirm" ? api.confirm([id]) : api.ignore([id]));
       await reload();
-      if(openDesk) navigate("pipeline",{articleId:id});
-      else {
-        toast(kind === "confirm" ? t("已确认") : t("已忽略"), "ok");
-        setOpened(false);
-      }
+      toast(kind === "confirm" ? t("已确认") : t("已忽略"), "ok");
+      setOpened(false);
     } catch (e) { toast(e.message,"err"); }
     finally {setUpdating(false);}
   }
@@ -282,11 +279,11 @@ export default function Library({filterPreset}) {
             </div>
             <div className="library-actions">
               {!draft && a.status!=="ignored" && <Btn kind="primary" disabled={updating}
-                onClick={()=>a.status==="new" ? updateArticle("confirm",a.id,true) : navigate("pipeline",{articleId:a.id})}>
-                {DEMO ? "模拟 AI 改写这篇" : tf("送到审稿台","Send to desk")}<Icon.arrow/>
+                onClick={()=>navigate("write",{articleId:a.id})}>
+                {tf("设置改写","Set up rewrite")}<Icon.arrow/>
               </Btn>}
               {!draft && a.status!=="ignored" && <span className="library-hint">
-                {DEMO ? "只演示这篇，不调用模型" : tf("确认设置并开始流程后才会改写", "Review settings and start the workflow to rewrite")}
+                {tf("选择写作风格和内容重点", "Choose a style and focus")}
               </span>}
               {DEMO && draft && <Btn kind="primary" onClick={()=>navigate("pipeline",{articleId:a.id})}>打开审稿台</Btn>}
               {draft && <Btn onClick={()=>navigate("review",{selectedId:draft.id,tab:draft.status==="draft" ? (draft.submitted===false?"inbox":"pending") : draft.status})}>{t("查看草稿")}</Btn>}

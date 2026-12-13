@@ -6,7 +6,7 @@ from .api_errors import ServiceError
 from .schemas.rewrite import BatchRewriteReq, RewriteReq
 from .services.articles import _article_status, _has_rewrite
 from .services.ingest import _perform_ingest
-from .services.rewrite import _perform_single_rewrite, _rewrite_req_from_batch
+from .services.rewrite import _perform_single_rewrite, resolved_rewrite_request
 from .source_health import friendly_error
 
 
@@ -23,7 +23,7 @@ def _job_ingest(payload: dict, ctx) -> dict:
 def _job_rewrite(payload: dict, ctx) -> dict:
     req = RewriteReq(**payload)
     ctx.progress(0, 1, "重写中")
-    result = _perform_single_rewrite(req)
+    result = _perform_single_rewrite(resolved_rewrite_request(req, req.article_id))
     draft = result.get("draft") or {}
     rewrite = result.get("rewrite") or {}
     ctx.progress(1, 1, "完成")
@@ -60,7 +60,7 @@ def _job_rewrite_batch(payload: dict, ctx) -> dict:
             skipped.append(article_id)
             continue
         try:
-            result = _perform_single_rewrite(_rewrite_req_from_batch(req, article_id))
+            result = _perform_single_rewrite(resolved_rewrite_request(req, article_id))
             draft = result.get("draft") or {}
             drafts.append({"draft_id": draft.get("id"), "title": draft.get("title"),
                            "article_id": article_id})

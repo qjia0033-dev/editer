@@ -1,53 +1,63 @@
 # 系统架构
 
-业务背景见 [business-context.md](business-context.md)。这份文档讲代码怎么分层、一篇稿子怎么走完全程、每一步出错会怎样。
+RSS 来稿先进入文章库。编辑挑一篇，确认写作风格和要求，再生成初稿。
+
+[看来源](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources) · [试改写](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write) · [核对原文](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#source)
 
 ## 一张图
 
 ```mermaid
-flowchart LR
-    subgraph 工作台["工作台（React · frontend/）"]
-        UI1[审稿台]
-        UI2[文章库 / 新闻源 / 风格库]
-        UI3[审核发布]
-    end
-
-    subgraph 后端["后端（FastAPI · backend/app/）"]
-        AUTH[auth.py 登录 / 角色 / 审计] --> R[routers/ 接口]
-        R --> WF[agents/ LangGraph 工作流]
-        R --> S[services/ 业务逻辑]
-        WF --> S
-        S --> LLM[llm/ 模型 Provider]
-        S --> RET[retrieval/ 检索引擎]
-        S --> ST[(data/ JSON：文章 / 草稿 / 风格库)]
-        S --> PUB[publishers/website.py]
-        WF --> DB[(编辑部数据库：运行记录 / 检查点 / 审计 / 账号)]
-        AUTH --> DB
-    end
-
-    RSS[(RSS 新闻源)] --> R
-    工作台 -->|nginx 或 Vite 代理| AUTH
-    LLM --> M[(DeepSeek / Kimi / OpenAI 兼容接口)]
-    PUB --> WP[(WordPress REST API)]
+flowchart TD
+    S["RSS 订阅源"] --> A["文章库"]
+    S --> B["来源默认风格和写作要求"]
+    A --> C["编辑选稿"]
+    C --> D["确认本篇风格和要求"]
+    B --> D
+    D --> E{"疑似重复？"}
+    E -->|否| F["检索写作参考"]
+    E -->|是| G["编辑判断"]
+    G -->|继续| F
+    G -->|重复| H["结束"]
+    F --> I["生成初稿并核对数字"]
+    I --> J["人工审核"]
+    J -->|通过| K["导出或按设置发布"]
+    J -->|退回| L["修改稿件"]
 ```
 
-编辑部数据库：本机是 SQLite 文件，Docker Compose 部署时是 PostgreSQL（`backend/app/db.py`，表结构一样）。
+### 来源怎么绑定写法
+
+1. [来源管理](../../frontend/src/pages/Sources.jsx)接入 RSS。采集服务逐个来源记录成功、失败和新增篇数，先按文章编号排重，再标记相似报道。
+2. 编辑在「风格库」导入范文。在「来源管理」给订阅源绑定默认风格库和写作要求。采集和预览不触发改写。[选稿测试](../../backend/tests/test_before_rewrite.py)
+3. 编辑在「改写台」决定本篇是否沿用来源设置。比如同一来源通常写商业快讯，某一篇可以改用业绩报道的写法，要求先写当季营收。
+4. [工作流](../../backend/app/agents/editorial_graph.py)按所选库检索写作参考，把写作要求、原文和参考材料分开交给[改写服务](../../backend/app/services/rewrite.py)。数字回到原稿核对，最后由审稿人决定是否签发。
+
+| 操作 | 接口与参数 |
+| --- | --- |
+| 查看来源设置 | `GET /sources` |
+| 保存默认值 | `PUT /sources/style`，传 `source`、`style_library` 和 `instruction`。后两项都设为 `null` 可清除绑定 |
+| 沿用来源设置 | `POST /workflow/runs` 提交来稿编号。省略风格库和写作要求时继承 RSS 来源配置。粘贴和外部导入的稿件不继承 RSS 设置 |
+| 单篇更换风格 | `style_library` 指定另一个风格库。显式传 `null` 改用跨库匹配。`use_style: false` 关闭范文参考 |
+| 单篇更换要求 | `instruction` 传新要求，最多 2,000 个字符。显式传 `null` 清除本篇要求。单篇修改不写回来源 |
+
+单篇更换风格（含跨库匹配和关闭范文参考）时，不自动带入来源的默认要求。只改写作要求仍可保留来源的风格库。工作流启动时保存本篇的选择，暂停期间修改来源设置只影响后续新流程。[风格绑定测试](../../backend/tests/test_source_style.py)
+
+[来源接口](../../backend/app/routers/sources.py) · [工作流接口](../../backend/app/routers/workflow.py) · [风格检索](../../backend/app/services/style.py)
 
 ## 分层
 
-| 层 | 位置 | 管什么 |
-|---|---|---|
-| 工作台 | `frontend/src/pages/` | `Pipeline.jsx` 管理来稿队列、流程概览、选稿、粘贴和运行状态，`Desk.jsx` 展示单篇稿件、原文、核对建议、修改与撤销、预览、审核和处理记录，`Library.jsx` 看文章、开始流程，`Sources.jsx` 管新闻源，`Voice.jsx` 管风格库（House Style），`Review.jsx` 审核和导出，`Settings.jsx` 换模型、看用量。界面和初稿默认中文，可切英文 |
-| 登录和权限 | `backend/app/auth.py` | 中间件：登录、按角色放行、写审计日志 |
-| 接口 | `backend/app/routers/` | 只收参数、调业务、回结果。请求和响应都有 Pydantic 模型（`backend/app/schemas/`） |
-| 工作流 | `backend/app/agents/` | LangGraph 状态图：把各个业务步骤串起来，管重试、人工节点、断点恢复 |
-| 业务 | `backend/app/services/` | 采集、改写、审核、导出的具体逻辑 |
-| 模型 | `backend/app/llm/` | 所有模型调用的唯一入口 |
-| 检索 | `backend/app/retrieval/` | 查重和找风格样例共用的检索引擎 |
-| 存储 | `backend/app/db.py`；`vectordb.py`、`style_store.py`、`draft_store.py` 等 | 编辑部数据库；文章库、风格库、草稿库（JSON 文件） |
-| 发布 | `backend/app/publishers/website.py`、`review_gate.py` | 发到 WordPress；发布前的审核关卡和防重复 |
+| 层 | 位置 | 作用 |
+| --- | --- | --- |
+| React 工作台 | [页面](../../frontend/src/pages/) | 接入来源、导入范文、配置改写、核对初稿、签发和导出 |
+| 登录与权限 | [auth.py](../../backend/app/auth.py) | 按角色放行，记录审计日志 |
+| FastAPI 接口 | [路由](../../backend/app/routers/)和[数据结构](../../backend/app/schemas/) | 校验请求，调用业务服务，返回结果 |
+| LangGraph 工作流 | [节点与运行管理](../../backend/app/agents/) | 条件分支、重试、人工确认与断点恢复 |
+| 业务逻辑 | [服务](../../backend/app/services/) | 采集、改写、审核和导出 |
+| 检索 | [检索引擎](../../backend/app/retrieval/) | 标记重复来稿、挑选写作参考 |
+| 模型 | [模型接口](../../backend/app/llm/) | 转发模型请求，处理超时和用量记录 |
+| 存储 | [数据库](../../backend/app/db.py)与[共享对象](../../backend/app/state.py) | SQLite 或 PostgreSQL 保存工作流状态。JSON 文件保存文章、草稿和范文 |
+| 发布 | [审核检查](../../backend/app/review_gate.py)与[WordPress](../../backend/app/publishers/website.py) | 核对审核状态和既有发布记录，再发送内容 |
 
-`backend/app/main.py` 只做组装：挂中间件、挂路由、托管前端构建产物，启动时把上次没跑完的流程标成「被打断」。共享对象（各个库、任务管理器）在 `backend/app/state.py` 里，整个进程只建一次。
+[服务入口](../../backend/app/main.py)加载中间件与路由，启动时把上次未完成的运行标为「被打断」。
 
 ### 审稿台的数据来源
 
@@ -55,11 +65,11 @@ flowchart LR
 
 草稿详情和保存接口返回 `current_check`。每次保存或撤销后，服务端重新核对当前标题和正文，分开返回新增数字，合并计算遗漏项。原文不可用时返回 `available: false`。初稿检查保留在流程详情里。数值按十进制精确换算，百分数与百分点沿用同一分组，时间、单位和对象仍需人工核对。
 
-工作台保存、通过和退回时用 `expected_revision` 指明读稿时的 `edit_count`。内容改变时计数递增，撤销也算新版本。版本不同返回 HTTP 409。旧客户端省略版本时，服务端只能从收到请求开始保护异步流程，无法判断用户读稿后是否发生过修改。
+工程版在保存、通过和退回时用 `expected_revision` 指明读稿时的 `edit_count`。内容改变时计数递增，撤销也算新版本。版本不同返回 HTTP 409。旧客户端省略版本时，服务端只能从收到请求开始保护异步流程，无法判断用户读稿后是否发生过修改。
 
 审核决定经 `POST /workflow/runs/{run_id}/decision` 送入 LangGraph。写入时再核对一次版本，冲突就重新等待人工确认。发布前检查审核记录里的版本与待发布内容是否一致。版本不符需停止旧流程并重新审核。草稿库使用 JSON 文件与进程内锁，应用应使用单个服务进程。
 
-演示版经 `npm run build:demo` 单独构建。Vite 将接口模块、来源管理、风格库和设置切换到 `frontend/src/demo/`，使用页面内存中的虚构数据。家具店的标题纠错、示意图、重复报道与改写超时均为预设示例。刷新即重置。
+演示版在 `frontend` 目录运行 `npm run build:demo` 单独构建。Vite 把来源管理、风格库、改写台、设置与接口模块切换到 `frontend/src/demo/`。浏览器用[本地哈希向量](../../frontend/src/demo/StyleMatch.js)匹配范文，从[示例段落](../../frontend/src/demo/StyleBook.js)组合改写预览。页面内的绑定和修改在刷新时重置。
 
 ## 工作流（LangGraph）
 
@@ -100,19 +110,19 @@ graph TD;
 | `load_article` 读文章 | 取文章，记标题和正文长度 | `vectordb.get_article` | 文章不存在：停下等人 |
 | `check_duplicates` 查重 | 读采集时标出的疑似重复（`possible_duplicate_of`） | 标记来自 `retrieval/dedup.py` | — |
 | `duplicate_gate` 重复确认（人） | 有疑似重复才走到这里。停下问编辑：继续写还是不写了 | `interrupt()` | 选「不写了」直接结束，不花模型费用 |
-| `retrieve_style` 找风格样例 | 用原文去风格库检索范文，算置信度 | `services/style._resolve_style` | 检索为空：照常改写，审核时提示 |
-| `generate` 改写 | 调模型改写，生成草稿进审核队列。默认写中文稿，可选英文；目标篇幅是原文的 0.6–1.15 倍 | `services/rewrite._perform_single_rewrite` | 临时故障自动重试；结构校验两次都不过：停下等人。见下文 |
+| `retrieve_style` 找风格样例 | 按本篇设置检索范文，计算匹配分数 | `services/style._resolve_style` | 检索为空：照常改写，审核时提示 |
+| `generate` 改写 | 调模型改写，生成草稿进审核队列。默认写中文稿，可选英文。同语种稿件按原文长度调整目标篇幅 | `services/rewrite._perform_single_rewrite` | 临时故障自动重试。结构校验两次都不过：停下等人。见下文 |
 | `validate` 核对 | 整理审核要看的信号：疑似重复、风格样例不够像、原文数字没写进稿子、没有事实锚点 | 读草稿的质量字段 | — |
 | `human_review` 人工审核 | 等待审稿人批准或退回，将结果写入草稿库和编辑日志 | `interrupt()`、`draft_store` | — |
-| `publish` 发布 | 开始流程时选了「自动发到官网」才走到这里 | `routers/publish.publish_to_platform` | 临时故障自动重试；其他错误停下等人 |
+| `publish` 发布 | 选择「发到 WordPress」且审核通过后才进入 | `routers/publish.publish_to_platform` | 临时故障自动重试。其他错误停下等人 |
 
-所有稿子都要经过人工审核，没有自动通过这条路。`validate` 只决定审核时提示什么。
+`validate` 生成审核提示。`human_review` 等待审稿人作决定。
 
-**篇幅为什么跟着原文走**：改写指令要求保留原文每一个事实。原来用固定区间（比如 250–450 词），遇到 639 词的原文，模型要么删事实、要么超长，结构校验必然失败。2026-11-13 第一次用真实模型试跑就碰到了这种情况，所以改成按原文长度定（`editorial_graph._target_length`）。
+同语种改写时，`_target_length` 按原文的 0.6–1.15 倍计算目标区间，并为短稿设置下限。中文按字符、英文按词计数，中英互译走自动篇幅。
 
-**来稿入口**：除了文章库（新闻源采集来的），流程页还能直接粘贴来稿（新闻稿、邮件来稿），先建成一篇已确认的文章，再走同一条流程。对应 BMI 的问题：编辑把稿子贴进公网 ChatGPT。
+粘贴的新闻稿或邮件会先保存为已确认来稿，再走同一条工作流。
 
-**中英双语**：每条节点事件、审核提示、报错都同时存中文和英文（`message` / `message_en`），工作台按界面语言显示。
+节点事件用 `message` 和 `message_en` 保存中英文消息，工作台按界面语言显示。
 
 ### 文章和草稿的状态
 
@@ -137,7 +147,7 @@ graph TD;
 
 | 层 | 管什么 | 在哪 | 默认 |
 |---|---|---|---|
-| 模型 Provider | 请求没成功：限流（429）、连不上 | `llm/openai_compat.py` | 最多 3 次，退避；超时和 5xx 默认不重发，因为请求可能已经被处理并计费 |
+| 模型 Provider | 请求没成功：限流（429）、连不上 | `llm/openai_compat.py` | 最多 3 次，退避。超时和 5xx 默认不重发，因为请求可能已经被处理并计费 |
 | 改写校验 | 请求成功了，内容不合格：不是 JSON、缺字段、写成摘要、多出原文没有的数字 | `services/rewrite._rewrite_with_api` | 把原因发回模型重做 1 次 |
 | 工作流节点 | 这一步遇到临时故障：模型超时、连不上、平台暂时不可用 | LangGraph `RetryPolicy`（`generate`、`publish`） | 一共试 3 次，间隔 2 秒起翻倍（`WORKFLOW_MAX_ATTEMPTS`、`WORKFLOW_RETRY_INTERVAL`） |
 
@@ -149,17 +159,17 @@ graph TD;
 - 某一步失败：运行停在这一步。人点「从断点重试」，就从最后一个检查点接着跑，前面做完的节点不重做。
 - 人工节点用 `interrupt()` 停下，拍板后用 `Command(resume=...)` 接着跑。人工节点在 `interrupt()` 之前不做任何写操作，因为恢复时这个节点会从头再跑一遍。
 - 服务重启：启动时把 `running` 的运行标成 `interrupted`。检查点还在，点重试照样接着跑。
-- 不会重复花钱：改写前先看这篇文章有没有草稿，有就直接接着用。不会重复发布：见下文「审核关卡」。
+- 恢复改写前先查已有草稿。已生成且仍在待审的草稿直接复用，避免再次生成。
 
 ### 每次运行花了多少
 
-模型的每次调用都记下是哪次运行发起的（`run_id`，日志里也带），所以每条运行都能算出：模型调用次数、Token、模型耗时、估算费用、从开始到进审核队列的时间、自动重试次数（`runs.run_metrics`）。来稿队列中的「流程概览」（`GET /workflow/stats`）汇总所有运行：平均到审核时间、第一次输出就通过校验的比例、自动重试次数、总费用。
+`runs.run_metrics` 按 `run_id` 记录模型调用次数、Token、耗时、估算费用、送审用时和自动重试次数。`GET /workflow/stats` 提供「流程概览」。首次送审指第一份返回的初稿通过校验并进入审核队列，超时请求单独记录。
 
-费用按 `backend/app/pricing.py` 的单价估算：默认是 DeepSeek `deepseek-flash` 的高峰价（2026-11-13 从官方价格页读取；当天 `deepseek-chat` 实际由 deepseek-flash 回答）。缓存命中的输入 Token 按命中价算。非高峰时段半价，所以按这个单价算出来的是上限。价格变了改 `.env` 里的 `MODEL_PRICE_*`。
+费用按 `backend/app/pricing.py` 的单价估算：默认是 DeepSeek `deepseek-flash` 的高峰价（2026-11-13 从官方价格页读取。当天 `deepseek-chat` 实际由 deepseek-flash 回答）。缓存命中的输入 Token 按命中价算。非高峰时段半价，所以按这个单价算出来的是上限。价格变了改 `.env` 里的 `MODEL_PRICE_*`。
 
 ### 故障注入
 
-`WORKFLOW_FAULTS=on` 时，开始流程可以带 `faults` 参数，在真实代码路径上制造故障：模型超时、模型乱回、检索为空、发布失败（`backend/app/faults.py`）。审稿台的「开始一篇」区域会多出一个「演示：制造一个故障」选项。默认关闭。测试结果见 [evaluation-report.md](evaluation-report.md)。
+`WORKFLOW_FAULTS=on` 时，开始流程可以带 `faults` 参数，在真实代码路径上制造故障：模型超时、模型乱回、检索为空、发布失败（`backend/app/faults.py`）。改写台会多出一个「演示：制造一个故障」选项。默认关闭。测试结果见 [evaluation-report.md](evaluation-report.md)。
 
 ## 模型层
 
@@ -169,6 +179,8 @@ graph TD;
 - 每次调用记模型、Token 数、耗时，存进用量统计（`usage_store.py`）。
 
 ## 检索层
+
+[风格检索](../../backend/app/services/style.py)先限定风格库，再按相似程度排序。匹配分达到阈值时附上范文片段，匹配偏低时只参考库里的句长、段落节奏和语气等特征。工作流默认最多取 3 篇，阈值 0.18。没有合适的样例时会提醒编辑核对写法。
 
 查重和找风格样例用同一个引擎（`backend/app/retrieval/engine.py`），用 `RETRIEVAL_MODE` 切换：
 
@@ -181,7 +193,7 @@ graph TD;
 
 另外可以打开重排（`RERANK=on`，默认 `bge-reranker-base`）。模型只用本机已下载的，服务运行时不联网下模型。
 
-查重分两层：先按文章 id（由 guid / url 算出）精确去重；再算内容和标题相似度，像的就记进 `possible_duplicate_of`，带上分数和方法。只打标记，不丢文章，是不是重复由编辑在 `duplicate_gate` 判断。
+查重分两层：先按文章 id（由 guid / url 算出）精确去重。再算内容和标题相似度，像的就记进 `possible_duplicate_of`，带上分数和方法。只打标记，不丢文章，是不是重复由编辑在 `duplicate_gate` 判断。
 
 每次检索都会往 `data/retrieval_log.jsonl` 写一行：查询、模式、前 50 个候选和分数、最终交出去的结果。查询里的密钥先打码再写。
 
@@ -230,12 +242,12 @@ graph TD;
 `backend/app/auth.py`。`AUTH_MODE=off`（本机默认）不用登录，所有请求都当成本机管理员 `local`。`AUTH_MODE=on`（Docker Compose）时：
 
 - 除健康检查、登录相关的公开接口和前端静态文件，每个接口都要带 `Authorization: Bearer <token>`。token 由 `POST /auth/login` 换，默认 12 小时过期。
-- 三种角色，高的包含低的：`editor` 编辑、`reviewer` 审稿人（审核、发布、导出）、`admin` 管理员（设置、发布账号、账号、审计日志）。规则在 `auth.RULES` 里按路径配；流程里的审核拍板在路由里按 `decision` 判断。
+- 三种角色，高的包含低的：`editor` 编辑、`reviewer` 审稿人（审核、发布、导出）、`admin` 管理员（设置、发布账号、账号、审计日志）。规则在 `auth.RULES` 里按路径配。流程里的审核拍板在路由里按 `decision` 判断。
 - 每个写操作记一条审计：谁、什么角色、方法 + 路径、结果码、请求 ID。不记请求内容。登录成功和失败也记。
 
 ## 部署
 
-`docker-compose.yml` 起三个服务：`db`（PostgreSQL 16）→ `api`（本仓库 `Dockerfile` 的 `api` 目标，非 root 运行）→ `web`（nginx 托管工作台，找不到静态文件的请求转给 `api`）。数据库不对外开端口；工作台默认只对本机开放。详见 [deployment-guide.md](deployment-guide.md)。
+`docker-compose.yml` 起三个服务：`db`（PostgreSQL 16）→ `api`（本仓库 `Dockerfile` 的 `api` 目标，非 root 运行）→ `web`（nginx 托管工作台，找不到静态文件的请求转给 `api`）。数据库不对外开端口。工作台默认只对本机开放。详见 [deployment-guide.md](deployment-guide.md)。
 
 ## 日志和追踪
 
@@ -245,14 +257,15 @@ graph TD;
 
 ## 安全边界
 
-- 密钥只放 `backend/.env`，不进仓库、不进镜像（`.dockerignore`）、不进日志、不进任务文件。
+- 本机的模型密钥由环境变量或 `backend/.env` 提供。WordPress 账号另存于 `backend/data/publish_accounts.json`，由[账号存储模块](../../backend/app/publish_accounts.py)限制文件权限并遮挡密钥。配置、数据和备份需分开保管。
 - 本机开发环境默认只接受来自本机的请求（`security.py`）。
-- WordPress 地址只放行 https，而且必须解析到公网 IP；发请求前再查一次，不跟随跳转。
+- WordPress 地址只放行 https，而且必须解析到公网 IP。发请求前再查一次，不跟随跳转。
 - 故障注入默认关闭，开了也只影响带 `faults` 参数的那条运行。
 
-## 现在还没有的
+## 运行边界
 
-- **文章、草稿、风格库还在 JSON 文件里**：放进数据库的是工作流状态、检查点、审计和账号。多个 `api` 实例同时跑会互相覆盖 JSON 文件，现在只能跑一个实例。
-- **工作台没有账号管理页**：账号用 `python -m app.cli` 管。
-- **没有接专门的链路追踪工具**：每条运行的节点事件、模型调用、Token、耗时、费用都有记录，工作台能看，但没有接 LangSmith / Phoenix 这类工具，也没有按天的趋势图。
-- **没有做安全测试**：Prompt Injection、恶意 URL、超长文本这些还没系统地测过。
+- **单实例**。文章、草稿和风格库使用本地 JSON 文件和进程内锁。多实例部署需要先解决共享存储与并发写入。
+- **账号**。[命令行工具](../../backend/app/cli.py)管理账号。登录、审核和审计分角色执行。
+- **排查故障**。按请求编号和运行编号串起节点、模型调用和费用记录。[本机部署与排错](deployment-guide.md)
+
+[项目背景](business-context.md) · [复测数据](evaluation-report.md) · [返回项目](../../README.md)

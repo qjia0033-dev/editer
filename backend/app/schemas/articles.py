@@ -73,6 +73,7 @@ class ArticleOut(OpenOut):
     title: str | None = None
     url: str | None = None
     source: str | None = None
+    source_kind: str | None = Field(default=None, description="rss、paste 或 external，旧数据可能没有该字段")
     published_at: str | None = None
     summary: str | None = None
     status: str | None = None
