@@ -10,7 +10,9 @@ Newsroom AI 把来稿和改写后的稿件放在一起，方便编辑对照原�
 
 ## 项目背景
 
-在 Monash 的 FIT5233 课程里，我和同学为马来西亚商业媒体 Business Media International（BMI）做了这个项目。我用 Make.com 搭了原型，并向客户演示。课程结束后，我用 React、FastAPI 和 LangGraph 独立开发了现在这版工作台。
+在 Monash 的 FIT5233 项目答辩中，我向马来西亚商业媒体 Business Media International（BMI）演示了用 Make.com 搭的采编原型。客户提到，编辑还需要一个筛选器。
+
+课程结束后，我用 React、FastAPI 和 LangGraph 独立开发了现在这版工作台，在「文章库」里加了筛选器。编辑可以按来源、处理状态和是否已改写来筛选稿件。
 
 | 编辑部的问题 | 设计与验证 |
 | --- | --- |
