@@ -1,68 +1,56 @@
-/* 五页求职 PDF。用独立的印刷文案，内容不受网页当前选中状态影响。 */
-@page {
-  size:1280px 720px;
-  margin:0;
-}
-html,body { width:1280px; margin:0; padding:0; background:#fff; color:#141414; }
-body { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+/* 五页横版 PDF。正文与网页独立，图片裁切保留演示中的原始操作。 */
+@page {size:1280px 720px;margin:0;}
+html,body {width:1280px;margin:0;padding:0;background:#fff;color:#131313;}
+body {print-color-adjust:exact;-webkit-print-color-adjust:exact;}
 body > :not(.print-case) {display:none!important;}
-.print-case {display:block; font-family:"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif; counter-reset:folio;}
+.print-case {display:block;counter-reset:folio;}
 .sheet {
-  box-sizing:border-box;
-  counter-increment:folio;
-  break-before:page;
   width:1280px;
   height:720px;
-  padding:40px 60px 30px;
+  padding:46px 72px;
+  counter-increment:folio;
+  break-before:page;
   display:grid;
-  grid-template-rows:52px 1fr 32px;
-  background:white;
+  grid-template-rows:60px 1fr;
 }
 .sheet:first-child {break-before:auto;}
 .sheet header {
   display:flex;
-  align-items:flex-start;
   justify-content:space-between;
-  border-bottom:1px solid #b9b9b9;
-  font-weight:520;
+  align-items:flex-start;
+  border-bottom:1px solid #adadad;
   font-size:21px;
-  line-height:1.35;
+  line-height:1.5;
 }
-.sheet header span:first-child {font-weight:650;}
-.sheet header span:last-child {color:#464646;}
-.sheet::after {
-  content:"江倩     /     " counter(folio, decimal-leading-zero);
-  align-self:end;
-  font:500 17px/1.3 var(--sans);
-  letter-spacing:.035em;
-  white-space:pre;
-}
-.sheet.opener::after {content:"React     /     FastAPI     /     LangGraph";}
-.spread {display:grid; grid-template-columns:382px minmax(0,1fr);gap:46px;align-items:center;}
-.sheet h2 {margin:0 0 30px;font-size:59px;line-height:1.2;letter-spacing:-.045em;font-weight:680;text-wrap:balance;}
-.sheet p {font-size:26px;line-height:1.62;letter-spacing:0;text-wrap:balance;line-break:strict;}
-.sheet p+p {margin-top:14px;}
-.sheet a.jump {display:inline-block;color:inherit;font-size:22px;font-weight:600;line-height:1.45;padding-bottom:3px;border-bottom:2px solid currentColor;margin-top:38px;}
-.sheet .picture {display:block;box-shadow:0 8px 24px -16px #0003;border:1px solid #d9d8d6;}
-.sheet img {display:block; width:100%; height:auto;}
-.opener h2 {font-size:61px;margin-bottom:24px;}
-.opener p {font-size:24px;}
-.sheet .jump+.jump {margin-left:32px;}
-.opener .jump {margin-top:27px!important;}
-.sequence {display:flex;gap:60px;margin:26px 0 0; padding:0;list-style:none;}
-.sequence li {position:relative;font-size:20px;line-height:1.5;white-space:nowrap;}
-.sequence b {display:block;font-size:54px;line-height:1.1;letter-spacing:-.05em;}
-.sequence li+li::before {content:"→";position:absolute;right:100%;width:60px;text-align:center;color:#777;top:4px;font-size:30px;}
-.conflict-view {overflow:hidden;position:relative;aspect-ratio:1.46;}
-.sheet .conflict-view img {position:absolute;left:-45%;top:-46.5%;width:190%;height:auto;max-width:none;}
-.stats-spread {grid-template-columns:430px minmax(0,1fr);gap:84px;}
-.counts figcaption {font-size:30px;font-weight:650;line-height:1.3;letter-spacing:-.02em;}
-.counts p {margin-top:5px;font-size:21px;color:#555;}
-.counts ol {padding:16px 0 0;margin:20px 0 0;list-style:none;border-top:1px solid #cacaca;}
-.counts li {display:grid;grid-template-columns:150px 1fr 51px;align-items:center;gap:16px;min-height:64px;font-size:22px;}
-.counts b {font-size:34px;line-height:1.1;text-align:right;font-variant-numeric:tabular-nums;font-weight:570;}
-.counts meter {appearance:none;border:none;width:100%;height:22px;background:#eee;--tone:#151515;}
-.counts li:nth-child(-n+2) meter {--tone:#979795;}
-.counts meter::-webkit-meter-bar {border:0;border-radius:0;background:#eee;height:100%;}
-.counts meter::-webkit-meter-optimum-value {background:var(--tone);}
-.counts meter::-moz-meter-bar {background:var(--tone);}
+.sheet .wordmark {font:italic 600 31px/1 Georgia,"Times New Roman",serif;letter-spacing:-1px;}
+.wordmark sup {font:600 14px/1 Georgia,serif;vertical-align:top;margin-left:4px;letter-spacing:0;}
+.sheet:not(:first-child) header::after {content:counter(folio,decimal-leading-zero) " / 05";font-weight:500;font-variant-numeric:tabular-nums;}
+.spread {display:grid;grid-template-columns:464px 628px;gap:44px;align-items:center;}
+.sheet h2 {font-size:76px;line-height:1.18;letter-spacing:-.05em;font-weight:690;}
+.sheet p {font-size:31px;line-height:1.55;letter-spacing:0;margin-top:32px;}
+.sheet .jump {display:inline-block;font-size:24px;line-height:1.5;font-weight:570;border-bottom:2px solid;padding-bottom:4px;margin-top:48px;}
+.sheet .art {display:block;position:relative;width:628px;}
+.sheet .crop {display:block;position:relative;overflow:hidden;}
+.sheet .crop img {display:block;position:absolute;max-width:none;height:auto;}
+.shop {height:490px;}
+.shop .night {position:absolute;right:0;top:0;width:538px;height:458px;object-fit:cover;object-position:right center;}
+.shop .picker {width:198px;height:450px;top:40px;box-shadow:0 9px 32px #0002;}
+.picker img {width:1220px;left:-20px;top:-152px;}
+.headline {height:360px;}
+.headline img {width:1086px;left:-42px;top:-154px;}
+.revision strong {display:flex;align-items:center;justify-content:space-between;font-size:150px;letter-spacing:-.02em;line-height:1;font-weight:590;padding:0 40px 0 20px;}
+.revision em {font:400 80px/1 var(--sans);color:#777;}
+.revision u {text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:10px;text-decoration-color:#ba3f1a;}
+.revision .alert {width:590px;height:178px;margin:44px 0 0 18px;}
+.alert img {width:2232px;left:-558px;top:-877px;}
+.series {display:block;}
+.series .caption {display:block;font-size:25px;font-weight:530;}
+.series .values {display:flex;align-items:end;justify-content:space-between;height:300px;border-bottom:1px solid #999;}
+.series b {width:100px;text-align:center;font-size:39px;font-weight:560;line-height:1;}
+.series b::after {content:"";display:block;height:calc(var(--n) * 7px);margin-top:14px;background:#151515;}
+.series b:nth-child(-n+2)::after {background:#aaa;}
+.trial-view {height:294px;}
+.trial-view img {width:1178px;left:-70px;top:-149px;}
+.series .phases {display:grid;grid-template-columns:232px 364px;gap:32px;text-align:center;font-size:22px;margin-top:10px;}
+.series .phases span {border-top:2px solid #444;padding-top:7px;}
+.series .phases span:first-child {color:#666;border-color:#aaa;}
