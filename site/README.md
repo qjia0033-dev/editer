@@ -11,9 +11,9 @@
 | `site/dist/index.html` | `index.html` | 作品集、审稿练习、实测结果和故障回放 |
 | `frontend/dist-demo/index.html` | `demo/index.html` | 中文演示，添加 `#filter` 直接打开文章库中的筛选结果 |
 | `frontend/trial/dist/index.html` | `trial/index.html` | 在本机计时，支持下载两轮匿名记录 |
-| `docs/Newsroom-AI-Portfolio.pdf` | `Newsroom-AI.pdf` | 网页的横版打印稿 |
+| `docs/Newsroom-AI-Portfolio.pdf` | `Newsroom-AI.pdf` | 五页横版求职作品集 |
 
-三个页面均可单独离线打开。跳转线上链接需要联网。使用 Chromium 导出 PDF 时，等待页面图片加载完成，启用背景图形和 CSS 页面尺寸。网站源码和工程源码都在此仓库，[独立作品集](https://github.com/qjia0033-dev/newsroom-ai-portfolio)只部署面向访客的文件。
+三个页面均可单独离线打开。跳转线上链接需要联网。打印文案在 `site/index.html` 的 `print-case` 中，排版使用 `site/print.css`。使用 Chromium 导出 PDF 时，等待页面图片加载完成，启用背景图形和 CSS 页面尺寸。网站源码和工程源码都在此仓库，[独立作品集](https://github.com/qjia0033-dev/newsroom-ai-portfolio)只部署面向访客的文件。
 
 ## 数据与验证
 
