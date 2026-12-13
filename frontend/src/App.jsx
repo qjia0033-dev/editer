@@ -14,11 +14,11 @@ import "./shell.css";
 const DEMO = import.meta.env.MODE === "demo";
 const NAV = [
   { id: "pipeline", zh: "审稿台", en: "Desk", page: Pipeline },
-  { id: "library", zh: "文章库", en: "Library", page: Library, sub: "所有采集、搜索和粘贴进来的文章", demo: "查看或筛选样例来稿。" },
-  { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: "从虚构的订阅源采集来稿。" },
-  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: "查看每类报道的写法和示例。" },
-  { id: "review", zh: "审核发布", en: "Review & publish", page: Review, sub: "草稿箱、待审、通过与导出", demo: "编辑、审核并导出文件。" },
-  { id: "settings", zh: "设置", en: "Settings", page: Settings, sub: "写作模型、外部搜索与用量", demo: "演示说明与数据管理。" },
+  { id: "library", zh: "文章库", en: "Library", page: Library },
+  { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: DEMO && "从虚构的订阅源采集来稿。" },
+  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: DEMO && "查看每类报道的写法和示例。" },
+  { id: "review", zh: "审核发布", en: "Review & publish", page: Review, sub: "草稿箱、待审、通过与导出", demo: DEMO && "编辑、审核并导出文件。" },
+  { id: "settings", zh: "设置", en: "Settings", page: Settings, sub: "写作模型、外部搜索与用量", demo: DEMO && "演示说明与数据管理。" },
 ];
 
 function Wordmark() {
@@ -162,7 +162,8 @@ function useCore() {
 
 function Main({ user, onLogout }) {
   const lang = useLang();          // 订阅语言：切换时整棵树重渲染
-  const [view, setView] = useState("pipeline");
+  const [route, setRoute] = useState(() => DEMO && location.hash === "#filter" ? "filter" : "pipeline");
+  const view = route === "filter" ? "library" : route;
   const [jobs, setJobs] = useState([]);
   const [health, setHealth] = useState(null);
   const { core, reload } = useCore();
@@ -189,7 +190,21 @@ function Main({ user, onLogout }) {
     });
   }, []);
 
-  const navigate = useCallback((id, payload) => { handoff.current = payload || null; setView(id); }, []);
+  useEffect(() => {
+    if (!DEMO) return;
+    function followHash() {
+      handoff.current = null;
+      setRoute(location.hash === "#filter" ? "filter" : "pipeline");
+    }
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, []);
+
+  const navigate = useCallback((id, payload) => {
+    handoff.current = payload || null;
+    if (DEMO && location.hash === "#filter") history.replaceState(history.state, "", location.href.split("#")[0]);
+    setRoute(id);
+  }, []);
   const takeHandoff = useCallback(() => { const v = handoff.current; handoff.current = null; return v; }, []);
 
   const ctx = useMemo(() => ({ core, reload, trackJob, navigate, takeHandoff }), [core, reload, trackJob, navigate, takeHandoff]);
@@ -198,7 +213,7 @@ function Main({ user, onLogout }) {
   useEffect(() => {
     document.querySelector(".content")?.scrollTo(0,0);
     window.scrollTo(0,0);
-  }, [view]);
+  }, [route]);
 
   return (
     <ToastHost>
@@ -228,13 +243,13 @@ function Main({ user, onLogout }) {
           )}
 
           <main className="content">
-            {view !== "pipeline" && (
+            {view !== "pipeline" && view !== "library" && (
               <header className="section-intro">
                 <h1>{item[lang]}</h1>
                 <p>{DEMO ? item.demo : t(item.sub)}</p>
               </header>
             )}
-            <PageBoundary viewId={view}><Page key={view} /></PageBoundary>
+            <PageBoundary viewId={route}><Page key={route} filterPreset={route === "filter"} /></PageBoundary>
           </main>
         </div>
       </AppCtx.Provider>

@@ -1,11 +1,22 @@
 # 江倩的 FDE 作品集
 
-[中文版演示](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/) · [在线浏览](https://qjia0033-dev.github.io/newsroom-ai-portfolio/) · [演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
+[作品集](https://qjia0033-dev.github.io/newsroom-ai-portfolio/) · [筛选器](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter) · [选稿计时](https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/) · [审稿台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/) · [PDF](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
 
-浏览器打开 `index.html` 即可预览。运行 `npm run build` 生成独立文件 `dist/index.html`。截图、样式和交互都内嵌在网页中，审稿练习、故障回放和实验图表可离线使用。访问原刊、GitHub 介绍、演示稿与线上中文工作台需要联网。
+## 构建
 
-在 `frontend` 目录运行 `npm run build:demo`，浏览器打开 `dist-demo/index.html` 就能离线操作。演示构建只使用本页内存和预设样例，可单独将该文件部署为作品集的 `demo/index.html`。实际工作台运行 `npm run build`，保留登录、模型、采集和发布功能。
+在仓库根目录运行 `scripts/setup.sh` 安装依赖。在 `frontend` 运行 `npm run build:demo` 和 `npm run build:trial`，然后在 `site` 运行 `npm run build`。
 
-封面和审稿台的配图均为 AI 生成的示意图。编辑林悦、来稿与预设初稿均为虚构，文章库、原文对照和审稿台的截图来自本地演示版，原刊选读来自正式版。标题纠错为预设案例。互动题中的错句为演示另写，故障回放复现[模拟超时测试](../backend/tests/test_workflow.py)。[五轮实验](../docs/bmi/evaluation-report.md)使用本地工作台调用真实模型，网页展示汇总数据。
+| 构建文件 | 公开站点位置 | 内容 |
+| --- | --- | --- |
+| `site/dist/index.html` | `index.html` | 作品集、审稿练习、实测结果和故障回放 |
+| `frontend/dist-demo/index.html` | `demo/index.html` | 中文演示，添加 `#filter` 直接打开文章库中的筛选结果 |
+| `frontend/trial/dist/index.html` | `trial/index.html` | 在本机计时，支持下载两轮匿名记录 |
+| `docs/Newsroom-AI-Portfolio.pdf` | `Newsroom-AI.pdf` | 网页的横版打印稿 |
 
-独立作品集仓库只收录面向访客的成品，工程源码及历史留在本仓库。
+三个页面均可单独离线打开。跳转线上链接需要联网。使用 Chromium 导出 PDF 时，等待页面图片加载完成，启用背景图形和 CSS 页面尺寸。网站源码和工程源码都在此仓库，[独立作品集](https://github.com/qjia0033-dev/newsroom-ai-portfolio)只部署面向访客的文件。
+
+## 数据与验证
+
+来稿、演示编辑林悦与预设建议均为虚构，配图为 AI 生成。文章库和审稿台截图来自工作台演示。风格库截图取自工程版，双窗口截屏来自本地模拟测试。线上演示不对外发稿。试用页与文章库共用[筛选规则](../frontend/src/libraryFilter.js)，不会自动上传结果。
+
+[五轮实测](../docs/bmi/evaluation-report.md)在本机调用真实模型。[选稿试用方法](../docs/bmi/editor-pilot.md)只用于单独测量手动和筛选选稿，不把模型速度换算为工时。

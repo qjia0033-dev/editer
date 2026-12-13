@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b2161">
+  <meta name="theme-color" content="#ffffff">
   <meta name="author" content="江倩">
   <meta property="og:title" content="江倩的 FDE 作品集 · Newsroom AI">
-  <meta property="og:description" content="体验一次新闻审稿，查看五轮真实模型实测与故障恢复回放。">
+  <meta property="og:description" content="按来源筛选来稿，查看五轮改写实测和双窗口审稿记录。">
   <meta property="og:image" content="https://qjia0033-dev.github.io/newsroom-ai-portfolio/preview.png">
   <meta property="og:url" content="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">
   <meta name="description" content="江倩的 FDE 作品集。跟随一位财经编辑审一篇来稿，看看 BMI 编辑部工作台怎样帮助核对数字、确认来源并签发。">
@@ -20,29 +20,37 @@
   <a class="skip" href="#main">跳到正文</a>
   <header class="mast wrap">
     <a class="brand" href="#cover"><i aria-hidden="true">JQ</i><span>江倩 <small> / FDE Portfolio</small></span></a>
-    <nav aria-label="作品集目录"><a href="#brief">编辑的难处</a><a href="#workspace">工作台</a><a href="#results">测试结果</a><a href="#delivery">我的工作</a><a href="https://github.com/qjia0033-dev/newsroom-ai-portfolio">GitHub ↗</a></nav>
+    <nav aria-label="作品集目录"><a href="#workspace">工作台</a><a href="#results">实测记录</a><a href="#trial">计时试用</a><a href="#delivery">项目背景</a><a href="https://github.com/qjia0033-dev/editer">源码 ↗</a></nav>
     <span class="print-only">MONASH UNIVERSITY　 /　 2026</span>
   </header>
   <main id="main">
     <section class="cover wrap" aria-labelledby="title">
       <div class="cover-grid">
         <div class="cover-copy">
-          <p class="kicker">马来西亚 BMI 编辑部工作台</p>
+          <p class="kicker">江倩　 /　 马来西亚 BMI 编辑部工作台</p>
           <h1 id="title">Newsroom AI</h1>
-          <p class="intro">“槟城家具商明年再开 12 家店。”<br>这个标题能发吗？</p>
-          <div class="actions"><a class="read" href="#exercise">打开来稿 ↓</a><a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/">体验中文工作台 ↗</a><a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">演示稿 ↗</a></div>
-          <p class="print-only byline">江倩　 /　 FDE 作品集　 /　 2026</p>
+          <p class="intro">我在答辩时用 Make.com 演示了采编流程。客户提到，编辑还需要一个筛选器。</p>
+          <p class="intro">后来我把它加进了文章库。选一家媒体，再选「未改写」，就能看到还有哪些来稿可以写。</p>
+          <div class="actions"><a class="read" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">试用筛选器 ↗</a><a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/">打开审稿台 ↗</a><a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">下载 PDF</a></div>
+          <p class="print-only byline"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">试用筛选器 ↗</a>　 /　 <a href="https://github.com/qjia0033-dev/editer">查看源码 ↗</a></p>
         </div>
         <figure class="cover-figure">
-          <img width="1774" height="887" class="cover-image" src="public/portfolio/night.jpg" fetchpriority="high" alt="夜幕下的槟城家具店，AI 生成的情境图">
-          <figcaption>虚构人物与来稿　 /　 AI 生成场景图</figcaption>
+          <a class="cover-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter" aria-label="打开已按来源和改写状态筛选的文章库">
+            <img class="cover-image" src="public/portfolio/newsroom-filter.jpg" width="1440" height="900" fetchpriority="high" alt="文章库已筛出来自槟城商业通讯、尚未改写的来稿">
+          </a>
+          <figcaption><span>文章库　/　槟城商业通讯 · 未改写</span><span>虚构来稿 · 示意图由 AI 生成</span></figcaption>
         </figure>
       </div>
+      <nav class="highlights" aria-label="项目实测与试用">
+        <a href="#results"><strong>五轮改写测试 <span>↓</span></strong>同一组 30 篇稿件，一次改写就送审的篇数依次为 25、25、30、30、29。</a>
+        <a href="#versions"><strong>两个窗口审同一篇稿 <span>↓</span></strong>一人改了标题，另一人在旧窗口点通过。服务器拦下了这次审批。</a>
+        <a href="#trial"><strong>选稿计时 <span>↓</span></strong>一轮逐篇找，一轮可用筛选器。看看自己花了多久，有没有漏选。</a>
+      </nav>
     </section>
     <section class="exercise section wrap" id="exercise" aria-labelledby="exercise-title">
       <div class="section-line"><span lang="en">01　来稿</span><span>槟城　 /　 零售业</span></div>
       <div class="exercise-grid">
-        <div><h2 id="exercise-title">哪一句能写进新闻？</h2><p>读读来稿，替财经编辑林悦挑一句有依据的话。</p>
+        <div><h2 id="exercise-title">选好稿，先核对这一句</h2><p>读读来稿，替财经编辑林悦挑一句有依据的话。</p>
           <blockquote>第三季度，家具商新开 12 家店，营收同比增长 18%，原材料成本上涨 9%。管理层表示，明年计划继续扩张。</blockquote><a class="text-link" href="#brief">跟林悦一起核稿 ↓</a>
         </div>
         <div class="proof">
@@ -58,12 +66,12 @@
 
     <section id="brief" class="brief section">
       <div class="wrap">
-        <div class="section-line"><span>02　编辑的难处</span><span>商业媒体 Business Media International</span></div>
+        <div class="section-line"><span><span class="screen-number">02　</span>编辑的难处</span><span>商业媒体 Business Media International</span></div>
         <div class="brief-grid">
-          <figure class="editor-photo"><img src="public/portfolio/editor.jpg" width="1122" height="1402" alt="虚构编辑林悦在电脑旁核对纸质来稿，AI 生成情境图"><figcaption>林悦核对来稿　/　虚构场景</figcaption></figure>
+          <figure class="editor-photo"><img src="public/portfolio/editor.jpg" width="1122" height="1402" alt="虚构编辑林悦在电脑旁核对纸质来稿，AI 生成情境图"><figcaption>虚构人物与来稿　/　AI 生成场景图</figcaption></figure>
           <div class="brief-body">
-            <h2>一个标题，<br>要翻几处资料？</h2>
-            <p>林悦先翻旧稿，再对照来稿，最后回到审稿表，告诉同事“12 家”这个数字是从哪儿来的。</p>
+            <h2>核对一个标题，<br>她得打开三个窗口</h2>
+            <p>财经编辑林悦读到一行标题，“槟城家具商明年再开 12 家店”。她先翻旧稿，再对照来稿，最后回到审稿表，告诉同事“12 家”这个数字是从哪儿来的。</p>
             <p>我为马来西亚商业媒体 BMI 做原型时，AI 已经能把初稿写进表格。可编辑要核对一句话，还是得在几个窗口间来回切换。</p>
             <p>课后，我把原文、初稿和审核意见放进同一个工作台。</p>
           </div>
@@ -80,8 +88,8 @@
         </div>
         <div class="plates">
           <figure id="workflow" class="plate">
-            <div class="frame"><img src="public/portfolio/newsroom-library.jpg" alt="工作台文章库选中了槟城家具商的扩店消息。" width="1586" height="992"></div>
-            <figcaption><div><span>01 / 04</span><h3>查旧稿</h3><p>林悦先从文章库打开来稿。遇到相似报道，工作台会把旧稿列出来，让她判断这次有没有新消息。</p><p>我在测试里见过两天的汇率简讯被当成重复报道。句式很像，报道的却是两天的行情。直接删掉就会漏稿。</p></div><button class="enlarge" type="button" aria-label="放大查旧稿截图" hidden>放大查看</button></figcaption>
+            <div class="frame"><img src="public/portfolio/newsroom-library.jpg" alt="文章库中的槟城家具商业绩来稿。" width="1440" height="900"></div>
+            <figcaption><div><span>01 / 04</span><h3>查旧稿</h3><p>林悦先从文章库打开来稿。遇到相似报道，工作台会把旧稿列出来，让她判断这次有没有新消息。</p><p>相邻两天的汇率简讯写法很像，直接删掉就会漏稿。<a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">打开文章库试试筛选</a>。</p></div><button class="enlarge" type="button" aria-label="放大查旧稿截图" hidden>放大查看</button></figcaption>
           </figure>
           <figure id="style" class="plate">
             <div class="frame"><img src="public/portfolio/newsroom-style.jpg" alt="风格库中的六篇 SME Magazine 原刊与中英文阅读笔记。" width="1440" height="970"></div>
@@ -111,15 +119,15 @@
       </div>
     </section>
     <section class="results section wrap" id="results" aria-labelledby="results-title">
-      <div class="section-line"><span lang="en">05　测试中的意外</span><span>真实模型实测 · 2026.11.13</span></div>
+      <div class="section-line"><span lang="en"><span class="screen-number">05　</span>测试中的意外</span><span>真实模型实测 · 2026.11.13</span></div>
       <div class="results-grid">
-        <div class="results-intro"><p class="kicker">真实模型 DeepSeek　 /　 本地工作台</p><h2 id="results-title">日期写对了，<br>为什么还要重写？</h2>
+        <div class="results-intro"><p class="kicker">真实模型 DeepSeek　 /　 本地工作台</p><h2 id="results-title">五篇稿件被退回，<br>问题出在日期上</h2>
           <p>换成真实的英文财经稿后，系统退回了 5 篇日期写对的稿子。</p>
-          <p>我查了退回记录。AI 读到了发布日期，核对程序却只看正文。我把发布日期也加了进去。</p>
-          <p>接下来，28 篇没写日期的稿子收到了漏写提醒。我让程序只在写了日期时核对。下一轮，提醒降到了 1 篇。</p>
+          <p>我查了退回记录。AI 读到了发布日期，核对程序却只看正文。我让核对程序也读这个字段。</p>
+          <p>第三轮有 28 篇收到漏写提醒。我改成写了日期才核对，没写不算漏。第四轮只剩 1 篇，复测有 2 篇。</p>
         </div>
         <div class="results-data">
-          <figure class="chart"><figcaption>每轮 30 篇中，只调用一次改写模型就进入审核的篇数</figcaption>
+          <figure class="chart"><figcaption>每轮 30 篇，一次改写成功就进入人工审核的篇数</figcaption>
             <div class="rounds">
               <button type="button" aria-pressed="false" aria-label="第 1 轮，首次通过 25 篇" data-p50="7.0" data-p95="14.6" data-info="第 1 轮每篇估算 0.00308 美元，1 篇收到漏写提示。5 篇需要再次改写。"><span>01　初测</span><meter min="0" max="30" value="25">25</meter><b>25</b></button>
               <button type="button" aria-pressed="false" aria-label="第 2 轮，首次通过 25 篇" data-p50="8.0" data-p95="20.2" data-info="第 2 轮每篇估算 0.00215 美元，1 篇收到漏写提示。5 篇因日期被退回，另有一次模型请求超时。"><span>02　记录原因</span><meter min="0" max="30" value="25">25</meter><b>25</b></button>
@@ -132,12 +140,25 @@
           <div class="measurement" aria-live="polite"><div class="metrics"><div><span class="value"><b id="p50">6.5</b><small> 秒</small></span><p>送审耗时中位数</p></div><div><span class="value"><b id="p95">9.0</b><small> 秒</small></span><p>送审耗时的第 95 百分位</p></div></div><p id="info"></p></div>
         </div>
       </div>
-      <details class="methods" open><summary>实验条件与局限</summary><div><p>每轮处理 30 篇英文财经稿，3 路并发。第四轮输入缓存命中率为 95.4%，模型费用估算每篇 0.0018 美元。第一轮缓存命中率为 30.9%，每篇约 0.0031 美元。</p><p>计时到进入人工审核为止。五轮各 30 篇都完成送审，不能据此推算事实准确率或节省的工时。查重和风格检索的人工标注尚未完成。</p></div></details>
+      <details class="methods" open><summary>实验条件与局限</summary><div><p>每轮处理 30 篇英文财经稿，3 路并发，五轮用同一组稿件。第四轮输入缓存命中率为 95.4%，模型费用估算每篇 0.0018 美元。第一轮缓存命中率为 30.9%，每篇约 0.0031 美元。</p><p>计时到进入人工审核为止。五轮各 30 篇都完成送审，不能据此推算事实准确率或节省的工时。查重和风格检索的人工标注尚未完成。<a href="https://github.com/qjia0033-dev/editer/tree/main/evaluation/results">查看各轮原始汇总 ↗</a></p></div></details>
+    </section>
+    <section id="versions" class="versions wrap section" aria-labelledby="versions-title">
+      <div class="section-line"><span><span class="screen-number">06　</span>双窗口审稿</span><span>本地联调 · 模拟来稿与模型回复</span></div>
+      <div class="incident">
+        <div>
+          <h2 id="versions-title">他看过的标题里，<br>写的是 12 家</h2>
+          <p>我在两个浏览器窗口打开同一篇稿子。审稿人已经点开了审批框，我在另一个窗口把 12 家改成 120 家，保存。</p>
+          <p>旧窗口仍然显示 12 家。直接签发，就会放行审稿人没读过的 120 家。</p>
+          <p>现在，提交时会带上读稿时的版本号。后端发现版本变了就返回 HTTP 409，保留待审状态，等审稿人读完新版再决定。</p>
+          <p class="incident-links"><a class="text-link" href="https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md">查看两次操作的实测图 ↗</a><a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/frontend/tests/revisions.cjs">浏览器测试代码 ↗</a></p>
+        </div>
+        <figure><a href="https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md"><img loading="lazy" width="1440" height="1000" src="public/portfolio/version-conflict.png" alt="旧窗口的审批弹窗显示稿件已更新，本次操作未提交。"></a><figcaption>第二个窗口仍显示旧稿。重新加载后，审稿人能看到新的标题。</figcaption></figure>
+      </div>
     </section>
     <section id="replay" class="replay wrap section" aria-labelledby="replay-title">
-      <div class="section-line"><span lang="en">06　故障回放</span><span>本地故障测试回放 · 模拟模型</span></div>
+      <div class="section-line"><span lang="en">07　故障回放</span><span>本地故障测试回放 · 模拟模型</span></div>
       <div class="exercise-grid">
-        <div><h2 id="replay-title">模型连续超时，<br>稿子怎么办？</h2><p>我在改写环节模拟了四次超时。系统尝试三次后暂停，把当前进度保存下来。点击重试，看看哪些步骤需要重做。</p></div>
+        <div><h2 id="replay-title">模型超时后，<br>只重试改写这一步</h2><p>我在改写环节模拟了四次超时。系统尝试三次后暂停，把当前进度保存下来。点击重试，看看哪些步骤需要重做。</p></div>
         <div>
           <div class="trace" aria-live="polite">
             <div><span>读稿、查重、检索</span><b>各 1 次</b></div>
@@ -149,17 +170,30 @@
         </div>
       </div>
     </section>
-    <section class="delivery section wrap" id="delivery" aria-labelledby="delivery-title">
-      <div class="section-line"><span lang="en">07　我的工作</span><span>Monash University　 /　 FIT5233</span></div>
+    <section id="trial" class="trial wrap section" aria-labelledby="trial-title">
+      <div class="section-line"><span><span class="screen-number">08　</span>选稿计时</span><span>虚构样本 · 答题记录不上传</span></div>
       <div class="brief-grid">
-        <h2 id="delivery-title">我怎样把答辩原型<br>做成了编辑工作台</h2>
-        <div class="brief-body"><p>我是江倩。在 Monash 的课程团队里，我负责采编方案、搭建原型，并主讲客户答辩。第一版用 Make.com 把新闻源、Pinecone 检索和 Kimi 改写连起来，编辑在 Google Sheets 里审稿。</p><p>课后我独立开发了这个工作台。编辑可以离开再回来，改写失败也能从中断处继续。界面用 React，后台用 FastAPI，LangGraph 负责记录每篇稿件处理到了哪一步。</p></div>
+        <div><h2 id="trial-title">拿两组来稿，<br>试一次筛选器</h2><p class="trial-lead">两轮各 12 篇，找出指定来源的未改写稿件。一轮逐篇找，另一轮可以用筛选器。顺序随机，开始后才显示题目。</p></div>
+        <div class="brief-body">
+          <a class="trial-preview" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/"><img loading="lazy" width="1440" height="900" src="public/portfolio/selection.jpg" alt="选稿计时练习，按指定来源和改写状态挑选稿件"></a>
+          <h3>先看有没有选错，再看用时。</h3>
+          <p>两轮结束后，你会看到各自的用时、漏选和误选。记录只在当前页面，可以自己下载，网页不会上传。</p>
+          <p>这个练习只测选稿。我还没有 BMI 编辑的试用结果，暂时不知道他们实际能省多少时间。</p>
+          <div class="actions"><a class="read" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/">开始计时试用 ↗</a><a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/editor-pilot.md">查看试用方法 ↗</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="delivery section wrap" id="delivery" aria-labelledby="delivery-title">
+      <div class="section-line"><span><span class="screen-number">09　</span>我的工作</span><span>Monash University　 /　 FIT5233</span></div>
+      <div class="brief-grid">
+        <h2 id="delivery-title">答辩时用表格审稿，<br>后来我写了工作台</h2>
+        <div class="brief-body"><p>我给马来西亚商业媒体 Business Media International（BMI）演示的第一版，用 Make.com 把新闻源、Pinecone 检索和 Kimi 改写连起来，初稿写进 Google Sheets。</p><p>课后我独立开发了现在的版本。React 负责编辑界面，FastAPI 处理保存和审批，LangGraph 记录每篇稿件的进度，改写失败后可以从中断处继续。</p></div>
       </div>
       <div class="handover">
-        <div><span>本地验证</span><h3>谁可以把稿件发出去？</h3><p>我用 Docker Compose 和 PostgreSQL 测了三种角色。编辑能送审，审稿人能批准，管理员能查看操作记录。向模拟的 WordPress 接口重复提交同一稿件，接收端只收到一次。</p></div>
-        <div><span>拟议中的 12 周试点</span><h3>林悦这样的编辑能省多少时间？</h3><p>送审用了几秒，回答不了这个问题。我计划请编辑分别用原来的方法和工作台处理同类稿件，比较耗时、修改量和采纳率。方案预计每月模型与服务费为 40 至 100 美元，客户尚未上线试用。</p></div>
+        <div><span>本地验证</span><h3>发稿前先核对审批</h3><p>编辑可以送审，审稿人可以批准，管理员可以查看操作记录。我把同一篇已通过的稿件重复提交给模拟的 WordPress 接口，接收端只收到一次。</p></div>
+        <div><span>客户试点计划</span><h3>第一周先查有没有漏稿</h3><p>同一家媒体可能有两个来源名，改写状态也可能更新得太慢。计划每天请值班编辑对照完整来稿，逐篇检查漏选和误选。发现漏稿就先清空筛选，恢复人工核对。客户尚未上线使用。</p></div>
       </div>
-      <div class="links"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/">体验中文工作台 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">查看演示稿 PDF ↗</a><a href="https://github.com/qjia0033-dev/newsroom-ai-portfolio">GitHub 项目介绍 ↗</a><a href="#exercise">试审一段稿 ↑</a></div>
+      <div class="links"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">试用筛选器 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/">打开审稿台 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/">选稿计时 ↗</a><a href="https://github.com/qjia0033-dev/editer">工程源码 ↗</a><a href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/architecture.md">架构说明 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">下载 PDF ↗</a></div>
     </section>
   </main>
   <footer class="wrap footer"><span lang="en">Newsroom <em>AI.</em></span><a href="#cover">回到封面 ↑</a></footer>

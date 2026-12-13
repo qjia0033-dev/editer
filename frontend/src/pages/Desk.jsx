@@ -15,8 +15,9 @@ const captions = {
 };
 export function Cover({id,small=false}) {
   if (!DEMO) return null;
-  const src=covers["../demo/"+id+".jpg"];
-  const caption=captions[id][2];
+  const key=api.coverKey(id);
+  const src=covers["../demo/"+key+".jpg"];
+  const caption=captions[key][2];
   if (small) return <img src={src} alt=""/>;
   return <figure className="story-cover"><img src={src} alt={caption} /><figcaption>{caption} · AI 示意图</figcaption></figure>;
 }
@@ -124,7 +125,7 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,childre
   const lock=!!busy || saving;
   const notes=(lang==="en" && st.attention_en) || st.attention || [];
   const sourceText=source?.full_text || source?.summary || "";
-  const story=DEMO ? captions[run.article_id] : null;
+  const story=DEMO ? captions[api.coverKey(run.article_id)] : null;
   const error=(lang==="en" && run.error_en) || run.error;
   const headline=draft?.title || source?.title || "";
   const content=draft?.content || sourceText;

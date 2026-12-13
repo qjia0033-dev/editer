@@ -1,7 +1,7 @@
 // 演示构建专用。所有操作仅影响当前页面内存。
 export const examples = [
   {
-    id:"retail", source:"槟城商业通讯", title:"槟城家具商公布第三季度业绩",
+    id:"retail", coverKey:"retail", minutes:75, source:"槟城商业通讯", title:"槟城家具商公布第三季度业绩",
     full_text:"第三季度，槟城一家家具商新开了 12 家门店。营收同比增长 18%，原材料成本上涨 9%。\n\n管理层表示，公司明年计划继续扩张，具体开店数量尚未确定。",
     headline:"槟城家具商明年再开 12 家店",
     copy:"这家家具商第三季度营收同比增长 18%，同期原材料成本上涨 9%。\n\n管理层表示，公司明年计划继续扩张。",
@@ -12,21 +12,77 @@ export const examples = [
     style:"业绩报道", guide:"标题写清时间和已经发生的变化。把管理层的计划留在正文里，并注明是谁说的。",
   },
   {
-    id:"fx", source:"每日汇市", title:"周二收盘，林吉特兑美元小幅走强",
+    id:"fx", coverKey:"fx", minutes:108, source:"每日汇市", title:"周二收盘，林吉特兑美元小幅走强",
     full_text:"周二收盘，1 美元兑 4.38 林吉特。上一个交易日的收盘价为 4.41 林吉特。\n\n周一的快讯也报道了这一货币对，但报价日期不同。",
     headline:"林吉特周二收高，1 美元兑 4.38 林吉特", copy:"周一收盘时，1 美元兑 4.41 林吉特。",
     similar:"周一收盘，林吉特兑美元小幅走强", hint:"请确认两天的汇价与日期一一对应。",
     style:"市场快讯", guide:"先写最新报价，再给出对比日期和前值。同一货币对的相邻两日快讯很像，要保留各自的日期。"
   },
   {
-    id:"cargo", source:"港口简报", title:"北港增开两条夜间货运专线",
+    id:"cargo", coverKey:"cargo", minutes:157, source:"港口简报", title:"北港增开两条夜间货运专线",
     full_text:"北港自周五起增开 2 条夜间货运专线。首班车晚上 8 点发车，试运行 30 天。\n\n港口将在试运行结束后决定是否保留这两条线路。",
     headline:"北港新增 2 条夜间货运专线，试运行 30 天", copy:"新专线从周五开始运营，首班车晚上 8 点出发。港口将在试运行结束后决定是否保留线路。",
     timeout:true, hint:"线路仍在试运行，长期安排尚未确定。",
     style:"交通简讯", guide:"从读者最关心的开通时间和服务变化写起。临时安排要写明期限。"
   },
   {
-    id:"books", source:"槟城商业通讯",title:"社区书店延长周末营业时间",
+    id:"night", coverKey:"books", minutes:8, source:"槟城商业通讯",
+    title:"乔治市老书店重启夜读计划",
+    full_text:"本周五起，乔治市一间老书店将恢复夜间阅读活动。每周五、周六晚 8 点至 10 点，店内的长桌将留给读者免费使用。\n\n每晚开放 24 个座位，读者可在当天中午预约。店方会在试行 6 周后决定是否长期开放。",
+    headline:"乔治市老书店周末开放 24 个夜读座位",
+    copy:"从本周五开始，这家书店将在每周五和周六晚 8 点到 10 点免费开放长桌。读者可于当天中午预约。\n\n书店将先试行 6 周，再决定是否长期开放。",
+    hint:"请核对活动时段和试行期限。", style:"社区活动", guide:"把读者能参加的时间、地点和预约办法写在前面。"
+  },
+  {
+    id:"repair", coverKey:"retail", minutes:34, source:"槟城商业通讯",
+    title:"槟城家具行推出旧木椅修复服务",
+    full_text:"槟城一家家具行将每周三上午的展厅改为维修站，首批受理 40 把旧木椅。\n\n店内木工会免费检查松动的榫卯和椅面，换件与上漆另计费用。顾客确认报价后，师傅才会动工。",
+    headline:"槟城家具行周三开维修站，首批受理 40 把木椅",
+    copy:"家具行将在周三上午提供免费检查，顾客确认报价后再修复木椅。换件和上漆需另付费用。",
+    hint:"免费项目仅限检查。", style:"零售服务", guide:"分清免费检查与付费维修，写清顾客何时确认报价。"
+  },
+  {
+    id:"exports", coverKey:"cargo", minutes:66, source:"槟城商业通讯",
+    title:"槟城小型出口商试用拼箱新航线",
+    full_text:"槟城首批 16 家小型出口商已报名参加拼箱试运。货物将集中运往北港，再装船发往新加坡。\n\n试运行期间每周安排 2 班。承运商表示，后续班次将视实际货量调整。",
+    headline:"槟城 16 家小型出口商报名参加拼箱试运",
+    copy:"新航线经北港发往新加坡，初期每周安排 2 班。承运商将根据货量调整班次。",
+    hint:"报名数量不代表实际发运量。", style:"出口贸易", guide:"把已报名的企业数和计划班次放在不同句子里。"
+  },
+  {
+    id:"midday", coverKey:"fx", minutes:138, source:"每日汇市",
+    title:"午盘林吉特兑美元回到 4.40",
+    full_text:"周二午盘，1 美元兑 4.40 林吉特，早盘开市时报 4.42 林吉特。\n\n汇市仍在交易，午盘报价并非当日收盘价。",
+    headline:"林吉特午盘走强，1 美元兑 4.40 林吉特",
+    copy:"周二开市时，1 美元兑 4.42 林吉特。午盘报价为 4.40 林吉特。",
+    hint:"请保留午盘时点。", style:"盘中报价", guide:"先写报价时点，再补开盘价，避免将盘中数据写成收盘结论。"
+  },
+  {
+    id:"counter", coverKey:"fx", minutes:232, source:"每日汇市",
+    title:"吉隆坡换汇点增加小面额外币备钞",
+    full_text:"吉隆坡市中心一组换汇柜台已增加小面额外币库存。参与的 6 家门店接受电话预留，最迟可保留至当天下午 5 点。\n\n门店提醒，预留的是纸币面额，实际汇率以取钞时的报价为准。",
+    headline:"吉隆坡 6 家换汇门店可预留小面额外币",
+    copy:"预留服务最长持续至当天下午 5 点。顾客取钞时按现场报价兑换。",
+    hint:"预留纸币不代表锁定汇率。", style:"消费金融", guide:"明确门店承诺保留的是现金面额，汇率按取钞时计算。"
+  },
+  {
+    id:"gate", coverKey:"cargo", minutes:280, source:"港口简报",
+    title:"北港新增预约提箱时段",
+    full_text:"北港从下周一起增加清晨提箱时段，货车可提前预约早上 6 点至 8 点的进场名额。\n\n新安排只适用于已完成通关的普通集装箱，冷藏箱继续走原有通道。",
+    headline:"北港下周起开放清晨提箱预约",
+    copy:"已通关的普通集装箱可预约早上 6 点至 8 点提取。冷藏箱仍按原流程办理。",
+    hint:"请说明适用箱型。", style:"港务通知", guide:"写清业务开始时间和适用范围，再说明例外。"
+  },
+  {
+    id:"pier", coverKey:"cargo", minutes:360, source:"港口简报",
+    title:"北港两台岸桥完成检修",
+    full_text:"北港 2 台岸桥已完成季度检修，今天上午恢复装卸。码头安排工程人员连续观察设备运行 48 小时。\n\n港方尚未公布检修后的装卸效率数据。",
+    headline:"北港 2 台岸桥恢复装卸",
+    copy:"岸桥完成季度检修后于今天上午重新投入使用。工程人员将持续观察 48 小时。",
+    hint:"暂无装卸效率数据。", style:"设施动态", guide:"先交代设备是否恢复运行，缺少实测数据时不要推算增幅。"
+  },
+  {
+    id:"books", coverKey:"books", minutes:0, collect:true, source:"槟城商业通讯",title:"社区书店延长周末营业时间",
     full_text:"自本周六起，槟城一家社区书店的周末闭店时间从晚上 8 点延至 10 点。工作日营业时间不变。",
     headline:"槟城社区书店周末营业至晚上 10 点", copy:"这项调整从本周六开始。书店此前在周末晚上 8 点闭店，工作日营业时间维持不变。",
     hint:"请核实延长营业的日期范围。",style:"社区新闻",guide:"用具体变化做标题，把例外情况和生效日期放在开头。"
@@ -42,8 +98,10 @@ const lookup = (items,id) => {
   return item;
 };
 function ingest(example) {
-  const {id,source,title,full_text} = example;
-  articles.push({id,source,title,full_text,summary:full_text,status:"saved",published_at:now()});
+  const {id,source,title,full_text,coverKey,minutes} = example;
+  const published_at = new Date(Date.now() - minutes * 60000).toISOString();
+  const status = ["repair","midday","gate"].includes(id) ? "new" : "saved";
+  articles.push({id,source,title,full_text,coverKey,summary:full_text,status,published_at});
 }
 function log(r,node,message,kind="done") {
   r.updated_at = now();
@@ -131,9 +189,11 @@ function revise(id,type,body={}) {
   log(r,type==="publish"?"publish":"human_review",({review:"保存评分",edit:d.title===d.suggestion?"采用标题建议":d.title===d.initial_title && before!==d.title?"恢复原标题":"修改草稿",approve:"通过审核",reject:"退回："+body.reason,publish:"已生成本地下载文件"})[type],"decision");
   return copy(r);
 }
-examples.slice(0,3).forEach(ingest);
+examples.filter(e=>!e.collect).forEach(ingest);
 start("cargo"); start("fx"); start("retail");
 export const api = {
+  coverKey:id=>lookup(examples,id).coverKey,
+  filterPreset:{source:"槟城商业通讯",rewritten:"no"},
   authStatus:async()=>({enabled:false}), health:async()=>({sources:3}), status:async()=>({sources:{total:3}}),
   articles:async()=>({articles:copy(articles),count:articles.length}),
   article:async id=>copy(lookup(articles,id)),

@@ -23,11 +23,15 @@ echo "==> 工作台构建"
     (cd "$ROOT/backend" && "$PYTHON" -m pytest -q tests/browser_revisions.py)
   else
     npm run build:demo
+    npm run build:trial
   fi
-  node --test tests/demo.test.mjs
+  node --test tests/demo.test.mjs tests/library.test.mjs
 )
 
 echo
+echo "==> 计时记录校验"
+(cd "$ROOT" && "$PYTHON" -m unittest discover -s evaluation/tests -p test_editor_trial.py)
+
 echo "==> 作品集构建"
 (cd "$ROOT/site" && npm run build)
 

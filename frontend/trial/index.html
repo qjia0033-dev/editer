@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>选稿计时 · Newsroom AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="trial.css">
+</head>
+<body>
+  <header><div class="brand">Newsroom <sup>AI</sup></div>
+    <nav aria-label="站点导航"><a href="../demo/#filter">文章库</a><a href="../">作品集 ↗</a></nav>
+  </header>
+  <main>
+    <section id="intro">
+      <div class="lead">
+        <p class="eyebrow">文章库　/　筛选器试用</p>
+        <h1>选稿计时</h1>
+        <p>两轮各有 12 篇来稿。请从中选出指定媒体所有<strong>未改写</strong>的稿件。</p>
+        <p>一轮逐条找，另一轮可以用筛选器。顺序随机，提交后就能查看用时和选稿结果。</p>
+        <button id="start" class="primary">开始第一轮</button>
+        <p class="note">点击开始后显示题目，切到后台也会继续计时。</p>
+      </div>
+      <div class="practice">
+        <div class="spread"><strong>练习</strong><span>不计时</span></div>
+        <h2>试着勾选《本地晨报》还没改写的稿子。</h2>
+        <div id="examples"></div>
+        <p class="note" id="hint" aria-live="polite">点整行就能选中，再点一次取消。</p>
+      </div>
+    </section>
+    <section id="exercise" hidden>
+      <div class="task">
+        <div class="spread"><b id="number"></b><span id="clock" role="timer" aria-label="本轮用时"></span></div>
+        <h1 tabindex="-1" id="prompt"></h1>
+        <div id="filters">
+          <label>来源<select id="source"></select></label>
+          <label>改写状态<select id="rewritten"><option value="all">全部</option><option value="yes">已改写</option><option value="no">未改写</option></select></label>
+          <button class="plain" id="clear">清空筛选</button>
+        </div>
+      </div>
+      <div id="list" role="group" aria-labelledby="prompt"></div>
+      <p id="empty" hidden>没有符合条件的稿件。</p>
+      <div class="actions">
+        <div role="status"><b id="count"></b><span id="hidden"></span></div>
+        <button id="submit" class="primary" disabled>提交本轮</button>
+      </div>
+    </section>
+    <section class="middle" id="between" hidden>
+      <p class="eyebrow">已完成 1 / 2</p>
+      <h1 tabindex="-1">第一轮已提交</h1>
+      <p id="next"></p>
+      <button class="primary" id="resume">开始第二轮</button>
+    </section>
+    <section id="results" hidden>
+      <p class="eyebrow">两轮选稿　/　本次记录</p>
+      <h1 tabindex="-1">你的选稿结果</h1>
+      <p id="comparison"></p>
+      <table>
+        <thead><tr><th>选稿方式</th><th>用时</th><th>选对</th><th>漏选</th><th>误选</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+      <p id="detail" class="note"></p>
+      <div class="export">
+        <div>
+          <h2>保存这次记录</h2>
+          <p class="note">以下两项自愿填写，只随结果保存到你的设备。</p>
+          <label><input type="checkbox" id="editor">我有新闻采编经验，本次由我独立完成</label>
+          <label><input type="checkbox" id="first">这是我第一次参加这项计时</label>
+        </div>
+        <div class="export-actions">
+          <button class="primary" id="download">下载匿名结果</button>
+          <button id="restart">重新计时</button>
+        </div>
+      </div>
+      <p class="note">JSON 文件包含随机编号、题组、用时、所选行号、得分、筛选与切后台记录及两项自述。刷新或重新计时将清空本页结果。</p>
+    </section>
+  </main>
+  <footer>仅使用虚构来稿。结果只在当前页面计算，不会上传，也不代表客户使用效果。</footer>
+  <script type="module" src="trial.js"></script>
+</body>
+</html>

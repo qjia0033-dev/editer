@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {filterArticles} from "../src/libraryFilter.js";
 
 const load = id => import("../src/demo/data.js?case=" + id);
 
@@ -49,6 +50,34 @@ test("采集不重复，访客数据隔离",async()=>{
   const {api,runJob}=await load("ingest");
   assert.equal((await runJob("/jobs/ingest")).ingested,1);
   assert.equal((await runJob("/jobs/ingest")).ingested,0);
-  assert.equal((await api.articles()).count,4);
-  assert.equal((await (await load("new")).api.articles()).count,3);
+  assert.equal((await api.articles()).count,11);
+  assert.equal((await (await load("new")).api.articles()).count,10);
+});
+
+test("筛选链接进入三篇未改写来稿，送审后结果同步", async()=>{
+  const {api}=await load("filter");
+  const stories=(await api.articles()).articles;
+  assert.equal((await api.workflowRuns()).runs.length,3);
+  assert.equal(filterArticles(stories,{}).length,10);
+  assert.equal(filterArticles(stories,{source:"槟城商业通讯"}).length,4);
+  assert.equal(filterArticles(stories,{rewritten:"yes"}).length,1);
+  const matches=filterArticles(stories,api.filterPreset);
+  assert.equal(matches.length,3);
+  for (const item of matches) {
+    assert.equal(item.source,"槟城商业通讯");
+    assert.ok(!item.has_rewrite);
+    const result=await api.startWorkflow({article_id:item.id});
+    assert.equal(result.status,"waiting_review");
+    assert.ok((await api.draft(result.draft_id)).content);
+  }
+  assert.equal(filterArticles((await api.articles()).articles,api.filterPreset).length,0);
+});
+
+test("每篇演示来稿均有题图及可进入的采编流程", async()=>{
+  const {api,runJob}=await load("covers");
+  await runJob("/jobs/ingest");
+  for (const a of (await api.articles()).articles) {
+    assert.ok(["books","retail","fx","cargo"].includes(api.coverKey(a.id)));
+    assert.equal((await api.startWorkflow({article_id:a.id})).article_id,a.id);
+  }
 });
