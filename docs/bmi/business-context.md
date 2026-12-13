@@ -93,6 +93,6 @@ BMI（Business Media International）是马来西亚的中小企业媒体，旗�
 | 二 | 可评测的检索：BM25 / 向量 / 混合 / 重排可切换，检索日志，评测脚本 | 代码已完成；中文子集人工标注进行中 |
 | 三 | LangGraph 工作流：条件路由、节点重试、人工节点、检查点和断点恢复、发布防重复、故障注入 | 已完成，故障测试见 [evaluation-report.md](evaluation-report.md) |
 | 四 | PostgreSQL；Docker Compose 编排 nginx、API、数据库；登录、三种角色、审计日志 | 已完成，本机用 Docker Compose 跑通；没有部署到公网 |
-| 五 | 交付资产：业务说明、架构、评测报告、部署手册、录屏手册 | 文档已写；真实模型跑过 4 批各 30 篇；检索部分等标注完成再补；Demo 视频还没录 |
+| 五 | 交付资产：业务说明、架构、评测报告、部署手册、录屏手册 | 文档已写；真实模型跑过 5 批各 30 篇；检索部分等标注完成再补；Demo 视频还没录 |
 
 人工标注存在 `evaluation/data/labels.json`，评测脚本只读这一份。`evaluation/data/labels_claude.json` 是模型标的，单独存放。

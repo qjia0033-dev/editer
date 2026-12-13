@@ -1,5 +1,9 @@
-# Newsroom AI · BMI 编辑部作品集
+# 江倩的 FDE 作品集
 
-双击 `index.html` 即可打开作品集。若要将案例作为一个文件发给对方，在本目录运行 `npm run build`，发送 `dist/index.html` 即可。图片、样式和交互都已内嵌，离线可读。也可以用浏览器的打印功能保存为分页 PDF。
+[在线浏览](https://qjia0033-dev.github.io/newsroom-ai-portfolio/) · [演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
 
-封面使用生成的编辑台静物。工作台图片来自本地系统，截图中的新闻为演示数据。实测结果引自[项目评测](../docs/bmi/evaluation-report.md)中的同批财经稿件实验。
+浏览器打开 `index.html` 即可预览。运行 `npm run build` 生成独立文件 `dist/index.html`。截图、样式和交互都内嵌在网页中，审稿练习、故障回放和实验图表可离线使用。访问原刊、GitHub 介绍和演示稿链接需要联网。
+
+封面是 AI 生成的槟城家具店情境图。编辑林悦、来稿与预设初稿均为虚构，产品截图来自本地工作台。互动题中的错句为演示另写，故障回放复现[模拟超时测试](../backend/tests/test_workflow.py)。[五轮实验](../docs/bmi/evaluation-report.md)使用本地工作台调用真实模型，网页展示汇总数据。
+
+独立作品集仓库只收录面向访客的成品，工程源码及历史留在本仓库。

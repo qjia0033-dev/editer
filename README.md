@@ -1,43 +1,47 @@
 # Newsroom AI · BMI 编辑部工作台
 
-[在线翻阅 PDF](docs/Newsroom-AI-Portfolio.pdf) · [下载互动网页](https://github.com/qjia0033-dev/editer/releases/latest/download/Newsroom-AI.html) · [项目背景与个人贡献](docs/bmi/business-context.md) · [实验记录](docs/bmi/evaluation-report.md)
+**江倩　/　FDE 作品集**　　[浏览互动案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[查看演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
 
-<img src="site/public/portfolio/cover.webp" alt="编辑校样与红铅笔" width="100%">
+**“槟城家具商明年再开 12 家店。”这个标题能发吗？**
 
-我为马来西亚商业媒体 Business Media International（BMI）独立设计并开发了 Newsroom AI。编辑可以在一个工作台里选来稿、核对数字、签发稿件，再将审定稿送入 WordPress。
+来稿说，家具商第三季度新开了 12 家店，明年计划继续扩张。12 这个数字有出处，可谁也没说明年要开几家。工作台把原文和初稿摆在一起，让编辑在签发前发现这种错误。
 
-## 从来稿到签发
+[跟着财经编辑林悦审一次稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#exercise)　·　[看她最后用了什么标题](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#headline)
 
-编辑可以从新闻源选稿，也可以粘贴一封新闻邮件。遇到疑似重复报道，系统先列出相似原稿，由编辑决定是否继续。通过选题后，系统检索编辑部范文、生成初稿，把原文和稿件并排呈现，标出需要复核的数字。审稿人可以编辑、批准或退回稿件，批准后才可发往 WordPress。
+![工作台的原文对照与人工签发界面，采用本地演示数据](site/public/portfolio/workflow.webp)
 
-![本地演示环境中的编辑部工作台，示例稿件停在人工审核](site/public/portfolio/workflow.webp)
+## 我做了什么
 
-本地演示环境中，一篇虚构的槟城家具零售新闻已完成改写，正在等待人工审核。
+在 Monash FIT5233 课程团队中，我为马来西亚商业媒体 Business Media International（BMI）设计采编方案，搭建 Make.com 原型并主讲客户答辩。课后我独立用 React、FastAPI 和 LangGraph 开发了可运行的工作台。
 
-我还从 BMI 旗下 *SME Magazine* 选了 6 篇署名稿，逐篇核对作者和页码。在工作台的「风格库」里，可以打开原刊对照，也可以选择一条笔记作为下一篇稿件的写作提示。[查看六篇原刊与阅读笔记](docs/bmi/business-context.md#数据)
-
-## 我的工作
-
-项目始于 Monash FIT5233 课程，我根据编辑部的采编流程设计方案，用 Make.com 搭建可运行的原型，并在客户答辩中主讲演示。[业务背景](docs/bmi/business-context.md)
-
-课后，我用 React 和 FastAPI 开发了工作台，再用 LangGraph 把每一步的进度保存下来。编辑可以在同一页核对原稿和初稿。模型请求失败时，编辑也可以从中断处继续，省去重新选稿和检索的步骤。[架构与实现](docs/bmi/architecture.md)
-
-## 一次实测
-
-2026 年 11 月 13 日，我在本机用 DeepSeek 处理了 30 篇英文财经新闻，记录每篇稿件进入审核队列的用时和模型费用。表中数据取自修正日期核对规则后的同一轮运行。[原始运行记录](evaluation/results/experiments_live_20261113-145523.md)
-
-| 观察项 | 结果 |
+| 编辑部的问题 | 设计与验证 |
 | --- | --- |
-| 进入人工审核队列 | 30 / 30 篇 |
-| 从启动到进入审核队列 | 中位数 6.5 秒，95 分位数 9.0 秒 |
-| 按当次模型用量估算的平均费用 | 每篇 0.0018 美元，该批次输入缓存命中率为 95.4% |
+| 不同日期的汇率简讯很像，自动过滤可能漏稿 | 模型起草前先列出疑似重复报道，由编辑判断是否继续。[查看方案](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#brief) |
+| 范文里的事实可能混入新稿 | 我整理了 6 篇《SME Magazine》署名稿的双语写作笔记。范文只用于参考写法，数字仍回到本篇来稿核对。[查看产品截图](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#workspace) |
+| 改写超时后，编辑不想重新选稿 | 本地模拟连续四次超时，人工重试后第五次成功。读稿、查重和检索各执行一次。[回放故障测试](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#replay) |
 
-在记录退回原因的一轮测试中，有 5 篇稿子被要求重写。校验器把稿件电头引用的原文发布日期当成了新增数字。我把原文发布日期纳入核对范围，再用同一批稿件复测。上表这一轮全部首轮通过。测试计时止于进入审核队列。实际编辑工时、稿件事实准确率和客户采用情况尚无实测数据。
+## 五轮实测里，我改了两次日期规则
+
+2026 年 11 月 13 日，我用 DeepSeek 在本机处理英文财经新闻。每轮 30 篇，三路并发。首次送审指只调用一次改写模型就进入人工审核队列。
+
+| 轮次 | 首次送审 | 最终送审 | 送审耗时中位数 | 观察 |
+| --- | ---: | ---: | ---: | --- |
+| 初测 | 25 | 30 | 7.0 秒 | 5 篇需要再次改写 |
+| 记录退回原因 | 25 | 30 | 8.0 秒 | 5 篇的电头日期都被误判为新增数字 |
+| 加入发布日期 | 30 | 30 | 7.0 秒 | 漏写提醒增至 28 篇 |
+| 仅在核对新增数字时使用日期 | 30 | 30 | 6.5 秒 | 漏写提醒降至 1 篇 |
+| 后续运行 | 29 | 30 | 7.0 秒 | 1 篇因摘要式措辞重写 |
+
+[切换五轮数据](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#results)　·　[查看试点方案](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#delivery)
+
+计时止于进入人工审核队列。WordPress 使用模拟接口，编辑工时、事实准确率和客户采用情况尚未实测。网页中的来稿为虚构示例，交互无需登录或模型密钥。
 
 ## 工程资料
 
 | 想了解什么 | 从这里开始 |
 | --- | --- |
+| 如何评估采编方案和试点成本 | [业务背景与原刊索引](docs/bmi/business-context.md) |
+| 工作流在哪些步骤暂停或重试 | [系统架构](docs/bmi/architecture.md) |
 | 为什么从课程原型走向工程版 | [原型与工程版比较](docs/bmi/make-vs-langgraph.md) |
 | 编辑怎样选稿、审稿、退回 | [工作台使用手册](docs/bmi/user-manual.md) |
 | 如何演示一篇稿子的完整流程 | [演示手册](docs/bmi/demo-runbook.md) |
@@ -48,7 +52,7 @@
 
 ## 查看作品集与运行工作台
 
-从页首下载互动网页后，用浏览器打开即可离线查看。从源码构建请参阅[作品集说明](site/README.md)。运行编辑工作台请按下列步骤操作。
+点击页首链接即可浏览公开案例。从源码构建请参阅[作品集说明](site/README.md)。运行编辑工作台请按下列步骤操作。
 
 准备 Python 3.11 及以上版本与 Node.js 20 及以上版本。在仓库根目录执行以下命令。
 
