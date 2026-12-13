@@ -1,76 +1,56 @@
-/* 打印网页为可投递的横版 PDF，链接指向工作台与可复核的测试。 */
+/* 横版作品集与网站共用正文和实测数据。 */
 @page {
-  size: 1280px 720px;
-  margin: 56px 64px 52px;
-  @bottom-left {content:"江倩     /     Newsroom AI"; font: 14px "Helvetica Neue", "PingFang SC", sans-serif; color:#444;}
-  @bottom-right {content: counter(page) "    /    " counter(pages); font:14px "Helvetica Neue", sans-serif; color:#444;}
+  size:1280px 720px;
+  margin:54px 64px;
+  @bottom-left {content:"江倩    /    Newsroom AI";font:17px "Helvetica Neue","PingFang SC",sans-serif;color:#414141;}
+  @bottom-right {content:counter(page) "    /    " counter(pages);font:17px "Helvetica Neue",sans-serif;color:#414141;}
 }
 body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-.wrap { width:100%; }
-.screen-number,.mast,.skip,.footer,.exercise,.replay,.gallery-tabs,.next-step,.enlarge,.chart p,.workspace-head,.workspace .section-line,
-.actions,.highlights strong span,.cover .kicker,.plate figcaption span,.methods summary,dialog,.links a:last-child { display:none!important; }
-.print-only.byline {display:block; margin-top:24px; font-size:17px; font-weight:600; }
-.print-only a, .links a, .plate a, .incident-links a, .trial .actions a { color:#111; text-decoration:underline; text-underline-offset:5px; }
-.section, .section.wrap { padding:0; margin:0; break-before:page; }
-.section-line, .section-line span:first-child, .section-line span:last-child {font:500 17px/1.4 var(--sans); color:#333; }
-.section h2 {letter-spacing:-.05em; font-size:42px;}
-.cover-copy::before {content:"江倩     /     FDE 作品集"; font-weight:600; font-size:18px; }
-.cover-copy h1 {font-size:60px; margin:25px 0;}
-.cover-copy .intro {font-size:20px;}
-.cover-grid { border-top:0; padding:0 0 20px; gap:52px; grid-template-columns:466px 1fr;}
-.cover-image {max-height:402px; width:100%; object-fit:contain;}
-.cover-figure figcaption, .incident figcaption {font-size:14px;}
-.highlights {gap:46px; padding:18px 0 0; border:none;}
-.highlights a {font-size:17px;line-height:1.55;}
-.highlights strong {font-size:21px;}
-.brief {border:none;}
-.brief-grid {margin:33px 0;gap:68px;}
-.brief .editor-photo img {height:514px; object-position:center 40%;}
-.brief .brief-body {font-size:21px;}
-.editor-photo figcaption {font-size:14px;}
+.wrap {width:100%;}
+.screen-number,.mast,.skip,.footer,.exercise,.headline,.replay,.gallery-tabs,.next-step,.enlarge,.highlights,.chart p,.workspace-head,.workspace .section-line,
+.cover .actions,.methods,dialog,.links a:last-child,#brief,.delivery {display:none!important;}
+.print-only.byline {display:block;font-size:21px;font-weight:600;}
+.print-only a,.plate a,.incident a,.trial .actions a,.results-intro a {color:#111;text-decoration:underline;text-underline-offset:5px;font-size:20px;}
+.section,.section.wrap {padding:0;margin:0;break-before:page;}
+.section-line,.section-line span:first-child,.section-line span:last-child {font:500 20px/1.4 var(--sans);color:#333;}
+.section h2 {letter-spacing:-.045em;font-size:48px;line-height:1.28;}
+.cover-grid {height:610px;border:none;padding:0;gap:48px;grid-template-columns:428px 1fr;}
+.cover-copy .kicker {font-size:24px;}
+.cover-copy h1 {font-size:65px;line-height:1.14;margin:22px 0;}
+.cover-copy .intro {font-size:23px;line-height:1.57;text-wrap:pretty;}
+.wide-only {display:none;}
+.funnel {gap:52px;margin:30px 0;}
+.funnel li+li::before {width:52px;}
+.funnel b {font-size:56px;}
+.funnel li {font-size:22px;}
+.cover-image {height:auto;}
+.cover-figure figcaption,.incident figcaption {font-size:17px;}
+.cover-figure::after {content:"React   ·   FastAPI   ·   LangGraph";display:block;text-align:right;color:#444;font:18px/1.5 var(--sans);margin-top:14px;}
 .workspace {break-before:auto;}
 #cover .plate {display:none!important;}
-#cover .plate:is(#evidence,#review) {display:grid!important; break-before:page; grid-template-columns:340px 1fr; height:610px; margin:0; gap:38px; align-items:center;}
-.plate figcaption {grid-column:1; grid-row:1;}
-.plate h3 {font-size:40px;letter-spacing:-.035em;}
-.plate figcaption p {font-size:20px; line-height:1.7;}
-.plate figcaption a {text-decoration:underline;}
-.frame {grid-column:2;grid-row:1;height:auto;aspect-ratio:auto; padding:0; border:1px solid #dad8d3; }
+#cover .plate#review {display:grid!important;break-before:page;grid-template-columns:345px minmax(0,1fr);height:610px;margin:0;gap:44px;align-items:center;}
+.plate figcaption {grid-column:1;grid-row:1;}
+.plate h3 {font-size:46px;letter-spacing:-.035em;}
+.plate figcaption p {font-size:26px;line-height:1.65;}
+.frame {grid-column:2;grid-row:1;height:auto;aspect-ratio:auto;padding:0;border:1px solid #dad8d3;}
 .frame img {height:auto;}
-.headline {grid-template-columns:.87fr 1.13fr; gap:55px; border:0; height:610px;}
-.headline .old-title {margin:0 0 18px;font-size:26px;color:#777;}
-.headline del {text-decoration:line-through 2px;}
-.headline .wrap>p:first-child {display:none;}
-.headline img {height:572px;}
-.headline small {font-size:14px;}
-.headline p,.results-intro > p:not(.kicker),.incident p,.trial-lead,.trial .brief-body {font-size:19px;line-height:1.65;}
-.results-grid {margin:26px 0 20px;gap:70px;}
-.results-intro h2 {margin-top:14px;}
-.results-intro .kicker {font-size:15px;}
-.metrics {padding-top:14px;}
-.chart {padding:12px 0;}
-.chart figcaption {font-size:17px;margin-bottom:12px;}
-.rounds button {min-height:40px;font-size:16px;}
-.methods {border-bottom:0; padding-top:14px;}
-.methods::details-content { content-visibility:visible; }
-.methods > div {display:grid;gap:36px;}
-.methods p,#info {font-size:15px; line-height:1.6;}
-#info {min-height:3.2em; margin-top:10px;}
-.value {font-size:44px;}
-.incident {margin-top:37px;gap:50px;grid-template-columns:425px 1fr;}
-.incident-links a {font-size:16px;}
-.trial .brief-grid {display:block; position:relative; margin-top:20px; min-height:500px;}
-.trial .brief-grid>div:first-child {padding-top:18px; width:414px;}
-.trial .brief-body {max-width:414px;}
-.trial .brief-body h3 {display:none;}
-.trial .trial-preview {position:absolute; right:0; top:40px; width:690px;}
-.trial .brief-body p {margin:16px 0;}
-.trial .actions {display:flex!important;}
-.trial .actions a {padding:0; background:none; border:none; font-size:17px;}
-.delivery .brief-grid {grid-template-columns:.82fr 1.18fr; gap:36px; margin:36px 0 30px;}
-.delivery .brief-body {font-size:19px;line-height:1.7;}
-.handover {gap:50px;}
-.handover h3 {margin:5px 0;font-size:25px;}
-.handover p {font-size:17px;line-height:1.75;}
-.links {padding-block:16px;gap:30px;}
-.links a {font-size:17px;}
+.results-intro > p:not(.kicker),.incident p,.trial-lead {font-size:23px;line-height:1.6;}
+#results .results-grid {margin:0;gap:64px;align-items:center;height:554px;grid-template-columns:.9fr 1.1fr;}
+.results-intro h2 {margin:0 0 26px;}
+.results-intro .kicker {font-size:19px;}
+.metrics {padding-top:17px;}
+.chart {padding:16px 0;}
+.chart figcaption {font-size:21px;margin-bottom:12px;}
+.rounds button {min-height:48px;font-size:19px;}
+.rounds b {font-size:29px;}
+#info {min-height:3.2em;margin-top:8px;font-size:18px;line-height:1.6;}
+.value {font-size:50px;}
+.metrics p {font-size:17px;}
+.incident {margin-top:0;gap:50px;grid-template-columns:435px 1fr;height:554px;}
+.incident .incident-links {gap:10px 24px;}
+.incident .incident-links a {font-size:18px;}
+.incident img {max-height:465px;object-fit:contain;}
+.trial .brief-grid {grid-template-columns:442px 1fr;align-items:center;gap:45px;height:554px;margin:0;}
+.trial h2 {max-width:8.5em;}
+.trial .actions a {padding:0;background:none;border:none;font-size:20px;}
+.trial-note {font-size:18px;}

@@ -1,6 +1,6 @@
-# 用筛选器能更快选对稿件吗？
+# AI 改写前的选稿计时
 
-**待验证。** 目前没有经确认的真人试用结果。此前[五轮模型测试](evaluation-report.md)计时到初稿进入审核队列为止。这里单独测人挑稿的时间和错误。两者都不能代表 BMI 的实际工时或采用情况。
+**待验证。** 目前没有经确认的真人试用结果。此前[五轮模型测试](evaluation-report.md)计时到初稿进入审核队列为止。这里单独测编辑在把稿件交给 AI 之前挑稿的时间和错误，不发送稿件，也不调用改写模型。两者都不能代表 BMI 的实际工时或采用情况。
 
 [进入两轮计时试用](https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/) · [在文章库试用筛选器](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter)
 

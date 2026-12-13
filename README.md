@@ -1,24 +1,29 @@
-# Newsroom AI · BMI 编辑部工作台
+# Newsroom AI · 编辑先选稿，AI 再写初稿
 
-[试用筛选器](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter) · [打开审稿台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/) · [选稿计时](https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/) · [本地运行](#查看作品集与运行工作台) · [作品集](https://qjia0033-dev.github.io/newsroom-ai-portfolio/) · [PDF](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
+马来西亚商业媒体 BMI 在答辩时提出，来稿送给 AI 之前，编辑需要先筛一遍。
 
-在 Monash 的项目答辩中，我向马来西亚商业媒体 Business Media International（BMI）演示了 Make.com 采编原型。客户提到，编辑还需要一个筛选器。课后我用 React、FastAPI 和 LangGraph 独立开发了现在这版工作台。
+## 10 篇来稿 → 筛出 3 篇 → 只改写 1 篇
 
-**选稿。** 演示中有 10 篇虚构来稿。选「槟城商业通讯」和「未改写」后还剩 3 篇。点开一篇，送到审稿台，就能对照原文改标题。
+**[试用筛选器](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter)** · [审稿台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/) · [计时试用](https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/) · [作品集](https://qjia0033-dev.github.io/newsroom-ai-portfolio/) · [PDF](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf) · [本地运行](#查看作品集与运行工作台)
 
-**[五轮改写](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#results)。** 本地用真实模型重复处理同一组 30 篇稿件，一次改写就送审的篇数依次为 25、25、30、30、29。
+[![从文章库选一篇交给 AI 模拟改写](site/public/portfolio/newsroom-filter.jpg)](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter)
 
-**[双窗口审批](https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md)。** 编辑改稿后，审稿人从旧窗口提交的审批会被拦下。重新加载并核对当前版本后才能继续。
+筛选和预览不触发改写。点开一篇，选「模拟 AI 改写这篇」。演示用虚构来稿和预设初稿。
 
-[![文章库按来源和改写状态筛出三篇来稿](site/public/portfolio/newsroom-filter.jpg)](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter)
+## 我的实现
 
-演示无需登录，改写建议为预设样例，刷新后重置。多人审批只在工程版中验证，线上演示不连接模型或发布服务。
+我用 Make.com 搭了答辩原型，课后用 React、FastAPI 和 LangGraph 独立开发了工作台。
 
-## 编辑选稿需要多久
+| 要验证的事 | 结果 |
+| --- | --- |
+| [哪些稿件会交给 AI](backend/tests/test_before_rewrite.py) | 筛选时没有改写请求。启动后，只有选中的稿件进入改写。 |
+| [五轮改写](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#results) | 同一组 30 篇真实财经新闻，一次改写就送审的篇数分别为 25、25、30、30、29。 |
+| [两人同时审稿](https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md) | 内容一变，旧窗口就不能签发新版。 |
 
-[两轮计时试用](https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/)每轮提供 12 篇虚构来稿，随机安排逐篇查找和使用筛选器的顺序。网页在本机显示用时、漏选和误选。试用者可以下载匿名结果，网页不会上传。
+[两轮计时练习](https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/)只测选稿。暂无客户实测数据。[试用方法](https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/editor-pilot.md) · [离线汇总](https://github.com/qjia0033-dev/editer/blob/main/evaluation/editor_trial.py)
 
-目前没有经确认的编辑试用记录。模型送审速度不能推算编辑节省的工时。[试用方法与上线首周检查](docs/bmi/editor-pilot.md) · [离线汇总脚本](evaluation/editor_trial.py)
+<details>
+<summary>工程取舍与五轮测试明细</summary>
 
 ## 工程取舍
 
@@ -43,6 +48,8 @@
 [切换五轮数据](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#results) · [五轮原始汇总](https://github.com/qjia0033-dev/editer/tree/main/evaluation/results) · [试点方案](https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/editor-pilot.md)
 
 计时止于进入人工审核队列。WordPress 使用模拟接口，编辑工时、事实准确率和客户采用情况尚未实测。网页中的来稿为虚构示例，交互无需登录或模型密钥。
+
+</details>
 
 ## 如何复测
 

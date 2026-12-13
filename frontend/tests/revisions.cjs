@@ -14,10 +14,35 @@ async function main() {
       page.setDefaultTimeout(8000);
       await page.goto(process.argv[2]);
     };
+    const starts = [];
+    editor.on("request", req => {
+      if (req.method() === "POST" && new URL(req.url()).pathname === "/workflow/runs") {
+        starts.push(req.postDataJSON().article_id);
+      }
+    });
     await open(editor);
-    await editor.locator("select").first().selectOption({ index: 1 });
+    await button(editor, "文章库").click();
+    await editor.locator(".library-more summary").click();
+    const topic = editor.getByLabel("按主题筛选");
+    await topic.fill("不存在的主题");
+    await button(editor, "按相关度排序").click();
+    await visible(editor, ".library-results", "没有符合条件的文章");
+    await topic.fill("家具");
+    const [response] = await Promise.all([
+      editor.waitForResponse(r => new URL(r.url()).pathname === "/filter"),
+      button(editor, "按相关度排序").click(),
+    ]);
+    const {candidates} = await response.json();
+    assert.equal(candidates.length, 1);
+    await button(editor, "清除智能筛选").waitFor();
+    await visible(editor, ".library-preview h2", candidates[0].title);
+    await button(editor, "送到审稿台").click();
+    await editor.locator("select").first().locator("option:checked").filter({hasText: candidates[0].title}).waitFor({state:"attached"});
+    assert.equal(await editor.locator("select").first().inputValue(), candidates[0].id);
+    assert.deepEqual(starts, []);
     await button(editor, "开始流程").click();
     await visible(editor, ".proof-note", "请核对稿件");
+    assert.deepEqual(starts, [candidates[0].id]);
     await open(reviewer);
     await visible(reviewer, ".proof-note", "请核对稿件");
     await button(reviewer, "审核通过").click();

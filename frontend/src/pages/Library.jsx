@@ -149,7 +149,7 @@ export default function Library({filterPreset}) {
     try {
       const r = await api.filter({ query: topic, only_new: false, hide_rewritten: false, top_n: 60 });
       if (version!==requestId.current) return;
-      const ids = (r.results || []).map(x=>x.id);
+      const ids = r.candidates.map(x=>x.id);
       setRank(ids);
       setSelectedId(null);
       if (!ids.length) toast(tf("没有匹配到文章","No matches found"), "err");
@@ -184,6 +184,7 @@ export default function Library({filterPreset}) {
       <header className="library-top">
         <h1>{t("文章库")}</h1>
         <span className="library-total">{tf("共 {n} 篇","{n} stories",{n:num(total)})}</span>
+        <span className="library-stage">{tf("先选稿，再交给 AI 改写","Choose a story before AI rewriting")}</span>
         <div className="library-search">
           <Icon.search size={19} />
           <input type="search" value={f.search} onChange={e=>choose("search",e.target.value)}
@@ -223,7 +224,12 @@ export default function Library({filterPreset}) {
             </label>
             {!DEMO && <>
               <label>{tf("按主题筛选","Filter by topic")}
-                <input type="text" value={topic} onChange={e=>setTopic(e.target.value)} placeholder={t("例如：AI 融资、零售转型")} />
+                <input type="text" value={topic} onChange={e=>{
+                  requestId.current++;
+                  setTopic(e.target.value);
+                  setRank(null);
+                  setFiltering(false);
+                }} placeholder={t("例如：AI 融资、零售转型")} />
               </label>
               <Btn sm disabled={!topic.trim()} busy={filtering} onClick={runTopicFilter}>{filtering ? t("筛选中…") : t("按相关度排序")}</Btn>
               {rank && <Btn sm kind="ghost" onClick={()=>setRank(null)}>{t("清除智能筛选")}</Btn>}
@@ -277,8 +283,11 @@ export default function Library({filterPreset}) {
             <div className="library-actions">
               {!draft && a.status!=="ignored" && <Btn kind="primary" disabled={updating}
                 onClick={()=>a.status==="new" ? updateArticle("confirm",a.id,true) : navigate("pipeline",{articleId:a.id})}>
-                {tf("送到审稿台","Send to desk")}<Icon.arrow/>
+                {DEMO ? "模拟 AI 改写这篇" : tf("送到审稿台","Send to desk")}<Icon.arrow/>
               </Btn>}
+              {!draft && a.status!=="ignored" && <span className="library-hint">
+                {DEMO ? "只演示这篇，不调用模型" : tf("确认设置并开始流程后才会改写", "Review settings and start the workflow to rewrite")}
+              </span>}
               {DEMO && draft && <Btn kind="primary" onClick={()=>navigate("pipeline",{articleId:a.id})}>打开审稿台</Btn>}
               {draft && <Btn onClick={()=>navigate("review",{selectedId:draft.id,tab:draft.status==="draft" ? (draft.submitted===false?"inbox":"pending") : draft.status})}>{t("查看草稿")}</Btn>}
               {a.status==="new" && <Btn disabled={updating} onClick={()=>updateArticle("confirm",a.id)}>{t("确认")}</Btn>}

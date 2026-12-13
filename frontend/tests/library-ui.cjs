@@ -27,6 +27,7 @@ async function test() {
       const rows = page.locator('.library-item');
       await rows.first().waitFor();
       assert.equal(await rows.count(),3);
+      assert.match(await page.locator('.library-stage').innerText(),/先选稿，再交给 AI 改写/);
       assert.equal(await page.locator('.library-trial').evaluate(a => a.href),'https://example.org/trial/');
       assert.equal(await page.locator('.library-facet [aria-pressed=true]').count(),2);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -42,7 +43,7 @@ async function test() {
       assert.equal(await rows.count(),1);
       await rows.first().click();
       await page.locator('.library-preview h2').filter({hasText:'旧木椅'}).waitFor();
-      await click('送到审稿台');
+      await click('模拟 AI 改写这篇');
       await page.locator('.story-heading').filter({hasText:'木椅'}).waitFor();
       assert.equal(new URL(page.url()).hash,'');
       await page.goto('https://example.org/demo/#filter');

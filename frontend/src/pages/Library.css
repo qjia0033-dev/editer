@@ -37,7 +37,14 @@
   border-bottom:1px solid var(--hairline);
 }
 .library-page h1 {font:var(--lib-title) clamp(34px,2.7vw,50px)/1.2 var(--lib-serif);}
-.library-total {margin-right:auto;font-size:var(--lib-ui);color:var(--muted);}
+.library-total {font-size:var(--lib-ui);color:var(--muted);}
+.library-stage {margin-right:auto;padding-inline-start:1.4em;border-inline-start:1px solid var(--hairline);color:var(--muted);font-size:var(--lib-ui);}
+.library-hint {color:var(--muted);font-size:var(--lib-meta);order:1;}
+@media(max-width:1020px){
+  .library-page .library-top {flex-wrap:wrap;row-gap:10px;}
+  .library-stage {order:4;flex-basis:100%;border:0;padding:0;font-size:13px;}
+  .library-total {margin-right:auto;}
+}
 .library-search {position:relative;width:clamp(225px,23vw,385px);}
 .library-search svg {position:absolute;top:50%;left:13px;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
 .library-search input[type=search] {font-size:var(--lib-ui);min-height:40px;padding-left:40px;}

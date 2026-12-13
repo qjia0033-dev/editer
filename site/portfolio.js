@@ -5,7 +5,7 @@ const nextStep = document.querySelector(".next-step");
 
 function selectTab(tab) {
   const next = tabs[tabs.indexOf(tab) + 1];
-  nextStep.textContent = next ? "下一步，" + next.textContent + " →" : "看林悦最终的标题 ↓";
+  nextStep.textContent = next ? "下一步，" + next.textContent + " →" : "看修改后的标题 ↓";
   tabs.forEach((button) => {
     const selected = button === tab;
     button.setAttribute("aria-selected", String(selected));

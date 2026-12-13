@@ -54,7 +54,7 @@ test("采集不重复，访客数据隔离",async()=>{
   assert.equal((await (await load("new")).api.articles()).count,10);
 });
 
-test("筛选链接进入三篇未改写来稿，送审后结果同步", async()=>{
+test("AI 改写前筛到三篇，确认一篇只处理这一篇", async()=>{
   const {api}=await load("filter");
   const stories=(await api.articles()).articles;
   assert.equal((await api.workflowRuns()).runs.length,3);
@@ -63,7 +63,15 @@ test("筛选链接进入三篇未改写来稿，送审后结果同步", async()=
   assert.equal(filterArticles(stories,{rewritten:"yes"}).length,1);
   const matches=filterArticles(stories,api.filterPreset);
   assert.equal(matches.length,3);
-  for (const item of matches) {
+  assert.equal((await api.workflowRuns()).runs.length,3);
+  const [chosen,...others]=matches;
+  await api.article(chosen.id);
+  assert.equal((await api.workflowRuns()).runs.length,3);
+  await api.startWorkflow({article_id:chosen.id});
+  assert.deepEqual(filterArticles((await api.articles()).articles,api.filterPreset),others);
+  assert.equal((await api.workflowRuns()).runs.length,4);
+  assert.deepEqual((await api.drafts()).drafts.filter(d=>matches.some(m=>m.id===d.article_id)).map(d=>d.article_id),[chosen.id]);
+  for (const item of others) {
     assert.equal(item.source,"槟城商业通讯");
     assert.ok(!item.has_rewrite);
     const result=await api.startWorkflow({article_id:item.id});
