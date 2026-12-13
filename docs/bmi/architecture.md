@@ -7,7 +7,7 @@
 ```mermaid
 flowchart LR
     subgraph 工作台["工作台（React · frontend/）"]
-        UI1[编辑部流程]
+        UI1[审稿台]
         UI2[文章库 / 新闻源 / 风格库]
         UI3[审核发布]
     end
@@ -37,7 +37,7 @@ flowchart LR
 
 | 层 | 位置 | 管什么 |
 |---|---|---|
-| 工作台 | `frontend/src/pages/` | `Pipeline.jsx` 编辑部流程（概览、从文章库选或粘贴来稿开始、流程图、原文和稿子对照、证据、拍板、重试），`Library.jsx` 看文章、开始流程，`Sources.jsx` 管新闻源，`Voice.jsx` 管风格库（House Style），`Review.jsx` 审核和导出，`Settings.jsx` 换模型、看用量。界面和初稿默认中文，可切英文 |
+| 工作台 | `frontend/src/pages/` | `Pipeline.jsx` 管理来稿队列、流程概览、选稿、粘贴和运行状态，`Desk.jsx` 展示单篇稿件、原文、核对建议、修改与撤销、预览、审核和处理记录，`Library.jsx` 看文章、开始流程，`Sources.jsx` 管新闻源，`Voice.jsx` 管风格库（House Style），`Review.jsx` 审核和导出，`Settings.jsx` 换模型、看用量。界面和初稿默认中文，可切英文 |
 | 登录和权限 | `backend/app/auth.py` | 中间件：登录、按角色放行、写审计日志 |
 | 接口 | `backend/app/routers/` | 只收参数、调业务、回结果。请求和响应都有 Pydantic 模型（`backend/app/schemas/`） |
 | 工作流 | `backend/app/agents/` | LangGraph 状态图：把各个业务步骤串起来，管重试、人工节点、断点恢复 |
@@ -48,6 +48,12 @@ flowchart LR
 | 发布 | `backend/app/publishers/website.py`、`review_gate.py` | 发到 WordPress；发布前的审核关卡和防重复 |
 
 `backend/app/main.py` 只做组装：挂中间件、挂路由、托管前端构建产物，启动时把上次没跑完的流程标成「被打断」。共享对象（各个库、任务管理器）在 `backend/app/state.py` 里，整个进程只建一次。
+
+### 审稿台的数据来源
+
+正式版从流程详情读取审核状态和初稿检查结果，另取原文与当前草稿。保存和撤销都通过 `PATCH /drafts/{draft_id}` 更新标题和正文，不重新运行初稿检查。在审稿台通过或退回时，`POST /workflow/runs/{run_id}/decision` 恢复等待中的流程。独立草稿审批接口只更新草稿。
+
+演示版经 `npm run build:demo` 单独构建。Vite 将接口模块、来源管理、风格库和设置切换到 `frontend/src/demo/`，使用页面内存中的虚构数据。家具店的标题纠错、示意图、重复报道与改写超时均为预设示例。刷新即重置。
 
 ## 工作流（LangGraph）
 
@@ -141,13 +147,13 @@ graph TD;
 
 ### 每次运行花了多少
 
-模型的每次调用都记下是哪次运行发起的（`run_id`，日志里也带），所以每条运行都能算出：模型调用次数、Token、模型耗时、估算费用、从开始到进审核队列的时间、自动重试次数（`runs.run_metrics`）。工作台顶部的概览（`GET /workflow/stats`）汇总所有运行：平均到审核时间、第一次输出就通过校验的比例、自动重试次数、总费用。
+模型的每次调用都记下是哪次运行发起的（`run_id`，日志里也带），所以每条运行都能算出：模型调用次数、Token、模型耗时、估算费用、从开始到进审核队列的时间、自动重试次数（`runs.run_metrics`）。来稿队列中的「流程概览」（`GET /workflow/stats`）汇总所有运行：平均到审核时间、第一次输出就通过校验的比例、自动重试次数、总费用。
 
 费用按 `backend/app/pricing.py` 的单价估算：默认是 DeepSeek `deepseek-flash` 的高峰价（2026-11-13 从官方价格页读取；当天 `deepseek-chat` 实际由 deepseek-flash 回答）。缓存命中的输入 Token 按命中价算。非高峰时段半价，所以按这个单价算出来的是上限。价格变了改 `.env` 里的 `MODEL_PRICE_*`。
 
 ### 故障注入
 
-`WORKFLOW_FAULTS=on` 时，开始流程可以带 `faults` 参数，在真实代码路径上制造故障：模型超时、模型乱回、检索为空、发布失败（`backend/app/faults.py`）。工作台「编辑部流程」页会多出一个「演示：制造一个故障」选项。默认关闭。测试结果见 [evaluation-report.md](evaluation-report.md)。
+`WORKFLOW_FAULTS=on` 时，开始流程可以带 `faults` 参数，在真实代码路径上制造故障：模型超时、模型乱回、检索为空、发布失败（`backend/app/faults.py`）。审稿台的「开始一篇」区域会多出一个「演示：制造一个故障」选项。默认关闭。测试结果见 [evaluation-report.md](evaluation-report.md)。
 
 ## 模型层
 

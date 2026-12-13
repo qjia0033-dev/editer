@@ -1,6 +1,6 @@
 # 部署手册
 
-两种跑法：
+正式版有两种跑法。
 
 | | 本机开发 | Docker Compose |
 |---|---|---|
@@ -10,6 +10,18 @@
 | 前端 | Vite 开发服务器 :5173 | nginx :8080 |
 
 架构见 [architecture.md](architecture.md)。
+
+## 仅演示审稿流程
+
+[公开中文演示](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/)使用预设来稿，无需后端、模型密钥或登录。若要自行构建，在仓库根目录执行以下命令。
+
+```bash
+cd frontend
+npm ci
+npm run build:demo
+```
+
+用浏览器打开 `dist-demo/index.html`。刷新会清除本页操作，不会向网站发稿。正式工作台仍使用 `npm run build` 生成的 `dist/`。
 
 ## 一、本机开发
 
@@ -25,9 +37,9 @@ scripts/setup.sh      # 建 backend/.venv、装依赖、生成 backend/.env
 scripts/dev.sh        # 后端 :8000 + 工作台 :5173
 ```
 
-浏览器打开 http://localhost:5173 ，默认进「编辑部流程」页，界面默认中文（左下角可切英文）。
+浏览器打开 http://localhost:5173 ，进入「审稿台」，默认中文。点右上角头像可切换英文。
 
-第一次用：先在「Sources」页点「Ingest all」采集新闻；风格库可以用 `scripts/seed_demo.py` 放几篇范文（后端停着的时候跑）。录演示视频的完整步骤见 [demo-runbook.md](demo-runbook.md)。
+第一次用：先在「来源管理」点「全部采集」，在「文章库」选稿后点「送到审稿台」。风格库可以用 `scripts/seed_demo.py` 放几篇范文（后端停着的时候跑）。录演示视频的完整步骤见 [demo-runbook.md](demo-runbook.md)。
 
 - 编辑部数据库是 `backend/data/editorial.sqlite3`，第一次启动会自动建表。
 - 不用登录：所有请求都当成本机管理员 `local`，审计日志里记的也是 `local`。
@@ -167,7 +179,7 @@ docker compose down -v     # 停止并删除所有数据卷（数据库、草稿
 | 登录后马上又让登录 | 会话过期（默认 12 小时），或账号被停用 |
 | 流程停在「失败，等处理」 | 详情页红框里是原因；修好原因后点「从断点重试」，前面做完的步骤不会重做 |
 | 流程停在「被打断，等处理」 | 服务重启时这条流程正在跑；点「从断点重试」 |
-| 发 WordPress 报「只发审核通过的稿子」 | 官网只能发审核通过的草稿，从「编辑部流程」或「审核发布」页走 |
+| 发 WordPress 报「只发审核通过的稿子」 | 官网只能发审核通过的草稿，在审稿台开始流程时选择「发到 WordPress」，再由审稿人确认 |
 
 每个响应都带 `X-Request-ID`，日志是一行一条 JSON，用这个 ID 能把一次请求的所有日志找出来：
 

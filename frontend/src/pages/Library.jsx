@@ -140,8 +140,8 @@ export default function Library() {
       <div className="stats">
         <Stat label={t("文章")} value={num(counts.all)} sub={t("可用素材")} />
         <Stat label={t("待处理")} value={num(counts.new)} sub={t("还没确认")} />
-        <Stat label={t("已改写")} value={num(counts.rewritten)} sub={t("跑过改写管线")} />
-        <Stat label={t("已入草稿")} value={num(counts.drafted)} sub={t("可在审核发布页处理")} />
+        <Stat label={t("已改写")} value={num(counts.rewritten)} sub={tf("已生成初稿","First drafts created")} />
+        <Stat label={t("已入草稿")} value={num(counts.drafted)} sub={tf("前往审核发布查看","See Review & publish")} />
       </div>
 
       <div className="split">
@@ -207,10 +207,11 @@ export default function Library() {
                   <Btn kind="primary" onClick={async () => {
                     if (a.status === "new") await act("confirm", a.id);
                     navigate("pipeline", { articleId: a.id });
-                  }}>{t("开始编辑部流程")}</Btn>
+                  }}>{tf("送到审稿台","Send to desk")}</Btn>
                 )}
                 {a.status === "new" && <Btn kind="good" onClick={() => act("confirm", a.id)}>{t("确认")}</Btn>}
-                {draft && <Btn onClick={() => navigate("review", { selectedId: draft.id, tab: draft.status==="draft" ? "pending" : draft.status })}>{t("查看草稿")}</Btn>}
+                {DEMO && draft && <Btn kind="primary" onClick={()=>navigate("pipeline",{articleId:a.id})}>打开审稿台</Btn>}
+                {draft && <Btn onClick={() => navigate("review", { selectedId: draft.id, tab: draft.status==="draft" ? (draft.submitted===false?"inbox":"pending") : draft.status })}>{t("查看草稿")}</Btn>}
                 {a.status !== "ignored"
                   ? <Btn kind="ghost" onClick={() => act("ignore", a.id)}>{t("忽略")}</Btn>
                   : <Btn kind="good" onClick={() => act("confirm", a.id)}>{t("重新确认")}</Btn>}

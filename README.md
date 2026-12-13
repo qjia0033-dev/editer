@@ -2,7 +2,9 @@
 
 **江倩　/　FDE 作品集**　　[免登录体验中文工作台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/)　·　[浏览互动案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[查看演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
 
-演示使用虚构来稿和预设初稿。点「修改草稿」，核对开店时间，保存后可以审核、退回或导出。所有操作只在当前页面生效。
+打开审稿台，先看「原文」里的开店时间，再切回「核对建议」。你可以采用建议，也可以点击标题自己改。通过后可下载 CSV 或 JSON 文件。
+
+演示使用虚构来稿、预设建议和 AI 示意图，所有修改仅在当前页面生效，不会调用模型或对外发稿。
 
 **“槟城家具商明年再开 12 家店。”这个标题能发吗？**
 
@@ -10,7 +12,7 @@
 
 [跟着财经编辑林悦审一次稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#exercise)　·　[看她最后用了什么标题](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#headline)
 
-![工作台的原文对照与人工签发界面，采用本地演示数据](site/public/portfolio/workflow.webp)
+![工作台的原文对照与人工签发界面，采用本地演示数据](site/public/portfolio/newsroom-review.jpg)
 
 ## 我做了什么
 
@@ -53,6 +55,8 @@
 本地工程版使用 React、FastAPI、LangGraph 和 SQLite。Docker Compose 可接入 PostgreSQL。WordPress 发布已通过模拟接口测试，客户生产环境和真实站点发布尚未验证。
 
 ## 查看作品集与运行工作台
+
+[审稿台交互验收与复测方法](docs/bmi/desk-ui.md)
 
 工作台和稿件默认使用中文，英文仍可选。演示版只使用预设稿件，不连接后端。要离线演示，在 `frontend` 目录运行 `npm run build:demo` 后打开 `dist-demo/index.html`。
 

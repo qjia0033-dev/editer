@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, getToken, setToken } from "./api.js";
-import { Btn, Field, Icon, Logo, Notice, ToastHost } from "./components/ui.jsx";
+import { Btn, Field, Notice, ToastHost } from "./components/ui.jsx";
 import Library from "./pages/Library.jsx";
 import Voice from "./pages/Voice.jsx";
 import Sources from "./pages/Sources.jsx";
@@ -8,17 +8,108 @@ import Review from "./pages/Review.jsx";
 import Settings from "./pages/Settings.jsx";
 import Pipeline from "./pages/Pipeline.jsx";
 import { getLang, setLang, t, tf, useLang } from "./i18n.js";
+import { useInteractionGuard } from "./components/InteractionGuard.jsx";
+import "./shell.css";
 
 const DEMO = import.meta.env.MODE === "demo";
-// 模块级常量：中文原文原样存着，渲染时才 t()——否则切语言不会重新求值。
 const NAV = [
-  { id: "pipeline", group: "编辑部", color: "#0B4A7A", zh: "编辑部流程", en: "Editorial Pipeline", icon: Icon.flow, page: Pipeline, sub: "查重、参考范文、改写、数字核对、人工审核与发布" },
-  { id: "library", group: "素材", color: "#30B0C7", zh: "文章库", en: "Article Library", icon: Icon.library, page: Library, sub: "所有采集、搜索和粘贴进来的文章" },
-  { id: "sources", group: "素材", color: "#34C759", zh: "来源管理", en: "Sources", icon: Icon.db, page: Sources, sub: "RSS 订阅源与全网搜索" },
-  { id: "voice", group: "素材", color: "#FF375F", zh: "风格库", en: "House Style", icon: Icon.voice, page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来" },
-  { id: "review", group: "发布", color: "#5E5CE6", zh: "审核发布", en: "Review & Publish", icon: Icon.check, page: Review, sub: "草稿箱、待审、通过与导出" },
-  { id: "settings", group: "", color: "#8E8E93", zh: "设置", en: "Settings", icon: Icon.gear, page: Settings, sub: "写作模型、外部搜索与用量" },
+  { id: "pipeline", zh: "审稿台", en: "Desk", page: Pipeline },
+  { id: "library", zh: "文章库", en: "Library", page: Library, sub: "所有采集、搜索和粘贴进来的文章", demo: "查看或筛选样例来稿。" },
+  { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: "从虚构的订阅源采集来稿。" },
+  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: "查看每类报道的写法和示例。" },
+  { id: "review", zh: "审核发布", en: "Review & publish", page: Review, sub: "草稿箱、待审、通过与导出", demo: "编辑、审核并导出文件。" },
+  { id: "settings", zh: "设置", en: "Settings", page: Settings, sub: "写作模型、外部搜索与用量", demo: "演示说明与数据管理。" },
 ];
+
+function Wordmark() {
+  return <span className="newsroom-wordmark">Newsroom <sup>AI</sup></span>;
+}
+
+function Masthead({ view, lang, health, user, onLogout }) {
+  const { navigate, core } = useApp();
+  const [open, setOpen] = useState(null);
+  const header = useRef(null);
+  const profile = useRef(null);
+  const navButton = useRef(null);
+  const toggle = (name) => setOpen(prev => prev === name ? null : name);
+  const go = id => { setOpen(null); navigate(id); };
+  const userLabel = user && (lang === "en" ? user.role : ({ admin: "管理员", reviewer: "审稿人", editor: "编辑" })[user.role] || user.role);
+  const profileLabel = DEMO ? "演示菜单" : tf("账户与语言", "Account & language");
+  const status = health ? tf("后端正常 · {n} 来源", "Online · {n} sources", { n: health.sources }) : health === false ? t("后端未连接") : t("连接中…");
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = e => { if (!header.current?.contains(e.target)) setOpen(null); };
+    const onKey = e => {
+      if (e.key !== "Escape") return;
+      (open === "nav" ? navButton : profile).current?.focus();
+      setOpen(null);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <header className="newsroom-head" ref={header}>
+      <button type="button" className="mast-button nav-toggle" aria-controls="desk-nav" ref={navButton}
+        aria-label={open === "nav" ? tf("关闭导航", "Close navigation") : tf("打开导航", "Open navigation")}
+        aria-expanded={open === "nav"} onClick={() => toggle("nav")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={open === "nav" ? "M5 5l14 14M5 19L19 5" : "M3 5h18M3 12h18M3 19h18"} /></svg>
+      </button>
+      <button type="button" className="mast-home" aria-label="Newsroom AI" onClick={() => go("pipeline")}><Wordmark /></button>
+      <nav id="desk-nav" className="desk-nav" aria-label={tf("工作台导航", "Workspace")} data-open={open === "nav"}>
+        {NAV.filter(n => n.id !== "settings").map(n => (
+          <button type="button" key={n.id} onClick={() => go(n.id)} aria-current={view === n.id ? "page" : undefined}>
+            {n[lang]}
+            {n.id === "sources" && core.status?.sources?.failing > 0 && <span className="dot bad" title={t("失败")} />}
+          </button>
+        ))}
+      </nav>
+      <div className="mast-actions">
+        {DEMO ? <span className="mast-mode" title="虚构来稿，刷新重置，不对外发布">演示版</span>
+          : <button type="button" className="mast-language" aria-label={t("语言切换")} onClick={() => { setOpen(null); setLang(lang === "zh" ? "en" : "zh"); }}>
+            {lang === "zh" ? "EN" : "中文"}
+          </button>}
+        <button type="button" className="mast-button" aria-current={view === "settings" ? "page" : undefined}
+          aria-label={t("设置")} title={t("设置")} onClick={() => go("settings")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9.5 4.3 10.3 2h3.4l.8 2.3 1.8.8 2.2-1 2.4 2.4-1 2.2.8 1.8 2.3.8v3.4l-2.3.8-.8 1.8 1 2.2-2.4 2.4-2.2-1-1.8.8-.8 2.3h-3.4l-.8-2.3-1.8-.8-2.2 1-2.4-2.4 1-2.2-.8-1.8-2.3-.8v-3.4l2.3-.8.8-1.8-1-2.2 2.4-2.4 2.2 1z" transform="translate(1.2 .3) scale(.9)" />
+            <circle cx="12" cy="12" r="3.45" />
+          </svg>
+        </button>
+        <button type="button" className="mast-profile" aria-expanded={open === "profile"} aria-controls="mast-menu"
+          aria-label={profileLabel} title={profileLabel} ref={profile} onClick={() => toggle("profile")}>
+          {DEMO ? "林" : user?.username?.slice(0, 1).toUpperCase() || "N"}
+          {!DEMO && <span className={health ? "dot ok" : health === false ? "dot bad" : "dot"} title={status} />}
+        </button>
+        <div id="mast-menu" className="mast-menu" hidden={open !== "profile"}>
+          {DEMO ? <>
+            <p>稿件为虚构示例。刷新会重置修改，审核通过不会对外发布。</p>
+            <button type="button" onClick={() => location.reload()}>重置演示</button>
+            <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">返回作品集 <span aria-hidden="true">↗</span></a>
+          </> : <>
+            {user && <strong>{user.username} · {userLabel}</strong>}
+            <p>{status}<br />{core.status?.rewrite?.configured ? core.status.rewrite.model : t("模型未配置")}</p>
+            <div className="langseg" role="group" aria-label={t("语言切换")}>
+              {["zh", "en"].map(code =>
+                <button key={code} type="button" aria-pressed={lang === code} className={lang === code ? "active" : ""} onClick={() => setLang(code)}>
+                  {code === "zh" ? "中文" : "EN"}
+                </button>)}
+            </div>
+            {user && <button type="button" onClick={onLogout}>{t("退出登录")}</button>}
+          </>}
+        </div>
+      </div>
+    </header>
+  );
+}
+
 /** 页面级错误边界：某一页渲染炸了只影响那一页，导航和其它页面照常可用。 */
 class PageBoundary extends React.Component {
   constructor(p) { super(p); this.state = { error: null }; }
@@ -79,6 +170,7 @@ function Main({ user, onLogout }) {
   const handoff = useRef(null);
 
   useEffect(() => {
+    if (DEMO) return;
     let alive = true;
     const check = () => api.health().then((h) => alive && setHealth(h)).catch(() => alive && setHealth(false));
     check();
@@ -103,120 +195,47 @@ function Main({ user, onLogout }) {
   const ctx = useMemo(() => ({ core, reload, trackJob, navigate, takeHandoff }), [core, reload, trackJob, navigate, takeHandoff]);
   const item = NAV.find((n) => n.id === view) || NAV[0];
   const Page = item.page;
-  const demoSub = DEMO && {
-    pipeline:"选一篇来稿，核对原文，再决定是否通过。",
-    sources:"从虚构的订阅源采集来稿。",voice:"读一读每种报道的写法。",
-    library:"查看或筛选本页的样例来稿。",review:"编辑、审核并导出文件。",settings:"演示说明与数据管理。"
-  };
   useEffect(() => {
     document.querySelector(".content")?.scrollTo(0,0);
     window.scrollTo(0,0);
   }, [view]);
-  const stats = core.drafts || {};
-  const badge = { library: core.articles?.count, review: stats.pending_review, sources: core.status?.sources?.total };
 
   return (
     <ToastHost>
       <AppCtx.Provider value={ctx}>
-        <div className={DEMO ? "app demo" : "app"}>
-          <aside className="sidebar">
-            <div className="brand">
-              <Logo size={30} />
-              <div>
-                <div className="bt">Newsroom AI</div>
-                <div className="bs">{DEMO ? "中文工作台演示" : t("给中小企业媒体编辑部")}</div>
-              </div>
-            </div>
-            <nav className="nav">
-              {NAV.filter((n) => n.group).map((n, i, list) => {
-                const I = n.icon;
-                const b = badge[n.id];
-                const alert = n.id === "sources" && (core.status?.sources?.failing || 0) > 0;
-                const head = i === 0 || list[i - 1].group !== n.group;
+        <div className={`app newsroom-shell view-${view}${DEMO ? " demo" : ""}`}>
+          <Masthead view={view} lang={lang} user={user} health={health} onLogout={onLogout} />
+          {jobs.length > 0 && (
+            <div className="jobstrip">
+              {jobs.map((j) => {
+                const p = j.progress || {};
+                const pct = p.percent || (j.status === "succeeded" ? 100 : j.status === "running" ? 45 : 10);
                 return (
-                  <React.Fragment key={n.id}>
-                    {head && <div className="nav-group">{t(n.group)}</div>}
-                    <button className={view === n.id ? "active" : ""} onClick={() => navigate(n.id)}>
-                      <span className="ico" style={{ color: n.color }}><I /></span>
-                      <span className="lbl"><span>{lang === "en" ? n.en : n.zh}</span></span>
-                      {b ? <span className={alert ? "badge alert" : "badge"}>{b}</span> : null}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </nav>
-            <div className="sidefoot">
-              {NAV.filter((n) => !n.group).map((n) => {
-                const I = n.icon;
-                return (
-                  <button key={n.id} className={view === n.id ? "navlink active" : "navlink"} onClick={() => navigate(n.id)}>
-                    <span className="ico" style={{ color: n.color }}><I /></span>{lang === "en" ? n.en : n.zh}
-                  </button>
-                );
-              })}
-              {!DEMO && <><div className="sf-row">
-                <span className={`dot ${health ? "ok" : health === false ? "bad" : ""}`} />
-                <span>{health ? tf("后端正常 · {n} 来源", "Online · {n} sources", { n: health.sources }) : health === false ? t("后端未连接") : t("连接中…")}</span>
-              </div>
-              {user && (
-                <div className="userbox">
-                  <span>{user.username} · {lang==="en" ? user.role : ({admin:"管理员",reviewer:"审稿人",editor:"编辑"})[user.role] || user.role}</span>
-                  <div className="spacer" style={{ flex: 1 }} />
-                  <button className="btn ghost sm" onClick={onLogout}>{t("退出登录")}</button>
-                </div>
-              )}
-              <div className="langseg" role="group" aria-label={t("语言切换")}>
-                <button className={lang === "zh" ? "active" : ""} onClick={() => setLang("zh")}>中文</button>
-                <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>EN</button>
-              </div></>}
-            </div>
-          </aside>
-
-          <div className="workspace">
-            {DEMO && <div className="demo-bar">
-              <span>预设稿件 · 刷新重置 · 不发布</span>
-              <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">作品集 ↗</a>
-              <Btn sm onClick={()=>location.reload()}>重置演示</Btn>
-            </div>}
-            <header className="topbar">
-              <span className="tt-ico" style={{ color: item.color }}><item.icon size={26} /></span>
-              <div>
-                <div className="tt">{lang === "en" ? item.en : item.zh}</div>
-                <div className="ts">{DEMO ? demoSub[view] : t(item.sub)}</div>
-              </div>
-              <div className="spacer" />
-              {!DEMO && <>{core.status?.rewrite?.configured
-                ? <span className="pill blue"><span className="dot" style={{ background: "var(--accent)" }} />{core.status.rewrite.model}</span>
-                : <span className="pill amber">{t("模型未配置")}</span>}
-              <span className={health ? "pill green" : "pill"}><span className={`dot ${health ? "ok" : ""}`} />{health ? t("在线") : t("离线")}</span></>}
-            </header>
-
-            {jobs.length > 0 && (
-              <div className="jobstrip">
-                {jobs.map((j) => {
-                  const p = j.progress || {};
-                  const pct = p.percent || (j.status === "succeeded" ? 100 : j.status === "running" ? 45 : 10);
-                  return (
-                    <div className="jobcard" key={j.id}>
-                      <div className="jh">
-                        <span>{jobText(j.title || j.type)}</span>
-                        <div className="spacer" style={{ flex: 1 }} />
-                        <span className={`pill ${j.status === "failed" ? "red" : j.status === "succeeded" ? "green" : "amber"}`}>
-                          {{ queued: t("排队"), running: t("进行中"), succeeded: t("完成"), failed: t("失败") }[j.status] || j.status}
-                        </span>
-                      </div>
-                      <div className="jm">{j.status === "failed" ? j.error : jobText(p.message || "")}</div>
-                      <div className="jbar"><i style={{ width: `${pct}%` }} /></div>
+                  <div className="jobcard" key={j.id}>
+                    <div className="jh">
+                      <span>{jobText(j.title || j.type)}</span>
+                      <div className="spacer" style={{ flex: 1 }} />
+                      <span className={`pill ${j.status === "failed" ? "red" : j.status === "succeeded" ? "green" : "amber"}`}>
+                        {{ queued: t("排队"), running: t("进行中"), succeeded: t("完成"), failed: t("失败") }[j.status] || j.status}
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
-            )}
+                    <div className="jm">{j.status === "failed" ? j.error : jobText(p.message || "")}</div>
+                    <div className="jbar"><i style={{ width: `${pct}%` }} /></div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
-            <main className="content">
-              <PageBoundary viewId={view}><Page key={view} /></PageBoundary>
-            </main>
-          </div>
+          <main className="content">
+            {view !== "pipeline" && (
+              <header className="section-intro">
+                <h1>{item[lang]}</h1>
+                <p>{DEMO ? item.demo : t(item.sub)}</p>
+              </header>
+            )}
+            <PageBoundary viewId={view}><Page key={view} /></PageBoundary>
+          </main>
         </div>
       </AppCtx.Provider>
     </ToastHost>
@@ -225,6 +244,7 @@ function Main({ user, onLogout }) {
 
 /* ------------------------------------------------------ 登录（后端 AUTH_MODE=on 时才出现） */
 export default function App() {
+  useInteractionGuard();
   useLang();
   const [auth, setAuth] = useState({ checked: false, enabled: false, user: null });
 
@@ -236,7 +256,7 @@ export default function App() {
       const me = await api.me().catch(() => null);
       setAuth({ checked: true, enabled: true, user: me });
     } catch {
-      setAuth({ checked: true, enabled: false, user: null }); // 后端没连上：照常进界面，侧栏会显示「后端未连接」
+      setAuth({ checked: true, enabled: false, user: null }); // 后端没连上：照常进界面，账户菜单会显示「后端未连接」
     }
   }, []);
   useEffect(() => { check(); }, [check]);
@@ -269,8 +289,7 @@ function Login({ onDone }) {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={submit}>
-        <Logo size={34} />
-        <div className="lt">Newsroom AI</div>
+        <Wordmark />
         <div className="ls">{t("账号由管理员分配。编辑能改写，审稿人能审核和发布。")}</div>
         {err && <div style={{ marginBottom: 12 }}><Notice kind="err">{err}</Notice></div>}
         <Field label={t("用户名")}><input type="text" autoComplete="username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} /></Field>

@@ -2,11 +2,13 @@
 export const examples = [
   {
     id:"retail", source:"槟城商业通讯", title:"槟城家具商公布第三季度业绩",
-    full_text:"第三季度，槟城一家家具商新开了 12 家门店，营收同比增长 18%，原材料成本上涨 9%。\n\n管理层表示，公司明年计划继续扩张，具体开店数量尚未确定。",
+    full_text:"第三季度，槟城一家家具商新开了 12 家门店。营收同比增长 18%，原材料成本上涨 9%。\n\n管理层表示，公司明年计划继续扩张，具体开店数量尚未确定。",
     headline:"槟城家具商明年再开 12 家店",
-    copy:"这家家具商第三季度营收同比增长 18%，同期原材料成本上涨 9%。管理层表示，明年将继续扩张。",
+    copy:"这家家具商第三季度营收同比增长 18%，同期原材料成本上涨 9%。\n\n管理层表示，公司明年计划继续扩张。",
     suggestion:"槟城家具商第三季度新开 12 家店",
-    hint:"12 家店是哪段时间开的？请对照原文，修改初稿标题。",
+    proof:{ issue:"开店时间有误", problem:"明年再开", correct:"第三季度新开", evidence:"第三季度",
+      explanation:"12 家店开在第三季度，明年的开店数还没确定。" },
+    hint:"请核对开店时间。",
     style:"业绩报道", guide:"标题写清时间和已经发生的变化。把管理层的计划留在正文里，并注明是谁说的。",
   },
   {
@@ -57,9 +59,9 @@ function generate(r) {
   lookup(articles,e.id).has_rewrite = true;
   drafts.unshift({id:e.id,article_id:e.id,title:e.headline,content:e.copy,source:e.source,model:"示例稿",
     status:"draft",submitted:true,revision_history:[],updated_at:now(),quality:{estimated_char_count:e.copy.length},
-    editorial_review_notes:e.guide,original:e.full_text,suggestion:e.suggestion});
+    editorial_review_notes:e.guide,original:e.full_text,suggestion:e.suggestion,initial_title:e.headline,proof:e.proof});
   log(r,"generate","载入预设初稿");
-  log(r,"validate","标出原文和初稿里的数字，交给编辑核对");
+  log(r,"validate","提交人工核对");
 }
 function start(id) {
   const old = runs.find(r=>r.article_id===id);
@@ -94,6 +96,7 @@ function revise(id,type,body={}) {
   const d = lookup(drafts,id);
   const r = runs.find(r=>r.draft_id===id);
   if(d.status==="published") throw Error("已经导出，无法再修改。");
+  const before=d.title;
   if(type==="edit") {
     if(!body.title.trim() || !body.content.trim()) throw Error("请填写标题和正文。");
     d.title=body.title.trim();
@@ -121,11 +124,11 @@ function revise(id,type,body={}) {
   }
   if("score" in body) d.review_score=body.score;
   if("note" in body) d.review_note=body.note;
-  d.updated_at=now(); d.revision_history.push({type,at:d.updated_at,score:body.score});
+  d.updated_at=now(); d.revision_history.push({type,at:d.updated_at,score:body.score,...(type==="edit"?{from_title:before,to_title:d.title}:{})});
   r.status=d.status==="draft"?"waiting_review":d.status;
   r.current_node=d.status==="draft"?"human_review":null;
   r.state.attention=d.suggestion && d.title!==lookup(examples,id).headline?["标题已修改，请核对时间和数字。"]:[lookup(examples,id).hint];
-  log(r,type==="publish"?"publish":"human_review",({review:"保存评分",edit:"修改草稿，等待审核",approve:"通过审核",reject:"退回："+body.reason,publish:"已生成本地下载文件"})[type],"decision");
+  log(r,type==="publish"?"publish":"human_review",({review:"保存评分",edit:d.title===d.suggestion?"采用标题建议":d.title===d.initial_title && before!==d.title?"恢复原标题":"修改草稿",approve:"通过审核",reject:"退回："+body.reason,publish:"已生成本地下载文件"})[type],"decision");
   return copy(r);
 }
 examples.slice(0,3).forEach(ingest);

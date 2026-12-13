@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { t, tf } from "../i18n.js";
 
 /* ------------------------------------------------------------------ 图标 */
@@ -119,18 +119,44 @@ export function Loading({ text }) {
 const ToastCtx = createContext(() => {});
 export const useToast = () => useContext(ToastCtx);
 
+function ToastItem({ item, dismiss }) {
+  const { id, msg, kind } = item;
+  const error = kind === "err";
+  useEffect(() => {
+    if (error) return;
+    const timer = setTimeout(() => dismiss(id), 2500);
+    return () => clearTimeout(timer);
+  }, [dismiss, error, id]);
+  return (
+    <div className={kind ? `toast ${kind}` : "toast"} role={error ? "alert" : "status"}>
+      <span aria-hidden="true">{kind === "ok" ? "✓" : error ? "!" : "›"}</span>
+      <span>{msg}</span>
+      {error && <button type="button" className="toast-close" aria-label={tf("关闭提示", "Dismiss notification")}
+        onMouseDown={event => event.preventDefault()} onClick={() => dismiss(id)}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="m3 3 10 10M13 3 3 13" />
+        </svg>
+      </button>}
+    </div>
+  );
+}
+
 export function ToastHost({ children }) {
   const [items, setItems] = useState([]);
-  const push = useCallback((msg, kind) => {
-    const id = Math.random().toString(36).slice(2);
-    setItems((xs) => [...xs, { id, msg: String(msg), kind }]);
-    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), 5200);
+  const next = useRef(0);
+  const dismiss = useCallback(id => setItems(xs => xs.filter(x => x.id !== id)), []);
+  const push = useCallback((message, kind) => {
+    const item = { id: ++next.current, msg: String(message), kind };
+    setItems(xs => {
+      if (kind === "err" && xs.some(x => x.kind === kind && x.msg === item.msg)) return xs;
+      return [item, ...xs.filter(x => x.kind !== kind || x.msg !== item.msg)];
+    });
   }, []);
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="toasts">
-        {items.map((x) => <div key={x.id} className={x.kind ? `toast ${x.kind}` : "toast"}><span>{x.kind === "ok" ? "✓" : x.kind === "err" ? "!" : "›"}</span><span>{x.msg}</span></div>)}
+      <div className="toasts newsroom-notices">
+        {items.map(item => <ToastItem key={item.id} item={item} dismiss={dismiss} />)}
       </div>
     </ToastCtx.Provider>
   );

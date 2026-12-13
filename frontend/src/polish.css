@@ -1,0 +1,254 @@
+/* The article is the brightest surface. Raise tools by one tone and controls
+   by two. Keep focus and hover in the paint layer, outside box geometry. */
+:root {
+  color-scheme: light;
+  --sheet: #fff;
+  --surface: #fbfbfa;
+  --raised: #f8f8f7;
+  --hairline: rgb(31 26 19 / 15%);
+  --control-stroke: rgb(35 27 17 / 24%);
+  --control-hover: rgb(35 27 17 / 45%);
+  --focus-edge: #975027;
+  --focus-wash: rgb(162 78 30 / 17%);
+  --focus-rings: 0 0 0 1px var(--focus-edge), 0 0 0 4px var(--focus-wash);
+  --popup-inset: 20px;
+  --control-radius: 8px;
+}
+@media (max-width: 600px) {
+  :root { --popup-inset: 16px; }
+}
+
+#root .newsroom-shell .desk { background: var(--sheet); --paper: var(--surface); }
+#root .desk .desk-notes, #root .ed-index { background-color: var(--surface); }
+#root .desk .desk-bar, #root .desk .desk-notes, #root .newsroom-head,
+#root .ed-index, #root .ed-search { border-color: var(--hairline); }
+#root .desk .desk-bar button.outline { background-color: var(--sheet); }
+#root .desk .desk-bar button.outline:hover:not(:disabled) { background-color: var(--raised); }
+@media (max-width: 550px) {
+  #root .desk-options button.outline:first-of-type { background-color: transparent; }
+}
+
+/* Dialog radius follows the inset to the nearest form control. */
+#root dialog:is(.desk-sheet, .ed-dialog), #root .modal {
+  background: var(--sheet);
+  color: var(--ink);
+  border-radius: calc(var(--control-radius) + var(--popup-inset));
+  padding: var(--popup-inset);
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#root :is(dialog, .modal) :is(button, input, textarea, select) { border-radius: var(--control-radius); }
+#root .modal > :is(.mh, .mb, .mf) { padding-inline: 0; }
+#root .modal > .mh { padding-top: 0; }
+#root .modal > .mf { padding-bottom: 0; }
+#root .mast-menu { border-radius: calc(10px + 5px); }
+
+/* The transparent border reserves one pixel in forced-color modes. Normal
+   contrast uses a single inset stroke, never a second control inside a rim. */
+#root :is(input:not([type=checkbox], [type=radio], [type=file]), textarea, select) {
+  color: var(--text);
+  caret-color: var(--ink);
+  background-color: var(--raised);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--control-stroke);
+  transition: background-color .12s;
+}
+#root :is(input, textarea, select)::placeholder { color: var(--faint); opacity: 1; }
+#root :is(input:not([type=checkbox], [type=radio], [type=file]), textarea, select):hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--control-hover);
+}
+#root :is(input:not([type=checkbox], [type=radio], [type=file]), textarea, select):focus:enabled,
+#root .ed-review :is(.ed-search, .ed-headline):focus-within {
+  outline: none;
+  background-color: var(--sheet);
+  border-color: transparent;
+  box-shadow: var(--focus-rings);
+}
+#root .ed-review :is(.ed-search, .ed-headline) { position: relative; }
+#root .ed-review :is(.ed-search, .ed-headline):focus-within { z-index: 1; }
+/* Only the wrapper owns the ring when the cursor moves into inline fields.
+   Keep heading measurement text and input metrics identical. */
+#root .ed-review .ed-search input[type=search],
+#root .ed-review .ed-paper .ed-headline textarea,
+#root .ed-review .ed-paper textarea.ed-body:not(:focus) {
+  box-shadow: none;
+  outline: none;
+  background-color: transparent;
+}
+#root .ed-review .ed-headline::after, #root .ed-review .ed-paper :is(h2, .ed-body) {
+  background: transparent;
+  color: var(--ink);
+}
+#root :is(button, a, summary, [role=button], [role=separator]):focus-visible,
+#root .switch input:focus-visible + .track {
+  outline: 2px solid var(--focus-edge);
+  outline-offset: 2px;
+}
+#root :is(.ed-choice, .run-choice, .desk-tabs button, .arow, .log-toggle):focus-visible {
+  outline-offset: -2px;
+}
+#root .switch input:focus-visible + .track { box-shadow: none; }
+#root :is(.desk button.solid, .btn.primary) { border-color: transparent; }
+#root :is(.desk button.outline, .ed-review .btn:not(.primary), .btn:not(.primary, .ghost, .good, .danger, :disabled)) {
+  border-color: var(--control-stroke);
+}
+#root :is(button, .btn, select, textarea, input, summary, a) {
+  transition-property: color, background-color, border-color;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --sheet: #191918;
+    --surface: #1d1d1c;
+    --raised: #20201f;
+    --hairline: rgb(255 251 239 / 15%);
+    --control-stroke: rgb(255 251 239 / 29%);
+    --control-hover: rgb(255 251 239 / 53%);
+    --focus-edge: #f1b487;
+    --focus-wash: rgb(245 180 133 / 20%);
+  }
+  :root, .app.newsroom-shell, .login-wrap .login-card {
+    --bg: var(--sheet);
+    --panel: var(--surface);
+    --panel-2: var(--raised);
+    --panel-3: #2b2b29;
+    --sunk: #292927;
+    --select: #302e2a;
+    --ink: #f4f3ef;
+    --text: #e9e7e3;
+    --text-2: #d3d0cc;
+    --muted: #bfbcb7;
+    --faint: #aaa7a2;
+    --sky: #f6ba88;
+    --deep: #e9e7e3;
+    --baby: #6d6962;
+    --baby-2: #5e5142;
+    --baby-3: #34302b;
+    --border: var(--hairline);
+    --border-strong: rgb(255 251 239 / 23%);
+    --accent: #efede7;
+    --accent-strong: #fff;
+    --accent-weak: var(--panel-3);
+    --accent-bd: #656059;
+    --green: #94d4a3; --green-bg: #1e3728; --green-bd: #42684c;
+    --amber: #f2c495; --amber-bg: #403223; --amber-bd: #725836;
+    --red: #ffad95; --red-bg: #42281f; --red-bd: #845142;
+    --violet: #dfd9ee; --violet-bg: #353040;
+  }
+  body, #root .newsroom-head, #root .desk-nav, #root .desk, #root .ed-review {
+    color: var(--text);
+    background-color: var(--sheet);
+  }
+  #root .newsroom-wordmark, #root .desk .desk-article h1, #root .proof-note h2,
+  #root .ed-paper blockquote b, #root .reading-action { color: var(--ink); }
+  #root .newsroom-shell ::selection { background: #78512e; color: #fff; }
+  #root .mast-menu, #root .bmi-reading { background: var(--surface); }
+  #root .mast-profile { color: #edd7ba; background: #423628; border-color: #6b5841; }
+  #root .mast-profile:is(:hover,[aria-expanded=true]) { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3px #cbb193; }
+  #root .mast-profile .dot { box-shadow: 0 0 0 2px var(--sheet); }
+  #root .newsroom-shell .desk { --rule: var(--hairline); --signal: #f6976a; }
+  #root .ed-review { --ed-line: var(--hairline); --ed-meta: var(--muted); }
+  #root :is(.desk-saved, .story-meta, .story-meta span, .edit-story, figcaption, .desk-tabs button,
+    .proof-note h3, .proof-note blockquote small, .proof-note .old-title, .desk .quiet-review,
+    .desk-log time, .desk-sheet label, .queue-id, .queue-heading span) { color: var(--muted); }
+  #root .desk-log li, #root .ed-paper blockquote { color: var(--text-2); }
+  #root :is(.ed-paper, .proof-note) blockquote { border-left-color: var(--control-stroke); }
+  #root .desk mark { background: #63411c; color: var(--ink); }
+  #root .desk mark.problem { background: linear-gradient(transparent 53%, #5d331f 53%); }
+  #root .desk mark.added { background: #244e30; }
+  #root .desk mark.removed { background: transparent; color: var(--muted); }
+  #root .desk .proof-note h2.done svg { color: var(--green); }
+  #root .desk-error, #root .ed-reason { color: var(--red); }
+  #root .desk .desk-tabs button[aria-pressed=true],
+  #root .ed-filter button:is(:hover, [aria-pressed=true]) {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: transparent;
+  }
+  #root .ed-choice:hover, #root .queue-stories .run-choice:hover { background: var(--panel-3); }
+  #root .ed-choice[aria-pressed=true] { box-shadow: inset 2px 0 var(--ink); background: var(--select); }
+  #root :is(.tabs, .seg, .langseg) button.active { background: #43423f; color: var(--ink); }
+  #root .switch input:checked + .track { background: #867054; }
+  #root .switch .track { background: #575654; }
+  #root .jbar { background: var(--sunk); }
+  #root .ed-state.rejected::before { background: var(--red); }
+  #root .ed-state:is(.approved,.published)::before { background: var(--green); }
+  #root .ed-state.pending::before { background: var(--amber); }
+  #root .desk button:not(:disabled, .story-heading):hover { color: var(--sky); }
+  #root .desk button.see-note:hover { background: var(--amber-bg); }
+  #root .desk button.outline, #root .btn:not(.ghost,.good,.danger) {
+    color: var(--text);
+    background-color: var(--raised);
+  }
+  #root .desk button.outline:hover:not(:disabled), #root .btn:hover:not(:disabled) {
+    background-color: var(--panel-3);
+    border-color: var(--control-hover);
+    color: var(--ink);
+  }
+  #root .btn.danger { background: transparent; color: var(--red); }
+  #root .btn.good:hover:not(:disabled) { background: var(--green-bg); color: var(--green); }
+  #root .desk button.solid, #root .btn.primary:not(.ghost) {
+    background: var(--accent);
+    color: var(--sheet);
+    border-color: transparent;
+  }
+  #root .desk button.solid:not(:disabled):hover, #root .btn.primary:not(:disabled):hover {
+    background: var(--accent-strong);
+    color: var(--sheet);
+    border-color: transparent;
+  }
+  #root .desk button:is(.solid, .outline):disabled {
+    color: var(--faint);
+    background: #333331;
+    border-color: transparent;
+  }
+  #root select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23cbc7c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  #root dialog::backdrop { background: rgb(0 0 0 / 58%); }
+
+  /* Native controls do not reliably inherit body weight. Each explicit
+     weight below is its light counterpart minus 30, including the invisible
+     copy that sizes the auto-growing article headline. */
+  body, input, select, textarea, button, optgroup, option { font-weight: 370; }
+  #root .ed-review .ed-paper .ed-body { font-weight: 370; }
+  #root .queue-heading span, #root .queue-id, #root .orig { font-weight: 370; }
+  #root :is(.story-body, .desk button.outline, .desk button.solid, .desk-tabs button,
+    .desk-tabs button span, .proof-note h3, .proof-note .desk-actions,
+    .btn, .pill, .seg button, .tabs button, .tbl th, .stat .sv) { font-weight: 470; }
+  #root :is(.kv .v, .desk-pager button:first-child, .desk .log-toggle, .ed-review summary) { font-weight: 520; }
+  #root :is(.newsroom-head .mast-profile, .langseg button.active, .panel .ph h3, .btn.primary,
+    .field > label, .tabs button.active, .seg button.active, .tbl .ttl, .qitem .qt, .arow .at,
+    .jobcard .jh, .pl-node .pl-lbl, mark.num, .reading-list h3) { font-weight: 570; }
+  #root .newsroom-shell .ed-review .btn { font-weight: 470; }
+  #root :is(.desk-nav button[aria-current], .ed-filter button[aria-pressed=true], .desk-tabs button[aria-pressed=true],
+    .empty .et, .decision .dq, .pl-colh, .reading-action) { font-weight: 620; }
+  #root :is(.newsroom-wordmark, .section-intro h1, .desk-article h1, .proof-note h2, .proof-note .proposed,
+    .sheet-head h2, .queue-heading h1, .queue-item b, .ed-choice b, .ed-paper h2,
+    .ed-headline textarea, .ed-dialog h2, .modal .mh, .pl-stat .sv, .pl-title, .pl-dtitle,
+    .bmi-reading h2, b, strong) { font-weight: 670; }
+  #root .ed-review .ed-headline::after,
+  #root .demo:is(.view-voice,.view-sources,.view-settings) .panel .ph h3 { font-weight: 670; }
+}
+
+@media (forced-colors: active) {
+  #root .newsroom-shell :is(.btn, .solid, .outline, .switch .track, input, textarea, select, dialog) {
+    border-color: ButtonText !important;
+    forced-color-adjust: auto;
+  }
+  #root :is(.desk mark, .desk mark.problem, .desk mark.added) { background: Highlight; color: HighlightText; }
+  #root :is(button, a, summary, [role=button], [role=separator]):focus-visible,
+  #root :is(input:not([type=checkbox], [type=radio], [type=file]), textarea, select):focus:enabled,
+  #root .switch input:focus-visible + .track,
+  #root .ed-review :is(.ed-search,.ed-headline):focus-within {
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  #root .ed-review :is(.ed-headline textarea,.ed-search input):focus:enabled { outline: none; }
+  #root .ed-choice[aria-pressed=true], #root .desk-tabs button[aria-pressed=true],
+  #root .ed-filter button[aria-pressed=true], #root .desk-nav button[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

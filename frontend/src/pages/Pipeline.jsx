@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Desk, { Cover } from "./Desk.jsx";
 import { api } from "../api.js";
 import { useApp } from "../App.jsx";
 import { Btn, Empty, Field, Panel, Pill, Seg, clip, relTime, useToast } from "../components/ui.jsx";
@@ -53,6 +54,7 @@ export default function Pipeline() {
   const lang = useLang();
   const { core, reload, takeHandoff } = useApp();
   const toast = useToast();
+  const [inQueue, setInQueue] = useState(false);
   const [runs, setRuns] = useState(null);
   const [stats, setStats] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -71,30 +73,51 @@ export default function Pipeline() {
     api.workflowRuns().then((r) => setRuns(r.runs || [])),
     !DEMO && api.workflowStats().then(setStats),
   ]).catch((e) => toast(e.message, "err")), [toast]);
-  const loadRun = useCallback((id) => api.workflowRun(id).then(setRun).catch((e) => toast(e.message, "err")), [toast]);
 
-  useEffect(() => { loadRuns(); }, [loadRuns]);
+
+
   useEffect(() => { api.workflowGraph().then((g) => setFaultsOn(!!g.faults_enabled)).catch(() => {}); }, []);
   useEffect(() => {
     const handoff = takeHandoff();
-    if (handoff?.articleId) {
-      if (DEMO) act("start", () => api.startWorkflow({article_id:handoff.articleId}));
-      else setForm((f) => ({ ...f, article_id: handoff.articleId }));
+    if (DEMO && handoff?.articleId) {
+      act("start", () => api.startWorkflow({article_id:handoff.articleId}));
+      return;
     }
-    if (handoff?.styleSource) setStyleSource(handoff.styleSource);
-  }, [takeHandoff]);
-  useEffect(() => { if (selectedId) loadRun(selectedId); else setRun(null); }, [selectedId, loadRun]);
+    loadRuns();
+    if (handoff?.runId) setSelectedId(handoff.runId);
+    if (handoff?.articleId) {
+      setForm((f) => ({ ...f, article_id: handoff.articleId })); setInQueue(true);
+    }
+    if (handoff?.styleSource) {setStyleSource(handoff.styleSource); setInQueue(true);}
+  }, [takeHandoff, loadRuns]);
   useEffect(() => {
-    if (!DEMO || !runs?.length) return;
+    if (!runs?.length) return;
     setSelectedId(id => id ?? runs.find(x => x.status.startsWith("waiting"))?.run_id ?? runs[0].run_id);
   }, [runs]);
+
   const runStatus = run?.status;
-  useEffect(() => { if (runStatus) loadRuns(); }, [runStatus, loadRuns]);
   useEffect(() => {
-    if (!run || !LIVE.has(run.status)) return undefined;
-    const timer = setInterval(() => loadRun(run.run_id), 1500);
-    return () => clearInterval(timer);
-  }, [run, loadRun]);
+    if (!selectedId || busy || inQueue) return;
+    let active = true, timer;
+    async function fetchRun() {
+      try {
+        const data = await api.workflowRun(selectedId);
+        if (!active) return;
+        setRun(data);
+        if (LIVE.has(data.status)) timer = setTimeout(fetchRun, 1500);
+        if (LIVE.has(runStatus) && !LIVE.has(data.status)) {
+          await Promise.all([loadRuns(), reload()]);
+        }
+      } catch (e) {
+        if (active) {toast(e.message,"err"); setInQueue(true);}
+      }
+    }
+    fetchRun();
+    return () => {active=false; clearTimeout(timer);};
+  }, [selectedId, busy, inQueue, loadRuns, reload, toast, runStatus]);
+  useEffect(() => {
+    document.querySelector("main.content")?.scrollTo(0,0);
+  },[selectedId,inQueue]);
 
   // 能开始流程的：没被忽略、还没有草稿、没有没走完的流程、也没被判定重复（新采集的也行，开始时自动确认）
   const busyArticles = useMemo(() => new Set((runs || [])
@@ -114,7 +137,7 @@ export default function Pipeline() {
       const r = await fn();
       setSelectedId(r.run_id);
       setRun(r);
-      if (r.status === "running") setTimeout(() => loadRun(r.run_id), 500);
+      setInQueue(false);
       await Promise.all([loadRuns(), reload()]);
     } catch (e) { toast(e.message, "err"); }
     setBusy("");
@@ -143,11 +166,26 @@ export default function Pipeline() {
     });
   };
 
+  const selectedIndex = (runs || []).findIndex(r => r.run_id === selectedId);
+  const openRun = id => { setSelectedId(id); setInQueue(false); };
+  if (!inQueue && runs?.length) {
+    if (!run || run.run_id !== selectedId) return <div className="desk-loading" role="status">{tf("正在打开来稿…","Opening story…")}</div>;
+    const state = run.state || {};
+    return <Desk key={run.run_id} run={run} busy={busy} act={act} position={selectedIndex}
+      count={runs.length} onQueue={()=>setInQueue(true)} onStep={i=>openRun(runs[i].run_id)}>
+      {!DEMO && <><Graph run={run} st={state}/><Evidence st={state} metrics={run.metrics} /></>}
+      <Timeline events={run.events || []}/>
+    </Desk>;
+  }
+  if (!runs && DEMO) return <div className="desk-loading" role="status">正在打开来稿…</div>;
   return (
-    <div className="stack">
-      {!DEMO && <StatsStrip stats={stats} />}
-      <div className="pl-grid">
-        <div className="stack run-list">
+    <div className="desk-queue">
+      <div className="queue-heading"><h1>{tf("来稿队列","Story queue")}</h1>
+        <span>{runs?.length}</span>
+        {!DEMO && <Btn sm onClick={()=>Promise.all([loadRuns(),reload()])}>{t("刷新")}</Btn>}
+      </div>
+      {!DEMO && <details className="desk-stats"><summary>{tf("流程概览","Workflow report")}</summary><StatsStrip stats={stats} /></details>}
+      <div className="queue-layout">
           {!DEMO && <Panel title={t("开始一篇")}>
             <div style={{ marginBottom: 12 }}>
               <Seg value={form.source} onChange={(v) => setForm({ ...form, source: v })}
@@ -213,29 +251,21 @@ export default function Pipeline() {
               busy={busy === "start"} onClick={start}>{t("开始流程")}</Btn>
           </Panel>}
 
-          <Panel flush title={DEMO ? "来稿队列" : t("流程")} sub={runs ? String(runs.length) : ""} right={DEMO ? null : <Btn sm kind="ghost" onClick={loadRuns}>{t("刷新")}</Btn>}>
-            <div className="rowlist">
-              {runs && runs.length ? runs.map((r) => (
-                <button type="button" key={r.run_id} className={`arow run-choice ${selectedId === r.run_id ? "sel" : ""}`} onClick={() => setSelectedId(r.run_id)}>
-                  <div className="at">{clip(titleOf(r.article_id) || r.article_id, 80)}</div>
-                  <div className="am">
-                    <StatusPill s={r.status} />
-                    {(en() ? r.current_label_en : r.current_label) && <span>{en() ? r.current_label_en : t(r.current_label)}</span>}
-                    <span>{relTime(r.updated_at)}</span>
-                    {r.created_by && <span>{r.created_by}</span>}
-                  </div>
-                </button>
-              )) : <Empty title={t("还没有流程")} sub={t("在上面选一篇确认过的文章，开始第一条。")} />}
-            </div>
-          </Panel>
+          <div className="queue-stories">
+            {runs && runs.length ? runs.map((r, index) => (
+              <button type="button" key={r.run_id} className="run-choice"
+                aria-current={selectedId===r.run_id?"true":undefined} onClick={()=>openRun(r.run_id)}>
+                <span className="queue-id">{String(index+1).padStart(2,"0")}</span>
+                {DEMO && <Cover id={r.article_id} small />}
+                <span className="queue-item">
+                  <b>{clip(titleOf(r.article_id) || r.article_id, 100)}</b>
+                  <span><StatusPill s={r.status} /> {en()?r.current_label_en:r.current_label} · {relTime(r.updated_at)} {r.created_by}</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            )) : <Empty title={tf("还没有来稿","No stories yet")} sub={tf("从文章库选择一篇，或粘贴来稿。","Choose a story from your library or paste a new one.")} />}
+          </div>
         </div>
-
-        <div>
-          {!run ? (
-            <Panel><Empty title={t("选择一条流程")} sub={t("能看到每一步做了什么、找到了哪些证据，并在人工节点拍板。")} /></Panel>
-          ) : <RunDetail key={run.run_id} run={run} busy={busy} act={act} />}
-        </div>
-      </div>
     </div>
   );
 }
@@ -255,115 +285,6 @@ function StatsStrip({ stats }) {
       {items.map(([label, value, sub]) => (
         <div key={label} className="pl-stat"><div className="sl">{label}</div><div className="sv">{value}</div><div className="sx">{sub}</div></div>
       ))}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ 流程详情 */
-function RunDetail({ run, busy, act }) {
-  const {navigate} = useApp();
-  const st = run.state || {};
-  const draftId = run.draft_id || st.draft_id;
-  const [draft, setDraft] = useState(null);
-  const [source, setSource] = useState(null);
-  const [note, setNote] = useState("");
-  const [score, setScore] = useState("");
-  useEffect(() => { setNote(""); setScore(""); }, [run.run_id, run.status]);
-  useEffect(() => { api.article(run.article_id).then((r) => setSource(r.article || r)).catch(() => setSource(null)); }, [run.article_id]);
-  useEffect(() => {
-    if (!draftId) { setDraft(null); return; }
-    api.draft(draftId).then(setDraft).catch(() => setDraft(null));
-  }, [draftId, run.status]);
-
-  const decide = (decision) => act(decision, () => api.decideWorkflow(run.run_id, {
-    decision, note, ...(score ? { score: Number(score) } : {}),
-  }));
-  const article = st.article || {};
-  const title = article.title || source?.title || run.article_id;
-  const attention = (en() && st.attention_en) || st.attention || [];
-  const error = (en() && run.error_en) || run.error;
-
-  return (
-    <div className="stack run-detail">
-      <section className="panel pl-head">
-        <div className="pb">
-          <div className="pl-titlerow">
-            <div>
-              <div className="pl-title">{title}</div>
-              <div className="pl-meta">
-                {source?.source && <span>{t(source.source)}</span>}
-                {article.words ? <span>{tf("{n} 字", "{n} words", { n: en() ? article.words : article.chars })}</span> : null}
-                <span>→ {run.options?.output_language === "zh" ? t("中文") : t("英文")}</span>
-                {run.created_by && <span>{tf("{u} 开始", "started by {u}", { u: run.created_by })}</span>}
-                <span>{relTime(run.created_at)}</span>
-                {!DEMO && <span className="mono">{run.run_id}</span>}
-                {st.publish?.url && <a href={st.publish.url} target="_blank" rel="noopener noreferrer">{t("看发布的文章")} ↗</a>}
-              </div>
-            </div>
-            <StatusPill s={run.status} />
-          </div>
-          <Graph run={run} st={st} />
-        </div>
-      </section>
-
-      {error && (
-        <div className="pl-alert">
-          <div><b>{t("停在这一步：")}</b>{t(STEP_LABEL[run.current_node] || run.current_node)}</div>
-          <div>{error}</div>
-          <div className="dbtns" style={{ marginTop: 10 }}>
-            <Btn kind="primary" sm busy={busy === "retry"} onClick={() => act("retry", () => api.retryWorkflow(run.run_id))}>{t("从断点重试")}</Btn>
-            <Btn sm busy={busy === "stopping"} onClick={() => act("stopping", () => api.stopWorkflow(run.run_id))}>{t("停止")}</Btn>
-          </div>
-        </div>
-      )}
-
-      {run.status === "waiting_duplicate" && (
-        <div className="decision">
-          <div className="dq">{t("这篇和库里的文章很像，还要继续改写吗？")}</div>
-          {(run.pending?.duplicates || st.duplicates || []).map((d) => (
-            <div key={d.id} className="kv"><span className="k">{clip(d.title || d.id, 70)}</span>
-              <span className="v">{tf("相似度 {s}", "similarity {s}", { s: Number(d.score || 0).toFixed(2) })}</span></div>
-          ))}
-          <div className="dbtns" style={{ marginTop: 10 }}>
-            <Btn kind="primary" sm busy={busy === "continue"} onClick={() => decide("continue")}>{t("继续改写")}</Btn>
-            <Btn sm busy={busy === "stop"} onClick={() => decide("stop")}>{t("重复了，不写")}</Btn>
-          </div>
-        </div>
-      )}
-
-      {DEMO && draft && <Compare source={source} draft={draft} />}
-      {DEMO && draft && run.status !== "waiting_review" && (
-        <div className="decision">
-          <div className="dq">{{approved:"审核通过，可以导出这篇稿件。",rejected:"已退回。"+draft.reject_reason,published:"文件已生成，可以下载。" }[run.status]}</div>
-          <Btn kind="primary" sm onClick={()=>navigate("review",{selectedId:draftId,tab:draft.status})}>
-            {{approved:"前往导出",rejected:"修改草稿",published:"查看文件"}[run.status]}
-          </Btn>
-        </div>
-      )}
-      {run.status === "waiting_review" && (
-        <div className="decision">
-          <div className="dq">{t("审核这篇稿子")}</div>
-          {attention.length ? <ul className="attn">{attention.map((a) => <li key={a}>{a}</li>)}</ul>
-            : <div className="sm faint" style={{ marginBottom: 8 }}>{t("没有需要特别注意的地方。")}</div>}
-          <div className="pl-review">
-            <textarea placeholder={t("意见（退回时必填）")} value={note} onChange={(e) => setNote(e.target.value)} />
-            <select value={score} onChange={(e) => setScore(e.target.value)} aria-label={t("评分（可选）")}>
-              <option value="">{t("评分（可选）")}</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}
-            </select>
-          </div>
-          <div className="dbtns" style={{ marginTop: 10 }}>
-            {DEMO && <Btn kind="primary" sm onClick={()=>navigate("review",{selectedId:draftId})}>修改草稿</Btn>}
-            <Btn kind="good" sm busy={busy === "approve"} onClick={() => decide("approve")}>
-              {run.options?.publish_platform ? t("通过并发布") : t("通过")}
-            </Btn>
-            <Btn kind="danger" sm busy={busy === "reject"} disabled={!note.trim()} onClick={() => decide("reject")}>{t("退回")}</Btn>
-          </div>
-        </div>
-      )}
-
-      {(!DEMO || !draft) && (draft || source) && <Compare source={source} draft={draft} finished={!LIVE.has(run.status) && !run.status.startsWith("waiting") && !["failed", "interrupted"].includes(run.status)} />}
-      {!DEMO && <Evidence st={st} metrics={run.metrics} />}
-      <Timeline events={run.events} />
     </div>
   );
 }
@@ -429,48 +350,6 @@ function Graph({ run, st }) {
         );
       })}
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ 原文 vs 稿子 */
-// 数字：12、18%、1,200、3.5。只是标出来方便人对照，不在这里判断对错：
-// 真正的核对在后端 fact_check.py（按数值比，1 billion = 10 亿；发布日期写的电头也算有出处），不合格的稿子进不了审核。
-const NUM_RE = /\d(?:[\d,]*\d)?(?:\.\d+)?%?/g;  // 结尾的逗号（"2019,"）不算进数字
-
-function Highlighted({ text }) {
-  const parts = [];
-  let last = 0;
-  for (const m of text.matchAll(NUM_RE)) {
-    if (m.index > last) parts.push(text.slice(last, m.index));
-    parts.push(<mark key={m.index} className="num">{m[0]}</mark>);
-    last = m.index + m[0].length;
-  }
-  parts.push(text.slice(last));
-  return <>{parts}</>;
-}
-
-function Compare({ source, draft, finished }) {
-  const srcText = source?.full_text || source?.summary || "";
-  return (
-    <Panel title={t("原文和稿子")} sub={tf("请核对数字、时间和对应的事实。","Check each figure against the dates and facts in the source.")}>
-      <div className="pl-compare">
-        <div>
-          <div className="pl-colh">{tf("原文", "Source")}{source?.url && <a href={source.url} target="_blank" rel="noopener noreferrer"> ↗</a>}</div>
-          <div className="pl-text">{srcText ? <Highlighted text={srcText} /> : <span className="faint">{t("（无正文）")}</span>}</div>
-        </div>
-        <div>
-          <div className="pl-colh" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span>{t("稿子")}{draft && <span className="faint"> · {draft.model}</span>}</span>
-          </div>
-          {draft ? (
-            <div className="pl-text">
-              <div className="pl-dtitle"><Highlighted text={draft.title || ""} /></div>
-              <Highlighted text={draft.content || ""} />
-            </div>
-          ) : <div className="pl-text faint">{finished ? t("这条流程没有生成稿子。") : t("改写完成后显示在这里。")}</div>}
-        </div>
-      </div>
-    </Panel>
   );
 }
 

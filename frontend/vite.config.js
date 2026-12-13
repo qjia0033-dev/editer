@@ -11,7 +11,7 @@ export default defineConfig(({mode}) => ({
   ] : [] },
   plugins: [react()],
   base: "./",
-  build: { modulePreload: mode !== "demo", outDir: mode === "demo" ? "dist-demo" : "dist", emptyOutDir: true, assetsDir: "assets" },
+  build: { chunkSizeWarningLimit: mode === "demo" ? 3200 : 500, modulePreload: mode !== "demo", outDir: mode === "demo" ? "dist-demo" : "dist", emptyOutDir: true, assetsDir: "assets" },
   server: {
     port: 5173,
     // 开发时把 API 反代到本地后端，前端跑 5173、后端跑 8000
