@@ -1,6 +1,8 @@
 # Newsroom AI · BMI 编辑部工作台
 
-**江倩　/　FDE 作品集**　　[浏览互动案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[查看演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
+**江倩　/　FDE 作品集**　　[免登录体验中文工作台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/)　·　[浏览互动案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[查看演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
+
+演示使用虚构来稿和预设初稿。点「修改草稿」，核对开店时间，保存后可以审核、退回或导出。所有操作只在当前页面生效。
 
 **“槟城家具商明年再开 12 家店。”这个标题能发吗？**
 
@@ -51,6 +53,8 @@
 本地工程版使用 React、FastAPI、LangGraph 和 SQLite。Docker Compose 可接入 PostgreSQL。WordPress 发布已通过模拟接口测试，客户生产环境和真实站点发布尚未验证。
 
 ## 查看作品集与运行工作台
+
+工作台和稿件默认使用中文，英文仍可选。演示版只使用预设稿件，不连接后端。要离线演示，在 `frontend` 目录运行 `npm run build:demo` 后打开 `dist-demo/index.html`。
 
 点击页首链接即可浏览公开案例。从源码构建请参阅[作品集说明](site/README.md)。运行编辑工作台请按下列步骤操作。
 

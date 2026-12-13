@@ -179,7 +179,7 @@ def _pending_interrupt(snap) -> dict | None:
 def start(article_id: str, *, user: str = "", publish_platform: str | None = None,
           publish_mode: str | None = None, style_library: str | None = None,
           instruction: str | None = None, fault_spec: dict | None = None,
-          output_language: str = "en") -> dict:
+          output_language: str = "zh") -> dict:
     from ..services.articles import _article_status
     if not app_state.store.get_article(article_id):
         raise RunError("文章不存在", 404)

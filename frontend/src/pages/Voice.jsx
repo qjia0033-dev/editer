@@ -144,7 +144,7 @@ export default function Voice() {
                   <div className="sm faint" style={{ lineHeight: 1.75, marginBottom: 10 }}>{detail.profile_summary}</div>
                   <div className="kv"><span className="k">{t("平均句长")}</span><span className="v">{detail.profile.avg_sentence_length}</span></div>
                   <div className="kv"><span className="k">{t("平均段长")}</span><span className="v">{detail.profile.avg_paragraph_length}</span></div>
-                  <div className="kv"><span className="k">{t("语言")}</span><span className="v">{detail.profile.language_hint}</span></div>
+                  <div className="kv"><span className="k">{t("语言")}</span><span className="v">{{ zh: t("中文"), en: t("英文"), unknown: t("未知") }[detail.profile.language_hint] || detail.profile.language_hint}</span></div>
                   <div className="kv"><span className="k">{t("语气")}</span><span className="v">{detail.profile.tone_summary}</span></div>
                   {!!(detail.profile.common_terms || []).length && (
                     <div style={{ marginTop: 8 }}>
@@ -167,13 +167,13 @@ export default function Voice() {
                 <Panel title={t("写作规则")}>
                   <div className="two">
                     <div>
-                      <div className="sm" style={{ fontWeight: 640, color: "var(--green)", marginBottom: 6 }}>Do</div>
+                      <div className="sm" style={{ fontWeight: 640, color: "var(--green)", marginBottom: 6 }}>{t("建议")}</div>
                       <ul className="sm" style={{ margin: "0 0 0 16px", lineHeight: 1.8, color: "var(--text-2)" }}>
                         {(v.do_rules || []).map((r, i) => <li key={i}>{r}</li>)}
                       </ul>
                     </div>
                     <div>
-                      <div className="sm" style={{ fontWeight: 640, color: "var(--red)", marginBottom: 6 }}>Don't</div>
+                      <div className="sm" style={{ fontWeight: 640, color: "var(--red)", marginBottom: 6 }}>{t("避免")}</div>
                       <ul className="sm" style={{ margin: "0 0 0 16px", lineHeight: 1.8, color: "var(--text-2)" }}>
                         {(v.dont_rules || []).map((r, i) => <li key={i}>{r}</li>)}
                       </ul>

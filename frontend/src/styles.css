@@ -360,3 +360,88 @@ mark.num { background: var(--baby-3); color: var(--deep); border-radius: 4px; pa
 .reading-action:hover, .reading-action:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .style-instruction-source { margin-bottom: 6px; font-size: 13px; font-style: italic; color: var(--muted); }
 .style-instruction .reading-action { margin-top: 0; }
+.run-choice { width:100%; text-align:left; font:inherit; background:none; border:0; color:inherit; }
+.run-choice + .run-choice { border-top:1px solid var(--border); }
+.seg { flex-wrap:wrap; }
+.workspace, .panel, .stack, .pl-grid > div, .pl-compare > div, .field { min-width:0; }
+.pl-text,.pl-title,.kv,.at { overflow-wrap:anywhere; }
+.demo-bar { margin: 0 36px; padding: 14px 0; border-bottom:1px solid var(--border); font-size:13px; display:flex; align-items:center; gap:18px; color:var(--muted); }
+.demo-bar a { margin-left:auto; font-weight:600; }
+.demo .pl-grid { grid-template-columns: minmax(225px,26%) minmax(0,1fr); }
+.demo .pl-head { border-color:var(--border); background:white; }
+.demo .pl-text { font-size:15px; line-height:1.8; max-height:none; }
+.demo .run-list .arow { padding:18px; }
+.demo .run-list .at { font-size:14px; }
+.demo .run-list .am { margin-top:9px; }
+.demo .pl-node.cur .pl-ico { animation:none; }
+.demo .pl-node .pl-sub:empty { display:none; }
+.demo .decision { background:#f4f8fc; border-color:#c7ddf1; }
+.demo .reference { background:var(--panel-3); border-radius:8px; margin-bottom:16px; padding:14px; }
+.demo .reference p { margin:5px 0 10px; }
+.demo .pl-review textarea { min-height:50px; }
+.demo .review-grid { grid-template-columns: minmax(290px,34%) minmax(0,1fr); }
+.demo .pl-graph { scrollbar-width:thin; }
+.demo .pl-node { min-width:54px; }
+.demo .pl-lbl { font-size:11px; }
+.demo .kv { gap:10px; align-items:center; }
+.demo .kv .btn { flex:none; }
+@media (max-width:1100px) {
+ .demo .pl-grid,.demo .review-grid {grid-template-columns:minmax(0,1fr);}
+ .demo .run-list .rowlist { display:flex; overflow:auto; }
+ .demo .run-list .arow { padding:12px; min-width:30%; flex:1 0 30%; border-top:0; }
+ .demo .run-list .at { font-size:13px; }
+ .demo .run-list .am { margin-top:4px; }
+ .demo .run-list .ph,.demo .run-list .am > span:not(.pill) { display:none; }
+ .demo .run-list .pb.flush { padding:0; }
+ .demo .pl-compare { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .demo .review-grid .rowlist { max-height:140px; }
+}
+@media (max-width:860px) {
+ .sidebar {min-width:0;}
+ .nav-group,.sf-row {display:none;}
+ .sidefoot {display:flex; flex-direction:row; align-items:center; padding:4px 12px; flex-wrap:wrap;}
+ .langseg {margin-left:auto;}
+ .sidefoot .userbox {margin:0;}
+ .demo .sidebar {position:relative;}
+ .demo .sidefoot {position:absolute; top:10px; right:4px; border:0;}
+ .demo .brand {padding:12px 14px 9px;}
+ .demo .brand .bs {display:none;}
+ .demo .nav {padding:0 8px 8px; gap:0; flex-wrap:wrap; overflow:visible;}
+ .demo .nav button {font-size:13px; padding:6px 7px;}
+ .demo .nav .ico {display:none;}
+ .demo-bar {margin:0 14px; padding:8px 0; font-size:11.5px; gap:10px;flex-wrap:wrap;}
+ .demo-bar .btn {font-size:11.5px; padding:4px 6px;}
+ .demo .topbar {padding:12px 14px;}
+ .demo .topbar .ts {font-size:12px;}
+ .demo .content {padding:2px 12px 30px;}
+ .demo .stack,.demo .pl-grid,.demo .pl-compare {gap:10px;}
+ .demo .pl-node {min-width:0; border:0; padding:5px 0; gap:1px;}
+ .demo .pl-node .pl-sub,.demo .pl-edge {display:none;}
+ .demo .pl-node .pl-ico {width:24px;height:24px;}
+ .demo .pl-graph {margin-top:9px;}
+ .demo .pl-node.cur {box-shadow:none;}
+ .demo .panel .ph {padding:12px 14px 0;}
+ .demo .panel .pb:not(.flush),.demo .decision {padding:12px 14px;}
+ .demo .pl-title {font-size:16px;}
+ .demo .pl-meta {margin-top:2px;}
+ .demo .pl-text {font-size:14px;padding:10px;}
+}
+@media (max-width:620px) {
+ .demo .pl-compare { grid-template-columns:minmax(0,1fr); }
+ .demo .run-list .arow {padding:8px;min-width:32%;flex-basis:32%;}
+ .demo .run-list .at {font-size:12px;line-height:1.4;}
+ .demo .run-list .pill {font-size:11px; padding:2px 5px; white-space:normal;}
+ .demo .pl-lbl {font-size:10px;}
+ .demo .ph h3 {flex:none;}
+ .demo .ph .sub {font-size:11px;}
+ .demo .topbar .tt-ico {display:none;}
+ .demo .topbar .tt {font-size:17px;}
+ .demo .pl-colh {margin-bottom:4px;}
+ .demo .seg button {padding:5px 9px;}
+ .demo .pl-review {grid-template-columns:minmax(0,1fr);}
+ .demo .demo-bar > span {flex:1;}
+}
+@media (max-width:355px) {
+  .demo .nav button {padding:6px 5px;font-size:12px;}
+  .demo .demo-bar {gap:6px;}
+}

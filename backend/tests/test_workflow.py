@@ -267,8 +267,9 @@ def test_publish_failure_stops_and_retry_is_idempotent(wf, fake_wordpress):
 def test_http_endpoints(wf):
     client = TestClient(M.app)
     aid = add_article()
-    r = client.post("/workflow/runs", json={"article_id": aid, "output_language": "zh"})
+    r = client.post("/workflow/runs", json={"article_id": aid})
     assert r.status_code == 200, r.text
+    assert r.json()["options"]["output_language"] == "zh"
     rid = r.json()["run_id"]
     assert r.json()["status"] == "waiting_review"
     assert client.post("/workflow/runs", json={"article_id": aid}).status_code == 409
@@ -315,7 +316,7 @@ def test_english_rewrite_path(wf, monkeypatch):
                   source="test-feed", full_text=EN_SOURCE, chunks=[EN_SOURCE[:200]])
     state.store.add_candidates([art])
     state.store.save_article(art.id)
-    run = runs.start(art.id)  # 默认英文
+    run = runs.start(art.id, output_language="en")
     assert run["options"]["output_language"] == "en"
     assert run["status"] == "waiting_review", run["error"]
     assert "English" in seen["system"] or "english" in seen["system"].lower()

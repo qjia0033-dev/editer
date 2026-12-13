@@ -202,7 +202,7 @@ def generate(s: EditorialState) -> dict:
             return {"draft_id": existing["id"]}
         raise StepFailed("这篇文章已经改写过，但找不到对应草稿", en="Article was rewritten before but its draft is missing")
     opts = s.get("options") or {}
-    lang = opts.get("output_language") or "en"
+    lang = opts.get("output_language") or "zh"
     instruction = opts.get("instruction") or (
         "Rewrite this as an English business news article for small and medium business owners in Malaysia. "
         "Keep every fact, figure, name and quote from the source; add nothing that is not in the source."

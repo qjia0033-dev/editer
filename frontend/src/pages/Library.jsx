@@ -12,14 +12,23 @@ function ArticlePill({ a }) {
   return <Pill kind="blue">{t("待处理")}</Pill>;
 }
 
+const DEMO = import.meta.env.MODE === "demo";
 export default function Library() {
-  const { core, reload, trackJob, navigate } = useApp();
+  const { core, reload, trackJob, navigate, takeHandoff } = useApp();
   const toast = useToast();
   const [f, setF] = useState({ search: "", source: "", status: "all", rewritten: "all", drafted: "all" });
   const [topic, setTopic] = useState("");
   const [rank, setRank] = useState(null);
   const [filtering, setFiltering] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
+  useEffect(()=>{
+    const h=takeHandoff();
+    if(h?.articleId) {
+      setSelectedId(h.articleId);
+      if(core.articles?.articles.find(x=>x.id===h.articleId)?.status==="ignored")
+        setF(prev=>({...prev,status:"ignored"}));
+    }
+  },[takeHandoff]);
   const [detail, setDetail] = useState({ loading: false, data: null, error: null });
   const [ingesting, setIngesting] = useState(false);
 
@@ -60,7 +69,7 @@ export default function Library() {
 
   useEffect(() => {
     if (!list.length) { setSelectedId(null); return; }
-    if (!selectedId || !list.some((a) => a.id === selectedId)) setSelectedId(list[0].id);
+    setSelectedId(id => list.some(a=>a.id===id) ? id : list[0].id);
   }, [list, selectedId]);
 
   useEffect(() => {
@@ -111,20 +120,20 @@ export default function Library() {
     } catch (e) { toast(e.message, "err"); }
   }
 
-  const a = detail.data;
+  const a = detail.data && detail.data.id === selectedId ? {...detail.data, status: all.find(x=>x.id===selectedId)?.status} : null;
   const draft = a ? draftsByArticle[a.id] : null;
 
   return (
     <div className="stack">
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 20 }}>
-        <div style={{ flex: 1 }}>
+      <div style={{ display: "flex", flexWrap:"wrap", alignItems: "flex-start", gap: 20 }}>
+        <div style={{ flex: "1 1 220px" }}>
           <p className="sm muted" style={{ margin: 0, lineHeight: 1.65, maxWidth: 780 }}>
-            {t("所有采集、搜索和粘贴进来的文章都在这一页。点开看全文，按来源、状态、是否已改写、是否已入草稿筛选。")}
+            {DEMO ? "选择一篇文章查看全文，也可以采集一篇新的样例。" : t("所有采集、搜索和粘贴进来的文章都在这一页。点开看全文，按来源、状态、是否已改写、是否已入草稿筛选。")}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <Btn onClick={() => navigate("sources")}>{t("来源管理")}</Btn>
-          <Btn kind="primary" busy={ingesting} onClick={ingestAll}>{ingesting ? t("采集中…") : t("采集全部")}</Btn>
+          <Btn kind="primary" busy={ingesting} onClick={ingestAll}>{ingesting ? t("采集中…") : DEMO ? "采集样例" : t("采集全部")}</Btn>
         </div>
       </div>
 
@@ -162,13 +171,13 @@ export default function Library() {
                 <option value="all">{t("草稿：全部")}</option><option value="yes">{t("已入草稿")}</option><option value="no">{t("未入草稿")}</option>
               </select>
             </div>
-            <details style={{ marginTop: 11 }}>
+            {!DEMO && <details style={{ marginTop: 11 }}>
               <summary className="sm muted" style={{ cursor: "pointer" }}>{t("按主题智能筛选（向量召回）")}</summary>
               <Field>
                 <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t("例如：AI 融资、零售转型")} style={{ marginTop: 8 }} />
               </Field>
               <Btn block sm busy={filtering} onClick={runTopicFilter}>{filtering ? t("筛选中…") : t("按相关度排序")}</Btn>
-            </details>
+            </details>}
           </div>
           <div className="rowlist">
             {list.length ? list.map((x) => (
@@ -201,7 +210,7 @@ export default function Library() {
                   }}>{t("开始编辑部流程")}</Btn>
                 )}
                 {a.status === "new" && <Btn kind="good" onClick={() => act("confirm", a.id)}>{t("确认")}</Btn>}
-                {draft && <Btn onClick={() => navigate("review", { selectedId: draft.id })}>{t("查看草稿")}</Btn>}
+                {draft && <Btn onClick={() => navigate("review", { selectedId: draft.id, tab: draft.status==="draft" ? "pending" : draft.status })}>{t("查看草稿")}</Btn>}
                 {a.status !== "ignored"
                   ? <Btn kind="ghost" onClick={() => act("ignore", a.id)}>{t("忽略")}</Btn>
                   : <Btn kind="good" onClick={() => act("confirm", a.id)}>{t("重新确认")}</Btn>}

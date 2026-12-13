@@ -10,7 +10,7 @@ from .common import JSONDict, OpenOut, Out
 
 class WorkflowStartReq(BaseModel):
     article_id: str
-    output_language: Literal["en", "zh"] = "en"            # 稿子写成什么语言；BMI 是英文媒体，默认英文
+    output_language: Literal["en", "zh"] = "zh"
     publish_platform: Literal["website"] | None = None   # 审核通过后自动发到 WordPress；不填就只走到审核通过
     publish_mode: Literal["draft", "publish"] | None = None
     style_library: str | None = None

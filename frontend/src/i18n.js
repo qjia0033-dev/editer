@@ -9,6 +9,13 @@
 import { useEffect, useState } from "react";
 
 const DICT = {
+  "请先保存修改": "Save changes first",
+  "中文": "Chinese", "英文": "English", "未知": "Unknown", "建议": "Do", "避免": "Don't",
+  "审稿人": "Reviewer", "管理员": "Administrator", "语言切换": "Language",
+  "自检通过": "Self-check passed", "例如：电动汽车": "e.g. electric vehicles",
+  "接口地址": "Base URL", "接口密钥": "API key", "生成随机度": "Temperature",
+  "输出长度上限": "Max tokens", "用量（词元）": "Tokens", "本地": "Local",
+  "未启用": "Disabled", "未找到样例": "No samples", "匹配度低": "Low match", "已匹配": "Matched",
   "查重、参考范文、改写、数字核对、人工审核与发布": "Duplicate checks, style references, drafting, figure checks, human review and publication",
   "启用新闻改写模型": "Enable the news rewriting model",
   // ---- 编辑部流程 / 登录
@@ -428,8 +435,16 @@ const DICT = {
 };
 
 const KEY = "newsroom_lang";
-// 编辑部（BMI）是英文媒体，默认英文；切过语言就记住
-let lang = (typeof localStorage !== "undefined" && localStorage.getItem(KEY)) || "en";
+let lang = "zh";
+if (import.meta.env.MODE !== "demo") {
+  try { if (localStorage.getItem(KEY) === "en") lang = "en"; } catch { /* 禁用存储时使用中文 */ }
+}
+function syncDocument() {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = import.meta.env.MODE === "demo" ? "中文工作台演示 · Newsroom AI"
+    : lang === "zh" ? "编辑工作台 · Newsroom AI" : "Newsroom AI";
+}
 const listeners = new Set();
 
 export function getLang() {
@@ -439,7 +454,7 @@ export function getLang() {
 export function setLang(next) {
   lang = next === "en" ? "en" : "zh";
   try { localStorage.setItem(KEY, lang); } catch { /* 隐私模式下写不了，忽略 */ }
-  if (typeof document !== "undefined") document.documentElement.lang = lang;
+  syncDocument();
   listeners.forEach((fn) => fn(lang));
 }
 
@@ -465,4 +480,4 @@ export function useLang() {
   return value;
 }
 
-if (typeof document !== "undefined") document.documentElement.lang = lang;
+syncDocument();

@@ -9,6 +9,7 @@ import Settings from "./pages/Settings.jsx";
 import Pipeline from "./pages/Pipeline.jsx";
 import { getLang, setLang, t, tf, useLang } from "./i18n.js";
 
+const DEMO = import.meta.env.MODE === "demo";
 // 模块级常量：中文原文原样存着，渲染时才 t()——否则切语言不会重新求值。
 const NAV = [
   { id: "pipeline", group: "编辑部", color: "#0B4A7A", zh: "编辑部流程", en: "Editorial Pipeline", icon: Icon.flow, page: Pipeline, sub: "查重、参考范文、改写、数字核对、人工审核与发布" },
@@ -102,19 +103,28 @@ function Main({ user, onLogout }) {
   const ctx = useMemo(() => ({ core, reload, trackJob, navigate, takeHandoff }), [core, reload, trackJob, navigate, takeHandoff]);
   const item = NAV.find((n) => n.id === view) || NAV[0];
   const Page = item.page;
+  const demoSub = DEMO && {
+    pipeline:"选一篇来稿，核对原文，再决定是否通过。",
+    sources:"从虚构的订阅源采集来稿。",voice:"读一读每种报道的写法。",
+    library:"查看或筛选本页的样例来稿。",review:"编辑、审核并导出文件。",settings:"演示说明与数据管理。"
+  };
+  useEffect(() => {
+    document.querySelector(".content")?.scrollTo(0,0);
+    window.scrollTo(0,0);
+  }, [view]);
   const stats = core.drafts || {};
   const badge = { library: core.articles?.count, review: stats.pending_review, sources: core.status?.sources?.total };
 
   return (
     <ToastHost>
       <AppCtx.Provider value={ctx}>
-        <div className="app">
+        <div className={DEMO ? "app demo" : "app"}>
           <aside className="sidebar">
             <div className="brand">
               <Logo size={30} />
               <div>
                 <div className="bt">Newsroom AI</div>
-                <div className="bs">{t("给中小企业媒体编辑部")}</div>
+                <div className="bs">{DEMO ? "中文工作台演示" : t("给中小企业媒体编辑部")}</div>
               </div>
             </div>
             <nav className="nav">
@@ -144,36 +154,41 @@ function Main({ user, onLogout }) {
                   </button>
                 );
               })}
-              <div className="sf-row">
+              {!DEMO && <><div className="sf-row">
                 <span className={`dot ${health ? "ok" : health === false ? "bad" : ""}`} />
                 <span>{health ? tf("后端正常 · {n} 来源", "Online · {n} sources", { n: health.sources }) : health === false ? t("后端未连接") : t("连接中…")}</span>
               </div>
               {user && (
                 <div className="userbox">
-                  <span>{user.username} · {user.role}</span>
+                  <span>{user.username} · {lang==="en" ? user.role : ({admin:"管理员",reviewer:"审稿人",editor:"编辑"})[user.role] || user.role}</span>
                   <div className="spacer" style={{ flex: 1 }} />
                   <button className="btn ghost sm" onClick={onLogout}>{t("退出登录")}</button>
                 </div>
               )}
-              <div className="langseg" role="group" aria-label="language">
+              <div className="langseg" role="group" aria-label={t("语言切换")}>
                 <button className={lang === "zh" ? "active" : ""} onClick={() => setLang("zh")}>中文</button>
                 <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>EN</button>
-              </div>
+              </div></>}
             </div>
           </aside>
 
           <div className="workspace">
+            {DEMO && <div className="demo-bar">
+              <span>预设稿件 · 刷新重置 · 不发布</span>
+              <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">作品集 ↗</a>
+              <Btn sm onClick={()=>location.reload()}>重置演示</Btn>
+            </div>}
             <header className="topbar">
               <span className="tt-ico" style={{ color: item.color }}><item.icon size={26} /></span>
               <div>
                 <div className="tt">{lang === "en" ? item.en : item.zh}</div>
-                <div className="ts">{t(item.sub)}</div>
+                <div className="ts">{DEMO ? demoSub[view] : t(item.sub)}</div>
               </div>
               <div className="spacer" />
-              {core.status?.rewrite?.configured
+              {!DEMO && <>{core.status?.rewrite?.configured
                 ? <span className="pill blue"><span className="dot" style={{ background: "var(--accent)" }} />{core.status.rewrite.model}</span>
                 : <span className="pill amber">{t("模型未配置")}</span>}
-              <span className={health ? "pill green" : "pill"}><span className={`dot ${health ? "ok" : ""}`} />{health ? t("在线") : t("离线")}</span>
+              <span className={health ? "pill green" : "pill"}><span className={`dot ${health ? "ok" : ""}`} />{health ? t("在线") : t("离线")}</span></>}
             </header>
 
             {jobs.length > 0 && (

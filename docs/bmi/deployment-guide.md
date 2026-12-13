@@ -25,7 +25,7 @@ scripts/setup.sh      # 建 backend/.venv、装依赖、生成 backend/.env
 scripts/dev.sh        # 后端 :8000 + 工作台 :5173
 ```
 
-浏览器打开 http://localhost:5173 ，默认进「Editorial Pipeline」页，界面默认英文（左下角可切中文）。
+浏览器打开 http://localhost:5173 ，默认进「编辑部流程」页，界面默认中文（左下角可切英文）。
 
 第一次用：先在「Sources」页点「Ingest all」采集新闻；风格库可以用 `scripts/seed_demo.py` 放几篇范文（后端停着的时候跑）。录演示视频的完整步骤见 [demo-runbook.md](demo-runbook.md)。
 

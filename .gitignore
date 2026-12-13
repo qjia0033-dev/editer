@@ -16,6 +16,7 @@ exports/
 # 依赖和构建产物
 node_modules/
 frontend/dist/
+frontend/dist-demo/
 site/dist/
 .venv/
 __pycache__/

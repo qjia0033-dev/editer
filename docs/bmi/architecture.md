@@ -37,7 +37,7 @@ flowchart LR
 
 | 层 | 位置 | 管什么 |
 |---|---|---|
-| 工作台 | `frontend/src/pages/` | `Pipeline.jsx` 编辑部流程（概览、从文章库选或粘贴来稿开始、流程图、原文和稿子对照、证据、拍板、重试），`Library.jsx` 看文章、开始流程，`Sources.jsx` 管新闻源，`Voice.jsx` 管风格库（House Style），`Review.jsx` 审核和导出，`Settings.jsx` 换模型、看用量。界面默认英文，可切中文 |
+| 工作台 | `frontend/src/pages/` | `Pipeline.jsx` 编辑部流程（概览、从文章库选或粘贴来稿开始、流程图、原文和稿子对照、证据、拍板、重试），`Library.jsx` 看文章、开始流程，`Sources.jsx` 管新闻源，`Voice.jsx` 管风格库（House Style），`Review.jsx` 审核和导出，`Settings.jsx` 换模型、看用量。界面和初稿默认中文，可切英文 |
 | 登录和权限 | `backend/app/auth.py` | 中间件：登录、按角色放行、写审计日志 |
 | 接口 | `backend/app/routers/` | 只收参数、调业务、回结果。请求和响应都有 Pydantic 模型（`backend/app/schemas/`） |
 | 工作流 | `backend/app/agents/` | LangGraph 状态图：把各个业务步骤串起来，管重试、人工节点、断点恢复 |
@@ -89,7 +89,7 @@ graph TD;
 | `check_duplicates` 查重 | 读采集时标出的疑似重复（`possible_duplicate_of`） | 标记来自 `retrieval/dedup.py` | — |
 | `duplicate_gate` 重复确认（人） | 有疑似重复才走到这里。停下问编辑：继续写还是不写了 | `interrupt()` | 选「不写了」直接结束，不花模型费用 |
 | `retrieve_style` 找风格样例 | 用原文去风格库检索范文，算置信度 | `services/style._resolve_style` | 检索为空：照常改写，审核时提示 |
-| `generate` 改写 | 调模型改写，生成草稿进审核队列。默认写英文稿；目标篇幅是原文的 0.6–1.15 倍 | `services/rewrite._perform_single_rewrite` | 临时故障自动重试；结构校验两次都不过：停下等人。见下文 |
+| `generate` 改写 | 调模型改写，生成草稿进审核队列。默认写中文稿，可选英文；目标篇幅是原文的 0.6–1.15 倍 | `services/rewrite._perform_single_rewrite` | 临时故障自动重试；结构校验两次都不过：停下等人。见下文 |
 | `validate` 核对 | 整理审核要看的信号：疑似重复、风格样例不够像、原文数字没写进稿子、没有事实锚点 | 读草稿的质量字段 | — |
 | `human_review` 人工审核 | 等待审稿人批准或退回，将结果写入草稿库和编辑日志 | `interrupt()`、`draft_store` | — |
 | `publish` 发布 | 开始流程时选了「自动发到官网」才走到这里 | `routers/publish.publish_to_platform` | 临时故障自动重试；其他错误停下等人 |

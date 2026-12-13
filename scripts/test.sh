@@ -10,7 +10,7 @@ echo "==> 后端 pytest"
 
 echo
 echo "==> 工作台构建"
-(cd "$ROOT/frontend" && npm run build)
+(cd "$ROOT/frontend" && npm run build && npm run build:demo && node --test tests/demo.test.mjs)
 
 echo
 echo "==> 作品集构建"

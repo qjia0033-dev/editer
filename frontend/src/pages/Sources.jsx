@@ -108,7 +108,7 @@ function Feeds() {
 
         <div className="stack">
           <Panel title={t("添加来源")}>
-            <Field label={t("RSS / 网站地址")} hint={t("填网站地址也行，会自动找它暴露的 feed。")}>
+            <Field label={t("RSS / 网站地址")} hint={tf("填写网站地址后，系统会自动查找公开的订阅源。", "Enter a website to find its public feeds.")}>
               <input type="url" value={add.url} onChange={(e) => setAdd({ ...add, url: e.target.value })} placeholder="https://example.com/feed" />
             </Field>
             <Field label={t("名称（选填）")}>
@@ -120,7 +120,7 @@ function Feeds() {
           <Panel title={t("发现来源")}>
             <Field label={t("主题关键词")} hint={t("优先查找公开 RSS，并补充常用行业来源。")}>
               <input type="text" value={disc.q} onChange={(e) => setDisc({ ...disc, q: e.target.value })}
-                onKeyDown={(e) => e.key === "Enter" && discover()} placeholder={t("例如：electric vehicles")} />
+                onKeyDown={(e) => e.key === "Enter" && discover()} placeholder={t("例如：电动汽车")} />
             </Field>
             <Btn block busy={disc.busy} onClick={discover}>{t("查找")}</Btn>
             {disc.results && (
@@ -199,7 +199,7 @@ function WebSearch() {
         <Notice kind="warn">
           <div style={{ flex: 1 }}>
             <b>{t("外部文章搜索未配置")}</b>
-            <div style={{ marginTop: 3 }}>{t("需要 Tavily 或 Brave 的 API key 才能按主题搜文章；下面的「按网站找 RSS」免 key，可以直接用。")}</div>
+            <div style={{ marginTop: 3 }}>{tf("按主题搜索需要 Tavily 或 Brave 的接口密钥。按网站查找订阅源无需密钥。", "Topic search needs a Tavily or Brave API key. Finding feeds by site needs no key.")}</div>
           </div>
           <Btn sm kind="primary" onClick={() => navigate("settings")}>{t("去设置")}</Btn>
         </Notice>
@@ -237,8 +237,8 @@ function WebSearch() {
           )}
         </Panel>
 
-        <Panel title={t("按网站找 RSS")} sub={t("免 key")}>
-          <Field label={t("网站地址")} hint={t("用 Feedsearch 找出该站暴露的 RSS/Atom/JSON feed。上游偶尔会被人机校验拦，失败可稍后再试。")}>
+        <Panel title={t("按网站找 RSS")} sub={tf("无需密钥", "No key needed")}>
+          <Field label={t("网站地址")} hint={tf("使用 Feedsearch 查找公开订阅源。遇到网站验证时，请稍后再试。", "Find public feeds using Feedsearch. If blocked by a verification challenge, try again later.")}>
             <input type="url" value={feed.url} onChange={(e) => setFeed({ ...feed, url: e.target.value })}
               onKeyDown={(e) => e.key === "Enter" && findFeeds()} placeholder="https://example.com" />
           </Field>

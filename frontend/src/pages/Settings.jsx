@@ -77,10 +77,10 @@ export default function Settings() {
                 {t("启用新闻改写模型")}
               </Switch>
             </div>
-            <Field label="API Base URL" hint={t("OpenAI 兼容接口，例如 Moonshot / DeepSeek / OpenRouter。")}>
+            <Field label={t("接口地址")} hint={t("OpenAI 兼容接口，例如 Moonshot / DeepSeek / OpenRouter。")}>
               <input type="url" value={form.base_url} onChange={(e) => setForm({ ...form, base_url: e.target.value })} placeholder="https://api.moonshot.cn/v1" />
             </Field>
-            <Field label="API Key" hint={t("留空表示保持原密钥不变。后端永远只返回末 4 位，日志里也不会出现完整密钥。")}>
+            <Field label={t("接口密钥")} hint={t("留空表示保持原密钥不变。后端永远只返回末 4 位，日志里也不会出现完整密钥。")}>
               <input type="password" value={keyInput} onChange={(e) => setKeyInput(e.target.value)}
                 placeholder={rw.configured ? tf("保持不变（当前 {k}）", "Unchanged (current {k})", { k: rw.api_key_masked }) : t("尚未配置，请粘贴密钥")} />
             </Field>
@@ -88,7 +88,7 @@ export default function Settings() {
               <Field label={t("模型名称")}>
                 <input type="text" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} placeholder="kimi-k2" />
               </Field>
-              <Field label="Temperature（0–2）">
+              <Field label={t("生成随机度") + "（0–2）"}>
                 <input type="number" step="0.1" min="0" max="2" value={form.temperature} onChange={(e) => setForm({ ...form, temperature: e.target.value })} />
               </Field>
             </div>
@@ -96,12 +96,12 @@ export default function Settings() {
               <Field label={t("超时时间（秒，1–1800）")} hint={t("长文改写很吃时间，推理型模型建议 600 以上。")}>
                 <input type="number" min="1" max="1800" value={form.timeout_seconds} onChange={(e) => setForm({ ...form, timeout_seconds: e.target.value })} />
               </Field>
-              <Field label={t("Max tokens（0 = 不限）")} hint={t("0 表示不传这个参数。部分 Kimi 模型传 max_tokens 会返回空内容。")}>
+              <Field label={tf("输出词元上限（0 表示不限）", "Max tokens (0 = unlimited)")} hint={tf("如果 Kimi 返回空内容，可尝试将上限设为 0。", "For Kimi models that return empty content, try setting this to 0.")}>
                 <input type="number" min="0" max="200000" value={form.max_tokens} onChange={(e) => setForm({ ...form, max_tokens: e.target.value })} />
               </Field>
             </div>
             <Btn kind="primary" type="submit" busy={busy === "model"}>{t("保存设置")}</Btn>
-            <div className="hint">{t("保存后写入 .env（原子写、保留其它密钥），并立即对运行中的服务生效，无需重启。")}</div>
+            <div className="hint">{tf("设置会保存到本机，立即生效，无需重启。", "Settings are saved locally and applied without restarting.")}</div>
           </div>
         </form>
 
@@ -116,16 +116,16 @@ export default function Settings() {
                 <option value="brave">Brave{sc?.brave_configured ? t("（已配置）") : ""}</option>
               </select>
             </Field>
-            <Field label="Tavily API Key">
+            <Field label={"Tavily " + t("接口密钥")}>
               <input type="password" value={searchForm.tavily} onChange={(e) => setSearchForm({ ...searchForm, tavily: e.target.value })}
                 placeholder={sc?.tavily_configured ? tf("保持不变（当前 {k}）", "Unchanged (current {k})", { k: sc.tavily_api_key_masked }) : "tvly-…"} />
             </Field>
-            <Field label="Brave Search API Key">
+            <Field label={"Brave Search " + t("接口密钥")}>
               <input type="password" value={searchForm.brave} onChange={(e) => setSearchForm({ ...searchForm, brave: e.target.value })}
                 placeholder={sc?.brave_configured ? tf("保持不变（当前 {k}）", "Unchanged (current {k})", { k: sc.brave_api_key_masked }) : t("尚未配置，请粘贴密钥")} />
             </Field>
             <Btn kind="primary" type="submit" busy={busy === "search"}>{t("保存搜索设置")}</Btn>
-            <div className="hint">{t("留空表示保持原 key 不变。保存后写入 .env 并立即生效；后端永远只返回末 4 位。")}</div>
+            <div className="hint">{tf("留空保留原密钥。保存后立即生效，页面仅显示末 4 位。", "Leave blank to keep the existing key. Changes apply immediately. Only the last 4 characters are shown.")}</div>
           </div>
         </form>
 
@@ -137,10 +137,10 @@ export default function Settings() {
             <div className="kv"><span className="k">{t("状态")}</span><span className="v">{rw.enabled ? t("启用") : t("停用")} · {rw.configured ? t("已配置密钥") : t("无密钥")}</span></div>
             <div className="kv"><span className="k">{t("脱敏密钥")}</span><span className="v mono">{rw.api_key_masked || t("（空）")}</span></div>
             <div className="kv"><span className="k">{t("模型")}</span><span className="v mono">{rw.model || "—"}</span></div>
-            <div className="kv"><span className="k">Base URL</span><span className="v mono">{rw.base_url || "—"}</span></div>
-            <div className="kv"><span className="k">Temperature</span><span className="v">{rw.temperature}</span></div>
+            <div className="kv"><span className="k">{t("接口地址")}</span><span className="v mono">{rw.base_url || "—"}</span></div>
+            <div className="kv"><span className="k">{t("生成随机度")}</span><span className="v">{rw.temperature}</span></div>
             <div className="kv"><span className="k">{t("超时")}</span><span className="v">{rw.timeout_seconds}s</span></div>
-            <div className="kv"><span className="k">Max tokens</span><span className="v">{rw.max_tokens || t("不限")}</span></div>
+            <div className="kv"><span className="k">{t("输出长度上限")}</span><span className="v">{rw.max_tokens || t("不限")}</span></div>
             <div className="kv"><span className="k">{t("配置文件")}</span><span className="v mono">{rw.env_file || ".env"}</span></div>
           </Panel>
 
@@ -149,12 +149,12 @@ export default function Settings() {
             <div className="kv"><span className="k">{t("成功 / 失败")}</span><span className="v">{num(usage.success || 0)} / {num(usage.failed || 0)}</span></div>
             <div className="kv"><span className="k">{t("成功率")}</span><span className="v">{usage.success_rate != null ? `${Math.round(usage.success_rate * 100)}%` : "—"}</span></div>
             <div className="kv"><span className="k">{t("平均延迟")}</span><span className="v">{num(usage.avg_latency_ms || 0)} ms</span></div>
-            <div className="kv"><span className="k">Tokens</span><span className="v">{num(usage.tokens?.total_tokens || 0)}</span></div>
+            <div className="kv"><span className="k">{t("用量（词元）")}</span><span className="v">{num(usage.tokens?.total_tokens || 0)}</span></div>
             <div className="kv"><span className="k">{t("最近一次")}</span><span className="v">{relTime(usage.last_call_at)}</span></div>
           </Panel>
 
           <Panel title={t("系统状态")}>
-            <div className="kv"><span className="k">{t("向量后端")}</span><span className="v">{core.status?.vector_backend || "local"}</span></div>
+            <div className="kv"><span className="k">{t("向量后端")}</span><span className="v">{!core.status?.vector_backend || core.status.vector_backend === "local" ? t("本地") : core.status.vector_backend}</span></div>
             <div className="kv"><span className="k">{t("RSS 来源")}</span><span className="v">{tf("{a} · 失败 {b}", "{a} · {b} failing", { a: num(src.total || 0), b: num(src.failing || 0) })}</span></div>
             <div className="kv"><span className="k">{t("草稿")}</span><span className="v">{tf("草稿箱 {a} · 待审 {b} · 已发布 {c}", "inbox {a} · in review {b} · published {c}", { a: num(ds.unsubmitted || 0), b: num(ds.pending_review || 0), c: num(ds.published || 0) })}</span></div>
             <div className="kv"><span className="k">{t("发布方式")}</span><span className="v">{t("审核通过的稿子可以导出 CSV / JSON，也可以发到 WordPress")}</span></div>
@@ -163,9 +163,9 @@ export default function Settings() {
 
           <Panel title={t("外部搜索说明")}>
             <div className="sm" style={{ color: "var(--text-2)", lineHeight: 1.75 }}>
-              <p style={{ margin: "0 0 8px" }}><b>Tavily</b> {t("— 面向 AI/RAG 的实时搜索，支持主题 general/news/finance 与时间范围。")}</p>
+              <p style={{ margin: "0 0 8px" }}><b>Tavily</b> {tf("支持综合、新闻和财经搜索，可指定时间范围。", "Search general, news or finance results by date range.")}</p>
               <p style={{ margin: "0 0 8px" }}><b>Brave Search</b> {t("— 独立全网索引，支持网页与新闻搜索。")}</p>
-              <p style={{ margin: 0 }}><b>Feedsearch</b> {t("— 按网站地址查 RSS，免 key，在「来源管理 → 全网搜索」里使用。")}</p>
+              <p style={{ margin: 0 }}><b>Feedsearch</b> {tf("按网站地址查找订阅源，无需密钥。在「来源管理」中选择「全网搜索」即可使用。", "Find feeds by site under Sources → Web search. No key required.")}</p>
             </div>
           </Panel>
       </div>
