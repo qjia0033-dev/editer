@@ -1,22 +1,16 @@
 # Newsroom AI · BMI 编辑部工作台
 
-**江倩　/　FDE 作品集**　　[免登录体验中文工作台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/)　·　[浏览互动案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[技术实测](https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md)　·　[查看演示稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
+Newsroom AI 把来稿和改写后的稿件放在一起，方便编辑对照原文改稿、核对数字，再决定通过还是退回。工作台支持中英文。
 
-打开审稿台，先看「原文」里的开店时间，再切回「核对建议」。你可以采用建议，也可以点击标题自己改。通过后可下载 CSV 或 JSON 文件。
+[试用工作台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/) · [本地运行](#查看作品集与运行工作台) · [项目介绍](https://qjia0033-dev.github.io/newsroom-ai-portfolio/) · [技术实测](https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md) · [PDF](https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf)
 
-演示使用虚构来稿、预设建议和 AI 示意图，所有修改仅在当前页面生效，不会调用模型或对外发稿。
+线上演示用的是虚构来稿和预设建议，无需登录，也不调用模型。你可以改标题、审稿，最后把通过的稿件导出为 CSV 或 JSON。刷新后会恢复到初始状态。
 
-**“槟城家具商明年再开 12 家店。”这个标题能发吗？**
+[![点击试用中文审稿台](site/public/portfolio/newsroom-review.jpg)](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/)
 
-来稿说，家具商第三季度新开了 12 家店，明年计划继续扩张。12 这个数字有出处，可谁也没说明年要开几家。工作台把原文和初稿摆在一起，让编辑在签发前发现这种错误。
+## 项目背景
 
-[跟着财经编辑林悦审一次稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#exercise)　·　[看她最后用了什么标题](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#headline)
-
-![工作台的原文对照与人工签发界面，采用本地演示数据](site/public/portfolio/newsroom-review.jpg)
-
-## 我做了什么
-
-在 Monash FIT5233 课程团队中，我为马来西亚商业媒体 Business Media International（BMI）设计采编方案，搭建 Make.com 原型并主讲客户答辩。课后我独立用 React、FastAPI 和 LangGraph 开发了可运行的工作台。
+在 Monash 的 FIT5233 课程里，我和同学为马来西亚商业媒体 Business Media International（BMI）做了这个项目。我用 Make.com 搭了原型，并向客户演示。课程结束后，我用 React、FastAPI 和 LangGraph 独立开发了现在这版工作台。
 
 | 编辑部的问题 | 设计与验证 |
 | --- | --- |
@@ -24,7 +18,7 @@
 | 范文里的事实可能混入新稿 | 我整理了 6 篇《SME Magazine》署名稿的双语写作笔记。范文只用于参考写法，数字仍回到本篇来稿核对。[查看产品截图](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#workspace) |
 | 改写超时后，编辑不想重新选稿 | 本地模拟连续四次超时，人工重试后第五次成功。读稿、查重和检索各执行一次。[回放故障测试](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#replay) |
 
-## 五轮实测里，我改了两次日期规则
+## 五轮改写测试
 
 2026 年 11 月 13 日，我用 DeepSeek 在本机处理英文财经新闻。每轮 30 篇，三路并发。首次送审指只调用一次改写模型就进入人工审核队列。
 
