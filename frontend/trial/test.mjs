@@ -29,6 +29,9 @@ try {
     },flags);
     const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await fits();
+    const home=p.getByRole("link",{name:"作品集",exact:true});
+    assert(await home.isVisible());
+    assert.equal(await home.getAttribute("href"),"https://qjia0033-dev.github.io/newsroom-ai-portfolio/");
     await p.locator('#examples input[value="2"]').check();
     assert.match(await p.innerText("#hint"),/选对了/);
     await p.click("#start");
@@ -53,6 +56,18 @@ try {
           document.dispatchEvent(new Event("visibilitychange"));
           delete document.hidden;
         });
+      }
+      // 计时题目和提交区固定时，键盘聚焦的每个选框仍应可以操作。
+      if (width===320) {
+        await p.locator("#list input").first().focus();
+        for (let i=0; i<12; i++) {
+          if (i) await p.keyboard.press("Tab");
+          const visible=await p.locator("#list input").nth(i).evaluate(box=>{
+            const rect=box.getBoundingClientRect();
+            return document.activeElement===box && document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)===box;
+          });
+          assert(visible, "键盘聚焦时第 "+(i+1)+" 个选框被遮挡");
+        }
       }
       const chosen=flags===3?[answer[0],5]:answer;
       for(const i of chosen) await p.locator('#list input[value="'+i+'"]').check();

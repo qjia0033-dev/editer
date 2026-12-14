@@ -79,6 +79,17 @@ async function check(){
       await page.locator(".match-explain summary").click();
       await visible(".match-explain blockquote","预约");
       await click("绑定到此来源");
+      await visible("#binding-desc","默认用「读者问答」");
+      await click("下一篇来稿");
+      await expectDraft("repair","faq",true);
+      await click("上一篇来稿");
+      await expectDraft("night","faq",true);
+      if(w<=960){
+        await click("展开原文");
+        await visible("#story-original","当天中午");
+        await click("收起原文");
+        assert(await page.locator("#story-original").isHidden());
+      }
       await selectArticle("repair");
       await visible(".draft-output","旧木椅什么时候能送修");
       await click("商业报道");

@@ -30,7 +30,7 @@ function checked(id) {
 $("examples").innerHTML = render(practice);
 $("examples").onchange = () => {
   const marks = checked("examples");
-  $("hint").textContent = !marks.length ? "点整行就能选中，再点一次取消。"
+  $("hint").textContent = !marks.length ? "点整行即可选中，再点一次取消。"
     : marks.length === 1 && marks.includes(2) ? "选对了。准备好就可以开始。" : "请再核对来源和改写状态。";
 };
 
@@ -158,4 +158,3 @@ $("clear").onclick = clear;
 $("submit").onclick = submit;
 $("download").onclick = download;
 $("restart").onclick = () => location.reload();
-if (location.protocol === "file:") document.querySelector("nav").hidden = true;

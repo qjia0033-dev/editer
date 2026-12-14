@@ -6,28 +6,38 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>选稿计时 · Newsroom AI</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 27 7 5h6l7 13 2.6-9H29l-5 18h-6L11 14 7.5 27Z'/%3E%3Ccircle cx='27' cy='4' r='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="trial.css">
 </head>
 <body>
-  <header><div class="brand">Newsroom <sup>AI</sup></div>
-    <nav aria-label="站点导航"><a href="../demo/#filter">文章库</a><a href="../">作品集 ↗</a></nav>
+  <header>
+    <a class="brand" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/" aria-label="Newsroom AI 作品集">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 27 7 5h6l7 13 2.6-9H29l-5 18h-6L11 14 7.5 27Z"/><circle cx="27" cy="4" r="3"/></svg>
+      Newsroom AI
+    </a>
+    <nav aria-label="站点导航">
+      <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">作品集</a>
+      <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">文章库 <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
   <main>
     <section id="intro">
       <div class="lead">
-        <p class="eyebrow">AI 改写前　/　选稿练习</p>
-        <h1>选稿计时</h1>
-        <p>交给 AI 改写前，请挑出指定媒体所有<strong>未改写</strong>的稿件。每轮 12 篇。</p>
-        <p>一轮逐条找，另一轮可以用筛选器。顺序随机，提交后就能查看用时和选稿结果。</p>
-        <button id="start" class="primary">开始第一轮</button>
-        <p class="note">点击开始后显示题目，切到后台也会继续计时。</p>
+        <p class="eyebrow">选稿计时<span>每轮 12 篇</span></p>
+        <h1>用筛选器，<br>选稿能快多少？</h1>
+        <p>找出指定媒体所有未改写的稿件。<br>逐篇选和用筛选器各一轮，顺序随机。</p>
       </div>
       <div class="practice">
-        <div class="spread"><strong>练习</strong><span>不计时</span></div>
-        <h2>试着勾选《本地晨报》还没改写的稿子。</h2>
-        <div id="examples"></div>
-        <p class="note" id="hint" aria-live="polite">点整行就能选中，再点一次取消。</p>
+        <div class="spread"><strong>先试一篇</strong><span>不计时</span></div>
+        <h2 id="example-title">勾选《本地晨报》未改写的稿件</h2>
+        <div id="examples" role="group" aria-labelledby="example-title"></div>
+        <p class="note" id="hint" role="status">点整行即可选中，再点一次取消。</p>
+      </div>
+      <div class="start">
+        <button id="start" class="primary">开始第一轮
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <span class="note">切到后台仍会计时</span>
       </div>
     </section>
     <section id="exercise" hidden>
@@ -48,24 +58,24 @@
       </div>
     </section>
     <section class="middle" id="between" hidden>
-      <p class="eyebrow">已完成 1 / 2</p>
+      <p class="eyebrow">选稿计时<span>已完成 1 / 2</span></p>
       <h1 tabindex="-1">第一轮已提交</h1>
       <p id="next"></p>
       <button class="primary" id="resume">开始第二轮</button>
     </section>
     <section id="results" hidden>
-      <p class="eyebrow">两轮选稿　/　本次记录</p>
-      <h1 tabindex="-1">你的选稿结果</h1>
+      <p class="eyebrow">选稿计时<span>已完成 2 / 2</span></p>
+      <h1 tabindex="-1">两轮选稿结果</h1>
       <p id="comparison"></p>
-      <table>
-        <thead><tr><th>选稿方式</th><th>用时</th><th>选对</th><th>漏选</th><th>误选</th></tr></thead>
+      <table aria-label="每轮用时及选稿篇数">
+        <thead><tr><th scope="col">选稿方式</th><th scope="col">用时</th><th scope="col">选对</th><th scope="col">漏选</th><th scope="col">误选</th></tr></thead>
         <tbody id="scores"></tbody>
       </table>
       <p id="detail" class="note"></p>
       <div class="export">
         <div>
           <h2>保存这次记录</h2>
-          <p class="note">以下两项自愿填写，只随结果保存到你的设备。</p>
+          <p class="note">以下两项选填，随结果一起下载。</p>
           <label><input type="checkbox" id="editor">我有新闻采编经验，本次由我独立完成</label>
           <label><input type="checkbox" id="first">这是我第一次参加这项计时</label>
         </div>
@@ -74,10 +84,10 @@
           <button id="restart">重新计时</button>
         </div>
       </div>
-      <p class="note">JSON 文件包含随机编号、题组、用时、所选行号、得分、筛选与切后台记录及两项自述。刷新或重新计时将清空本页结果。</p>
+      <p class="note">JSON 包含随机编号、题组、用时、所选行号、得分、筛选记录、切到后台的次数和选填项。刷新或重新计时会清空本页记录。</p>
     </section>
   </main>
-  <footer>仅使用虚构来稿。结果只在当前页面计算，不会上传，也不代表客户使用效果。</footer>
+  <footer><span>江倩　独立设计与开发</span><span>虚构来稿，结果不上传</span></footer>
   <script type="module" src="trial.js"></script>
 </body>
 </html>

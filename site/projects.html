@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>江倩 Qian Jiang · FDE 作品集</title>
+<meta name="description" content="江倩的两个项目。用 Newsroom AI 试着改一篇稿，或用 JobAtlas 对照简历练习面试。">
+<meta property="og:title" content="江倩 · Newsroom AI 与 JobAtlas">
+<meta property="og:image" content="https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23111%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2224%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-family%3D%22Arial%22%20font-size%3D%2223%22%20font-weight%3D%22bold%22%3EQ%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{background:#fff;color:#111;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{color:white;background:#111}
+a{color:inherit;text-decoration:none;touch-action:manipulation}
+a:focus-visible{outline:2px solid #111;outline-offset:5px}
+header,footer,header a,h1,h2,.number,.open,.person,.entry{display:flex;align-items:center}
+header,footer,h2{justify-content:space-between}
+.shell{width:min(85%,1224px);min-height:100svh;display:flex;flex-direction:column;margin:auto}
+header{min-height:108px;border-bottom:1px solid #bbb;gap:18px}
+.person{gap:25px}
+h1{font-weight:650;font-size:25px;gap:12px;letter-spacing:-.04em;white-space:nowrap}
+h1 span{font:bold 26px/1 Arial,sans-serif;letter-spacing:-.055em}
+header p{border-left:1px solid #ccc;padding-left:24px;color:#555;line-height:1.25;font-size:15px}
+header a{font:500 16px Arial,sans-serif;gap:9px;min-height:44px}
+header a:hover,.text:hover{text-decoration:underline;text-underline-offset:5px}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;padding:clamp(40px,7.6vh,100px) 0}
+article{min-width:0;display:flex;flex-direction:column}
+article:first-child{padding-right:9%;border-right:1px solid #d8d8d8}
+article:last-child{padding-left:9%}
+.entry{flex:1;flex-direction:column;align-items:stretch;gap:14px}
+.number{color:#666;font-size:15px;letter-spacing:.015em;gap:16px;line-height:1.25}
+.number b{font:500 15px Arial,sans-serif;color:#111;padding-right:16px;border-right:1px solid #bbb;letter-spacing:.05em}
+.art{width:100%;flex:1;display:grid;place-items:center;padding:22px 0 28px}
+.art img{display:block;width:100%;height:auto;max-height:39vh;object-fit:contain}
+h2{font:700 clamp(36px,3.7vw,62px)/1.1 Arial,sans-serif;letter-spacing:-.065em}
+h2 svg{width:30px;height:30px;stroke-width:1.5}
+article p{font-size:clamp(16px,1.22vw,19px);line-height:1.65;color:#4a4a4a;text-wrap:pretty}
+.open{margin-top:25px;gap:24px;font-size:15px;font-weight:540}
+.open a{display:inline-flex;align-items:center;min-height:46px}
+.go{padding:0 19px;border-radius:8px;gap:20px;color:white;background:#111}
+.go:hover{background:#333}
+.text{gap:4px}
+footer{border-top:1px solid #bbb;min-height:78px;font-size:14px;color:#666}
+@media(prefers-reduced-motion:no-preference){
+ .art img,h2 svg,.go svg{transition:transform .38s cubic-bezier(.18,.72,.13,1)}
+ .entry:hover img,.entry:focus-visible img{transform:translateY(-7px)}
+ .entry:hover h2 svg,.entry:focus-visible h2 svg{transform:translate(3px,-3px)}
+ .go:hover svg{transform:translateX(3px)}
+ @keyframes lift {from{opacity:0;transform:translateY(14px)}}
+ article{animation:lift .55s ease-out backwards}
+ article+article{animation-delay:.12s}
+}
+@media(max-width:1000px){
+ .shell{width:90%}article:first-child{padding-right:6%}article:last-child{padding-left:6%}
+ header p{font-size:14px}
+}
+@media(max-width:760px){
+ .shell{width:min(87%,530px)}
+ header{min-height:106px}
+ .person{display:block}
+ header p{border:0;padding:0;margin-top:4px;font-size:13px}
+ header a span{display:none}
+ header a{width:43px;justify-content:end}
+ header svg{width:23px;height:23px}
+ h1,h1 span{font-size:22px}
+ main{display:flex;flex-direction:column;padding:0}
+ article:first-child,article:last-child{padding:32px 0 38px;border:0}
+ article+article:last-child{border-top:1px solid #bbb}
+ .art{padding:8px 0 13px}
+ .art img{max-height:min(60vw,265px)}
+ h2{font-size:clamp(34px,9.5vw,43px)}
+ h2 svg{width:24px;height:24px}
+ .number,.number b{font-size:13px}
+ .entry{gap:10px}
+ article p{font-size:15px}
+ .open{font-size:14px;margin-top:17px;gap:20px}
+ .go{padding-inline:16px}
+ footer{font-size:12px;min-height:62px}
+}
+@media(min-width:761px){
+ main{padding-block:clamp(30px,5.2vh,72px)}
+ header{min-height:clamp(80px,11.5vh,108px)}
+ footer{min-height:clamp(54px,8vh,78px)}
+ .art{padding:14px 0 19px}
+ .art img{max-height:39svh}
+}
+@media(min-width:761px) and (max-height:805px){
+ main{padding-block:4vh}
+ header{min-height:11vh}
+ footer{min-height:8vh}
+ .art img{max-height:35svh}
+ .entry{gap:10px}
+ .open{margin-top:18px}
+ h2{font-size:clamp(36px,3.4vw,52px)}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+ <header>
+  <div class="person"><h1>江倩 <span>Qian Jiang</span></h1><p>Forward Deployed Engineer 作品集</p></div>
+  <a href="https://github.com/qjia0033-dev" aria-label="江倩的 GitHub"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.16c-3.25.71-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.8 2.74 1.28 3.41.98.1-.76.41-1.28.74-1.58-2.59-.3-5.31-1.3-5.31-5.74 0-1.27.45-2.31 1.2-3.12-.12-.3-.51-1.47.12-3.07 0 0 .98-.31 3.2 1.2a11.2 11.2 0 0 1 5.84 0c2.21-1.51 3.19-1.2 3.19-1.2.64 1.6.24 2.77.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.32 5.73.42.36.79 1.07.79 2.15v3.22c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg><span>GitHub</span></a>
+ </header>
+ <main>
+ <article>
+   <a class="entry" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">
+    <div class="number"><b>01</b>编辑部工作台</div>
+    <div class="art"><img src="public/portfolio/news-illustration.png" width="1020" height="713" alt=""></div>
+    <h2>Newsroom AI <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+    <p>编辑挑内容，AI 按来源匹配范文、改写来稿。</p>
+   </a>
+   <div class="open">
+    <a class="go" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">试改一篇 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
+    <a class="text" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/#case" aria-label="Newsroom AI 项目介绍">项目介绍 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+   </div>
+  </article>
+  <article>
+   <a class="entry" href="https://qjia0033-dev.github.io/JobAtlas/">
+    <div class="number"><b>02</b>面试练习</div>
+    <div class="art"><img src="public/portfolio/job-illustration.png" width="1073" height="749" alt=""></div>
+    <h2>JobAtlas <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+    <p>对照岗位要求，把简历里的经历变成面试题。</p>
+   </a>
+   <div class="open">
+    <a class="go" href="https://qjia0033-dev.github.io/JobAtlas/#workspace">练一道题 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
+    <a class="text" href="https://qjia0033-dev.github.io/JobAtlas/#case" aria-label="JobAtlas 项目介绍">项目介绍 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+   </div>
+  </article>
+ </main>
+ <footer><span>Monash University</span><span>两件作品均可免登录试用</span></footer>
+</div>
+</body>
+</html>

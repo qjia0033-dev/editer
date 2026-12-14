@@ -24,16 +24,11 @@ export const Icon = {
   rss: (p) => <svg viewBox="0 0 24 24" width={p?.size || 17} height={p?.size || 17} fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round"><path d="M4 11a9 9 0 0 1 9 9" /><path d="M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1.4" fill="#fff" stroke="none" /></svg>,
 };
 
-/** 品牌标志：一张报纸（深蓝），标题栏 + 两栏正文，右下角一条改好的稿子（浅蓝）。 */
-export function Logo({ size = 28 }) {
+export function Logo({ size = 30 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-label="Newsroom AI" role="img" style={{ flex: "none" }}>
-      <rect x="2" y="3" width="28" height="26" rx="6" fill="#0B4A7A" />
-      <rect x="7" y="8" width="18" height="3" rx="1.5" fill="#fff" />
-      <rect x="7" y="14" width="8" height="2" rx="1" fill="#fff" opacity=".7" />
-      <rect x="7" y="18" width="8" height="2" rx="1" fill="#fff" opacity=".7" />
-      <rect x="7" y="22" width="6" height="2" rx="1" fill="#fff" opacity=".7" />
-      <rect x="17" y="14" width="8" height="10" rx="2" fill="#89CFF0" />
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M1 27 7 5h6l7 13 2.6-9H29l-5 18h-6L11 14 7.5 27Z" />
+      <circle cx="27" cy="4" r="3" />
     </svg>
   );
 }

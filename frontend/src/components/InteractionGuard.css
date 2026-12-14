@@ -15,7 +15,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   line-height: 1.55;
-  background: #232220;
+  background: #222;
   color: #fff;
   border: 1px solid #ffffff33;
   border-radius: 8px;
@@ -23,8 +23,8 @@
   backdrop-filter: none;
   padding: 11px 15px;
 }
-.newsroom-notices .toast.ok > span:first-child { background: #3a7154; }
-.newsroom-notices .toast.err > span:first-child { background: #ad462c; }
+.newsroom-notices .toast.ok > span:first-child { background: white;color:#111; }
+.newsroom-notices .toast.err > span:first-child { background: transparent;border:1px solid currentColor; }
 .newsroom-notices .toast.err { pointer-events: auto; padding: 7px 7px 7px 14px; }
 .newsroom-notices .toast-close {
   border: 0;

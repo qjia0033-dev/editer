@@ -39,8 +39,38 @@ async function check() {
         await page.locator("#change-story").click();
         assert.equal(await page.locator("#paper-style").innerText(), "沿用「读者问答」");
       }
+      await page.locator("#compare").click();
+      const content = page.locator("#extras input");
+      assert.equal(await content.count(), 2);
+      for (const story of ["night", "repair"]) {
+        assert.ok(await page.locator("#ref-copy").isVisible());
+        for (const option of [0, 1]) {
+          await content.nth(option).uncheck();
+          const link = new URL(await page.locator("#edit-example").getAttribute("href"));
+          assert.equal(link.href, await page.locator(".cover-link").getAttribute("href"));
+          await desk.goto(demo + link.hash);
+          const expected = await page.locator("#draft-body").textContent();
+          await desk.locator(".draft-output p").filter({hasText: expected}).waitFor();
+          assert.equal(await desk.getByLabel("选择来稿").inputValue(), story);
+          assert.equal(await desk.locator(".write-output input:checked").count(), 1 - option);
+        }
+        await page.locator("#change-story").click();
+      }
+      await page.locator("#about-link").click();
+      await page.locator("#case").waitFor();
+      await page.locator("#exercise summary").click();
       await page.locator('.exercise a[href="#evidence"]').click();
       await page.locator("#evidence").waitFor();
+      for (const id of ["results", "versions", "replay", "trial", "headline"]) {
+        await page.goto(cover + "#" + id);
+        await page.locator("#" + id).waitFor();
+        if (id !== "results") {
+          await page.waitForFunction(key => document.getElementById(key).closest("details").open, id);
+        }
+      }
+      await page.locator('.case-head a[href="#cover"]').click();
+      await page.locator(".cover").waitFor();
+      assert.equal(await page.locator(".cover-figure [aria-pressed=true]").innerText(), "读者问答");
       assert.deepEqual(errors, []);
       await Promise.all([desk.close(), page.close()]);
     }

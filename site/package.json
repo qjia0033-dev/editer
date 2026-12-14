@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "python3 -m http.server --bind 127.0.0.1 5188",
+    "dev": "npm run build && python3 -m http.server --directory dist --bind 127.0.0.1 5188",
     "build": "node build.mjs"
   }
 }

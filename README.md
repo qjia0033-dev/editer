@@ -2,7 +2,7 @@
 
 每个 RSS 来源都能绑定一个范文库。编辑挑好稿子，工作台就去这个库里找相近的范文，按编辑的要求改写。临时换个写法，只改这一篇就行。
 
-**[试改一篇 ↗](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write)**　·　[绑定来源](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources)　·　[项目故事](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[本地运行](#查看作品集与运行工作台)
+**[试改一篇 ↗](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write)**　·　[绑定来源](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources)　·　[项目故事](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#case) · [两件作品](https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/)　·　[本地运行](#查看作品集与运行工作台)
 
 ## 改写流程和测试
 

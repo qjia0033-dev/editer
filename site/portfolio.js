@@ -1,3 +1,64 @@
+import { examples } from "../frontend/src/demo/data.js";
+import { formats } from "../frontend/src/demo/StyleBook.js";
+import { matchStyle, compose } from "../frontend/src/demo/StyleMatch.js";
+
+// The standalone file embeds each cover photo only once.
+for (const img of document.querySelectorAll("[data-print-photo]")) {
+  const original = document.querySelector('[data-photo="' + img.dataset.printPhoto + '"]');
+  img.src = original.src;
+}
+
+function prepareReader() {
+  const byId = id => document.getElementById(id);
+  const stories = ["night","repair"].map(id => examples.find(example => example.id === id));
+  const selected = stories.map(item => new Set(formats[item.id].facts.map(([key]) => key)));
+  const choices = byId("extras");
+  const links = document.querySelectorAll(".cover-link, .cover .read, #edit-example");
+  let story, style;
+  function draft() {
+    const output = compose(stories[story].id, style, [...selected[story]]);
+    byId("draft-body").textContent = output.content;
+    const flags = formats[stories[story].id].facts.map(([key]) => Number(selected[story].has(key))).join("");
+    const path = story ? "write/repair/" + style : style === "brief" ? "write" : "write/" + style;
+    for (const link of links) link.hash = flags.includes("0") ? path + "?keep=" + flags : path;
+  }
+
+  function showReader(current, button) {
+    const fresh = current !== story;
+    story = current;
+    style = button.dataset.style;
+    const item = stories[story];
+    const [reference] = matchStyle(item.full_text, style);
+    byId("original-title").textContent = item.title;
+    byId("raw-copy").textContent = item.full_text;
+    byId("genre").textContent = button.textContent;
+    byId("ref-copy").textContent = reference.text;
+    if (fresh) {
+      const labels = formats[item.id].facts.map(([key]) => {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = selected[story].has(key);
+        box.addEventListener("change", () => {
+          if (box.checked) selected[story].add(key);
+          else selected[story].delete(key);
+          draft();
+          reveal(byId("draft-body"), 0, 4);
+        });
+        label.append(box, key);
+        return label;
+      });
+      choices.replaceChildren(...labels);
+    }
+    draft();
+    if (fresh) reveal(byId("original-title"), 0, 6);
+    if (!byId("proof-panel").hidden) {
+      reveal(byId("ref-copy"), 0, 6);
+      reveal(byId("draft-body"), 50, 6);
+    }
+  }
+  return showReader;
+}
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const ease = "cubic-bezier(.2,.75,.15,1)";
 
@@ -18,6 +79,7 @@ function mountCover() {
   const links = document.querySelectorAll(".cover-link, .cover .read");
   const marker = figure.querySelector(".active-line");
   const turn = document.getElementById("change-story");
+  const showReader = prepareReader();
   const play = document.getElementById("play-edition");
   const ring = play.querySelector(".elapsed");
   const status = document.getElementById("edition-status");
@@ -37,6 +99,7 @@ function mountCover() {
   }
   new ResizeObserver(positionLine).observe(figure.querySelector(".format-tabs"));
   positionLine();
+  showReader(story, selected);
 
   // Keep the outgoing sheet visible just long enough to reveal the next story.
   function turnPage() {
@@ -74,13 +137,11 @@ function mountCover() {
     for (const node of copies) node.hidden = node !== copy;
     pictures.forEach((picture, i) => { picture.hidden = i !== story; });
     buttons.forEach(item => item.setAttribute("aria-pressed", String(item === selected)));
-    for (const link of links) {
-      link.hash = story ? "write/repair/" + style : style === "brief" ? "write" : "write/" + style;
-    }
     positionLine();
     edition.textContent = story ? "生活版" : "社区版";
     folio.textContent = changed ? "沿用「" + selected.textContent + "」" : selected.textContent;
-    index.textContent = story ? "02 / 02" : "01 / 02";
+    index.textContent = story ? "02" : "01";
+    showReader(story, selected);
     if (announce) status.textContent = folio.textContent + "，" + copy.innerText;
     if (!changed) {
       reveal(copy.querySelector("h2"), 0, 14);
@@ -127,6 +188,17 @@ function mountCover() {
     }
   }
 
+  const compare = document.getElementById("compare");
+  const panel = document.getElementById("proof-panel");
+  compare.addEventListener("click", () => {
+    stop();
+    panel.hidden = !panel.hidden;
+    compare.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) {
+      reveal(panel, 0, 10);
+      document.querySelector(".reader").scrollIntoView({block: "nearest"});
+    }
+  });
   play.hidden = false;
   play.addEventListener("click", () => {
     if (running) {
@@ -157,8 +229,9 @@ function mountCover() {
     syncPlayback();
   }, {threshold: [0, .48]}).observe(figure);
   syncPlayback();
+  return {stop, positionLine};
 }
-mountCover();
+const cover = mountCover();
 
 const gallery = document.querySelector(".gallery-tabs");
 const tabs = [...gallery.querySelectorAll("button")];
@@ -171,7 +244,7 @@ function selectTab(tab) {
   const fresh = tab.getAttribute("aria-selected") !== "true";
   const page = number => String(number).padStart(2, "0");
   document.querySelector(".view-index").textContent = page(current + 1) + " / " + page(tabs.length);
-  nextStep.textContent = next ? "下一步，" + next.textContent + " →" : "看修改后的标题 ↓";
+  nextStep.textContent = next ? "下一步，" + next.textContent + " →" : "自己审一篇 ↓";
   tabs.forEach((button) => {
     const selected = button === tab;
     button.setAttribute("aria-selected", String(selected));
@@ -205,25 +278,11 @@ tabs.forEach((tab, index) => {
 });
 gallery.hidden = false;
 nextStep.hidden = false;
-function openGalleryLink() {
-  const target = tabs.find(tab => tab.dataset.panel === location.hash.slice(1));
-  if (!target) return false;
-  selectTab(target);
-  gallery.scrollIntoView({block: "start"});
-  return true;
-}
-if (!openGalleryLink()) selectTab(tabs[0]);
-window.addEventListener("hashchange", openGalleryLink);
-document.querySelector('a[href="#evidence"]').addEventListener("click", event => {
-  if (location.hash === event.currentTarget.hash) {
-    event.preventDefault();
-    openGalleryLink();
-  }
-});
+selectTab(tabs[0]);
 nextStep.addEventListener("click", () => {
   const next = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true") + 1;
   if (next === tabs.length) {
-    location.hash = "headline";
+    location.hash = "exercise";
     return;
   }
   selectTab(tabs[next]);
@@ -382,26 +441,40 @@ const entrances = new IntersectionObserver(entries => {
 }, {rootMargin: "0px 0px -4% 0px"});
 document.querySelectorAll(".section h2, #headline, .rounds, .plates, .trial-preview").forEach(node => entrances.observe(node));
 
-const progress = document.getElementById("reading-progress");
-const nav = [...document.querySelectorAll('.mast nav a[href^="#"]')];
-const destinations = nav.map(link => document.getElementById(link.hash.slice(1)));
-let ticking = false;
-function trackReading() {
-  const end = document.documentElement.scrollHeight - innerHeight;
-  const position = end > 0 ? Math.max(0, Math.min(1, scrollY / end)) : 0;
-  const current = position >= .999 ? nav.length - 1 :
-    destinations.reduce((last, section, i) => section.getBoundingClientRect().top < innerHeight * .35 ? i : last, -1);
-  progress.style.transform = "scaleX(" + position + ")";
-  nav.forEach((link, i) => {
-    if (i === current) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
+
+// Keep #case separate from the short product introduction. Historic links
+// resolve to the same exercise, including sections inside collapsed details.
+const casePage = document.getElementById("case");
+const frontPage = document.querySelector(".shell");
+function route() {
+  const id = location.hash.slice(1);
+  const target = document.getElementById(id);
+  const onCase = Boolean(target && casePage.contains(target));
+  casePage.hidden = !onCase;
+  frontPage.hidden = onCase;
+  if (onCase) {
+    cover.stop();
+    const exp = target.closest("details");
+    if (exp) exp.open = true;
+    const focus = target.closest(".plate");
+    if (focus) selectTab(tabs.find(tab => tab.dataset.panel === focus.id));
+  } else {
+    cover.positionLine();
+  }
+  if (!target || id === "cover" || id === "case" || id === "home") {
+    window.scrollTo({top:0, behavior:"instant"});
+  } else {
+    const section = target.closest(".plate") ? gallery : target;
+    section.scrollIntoView({block:"start",behavior:"instant"});
+  }
+}
+window.addEventListener("hashchange", route);
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    if (location.hash === link.hash) {
+      event.preventDefault();
+      route();
+    }
   });
-  ticking = false;
-}
-function requestReadingUpdate() {
-  if (!ticking) requestAnimationFrame(trackReading);
-  ticking = true;
-}
-addEventListener("scroll", requestReadingUpdate, {passive:true});
-new ResizeObserver(requestReadingUpdate).observe(document.body);
-requestReadingUpdate();
+});
+route();

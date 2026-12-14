@@ -18,8 +18,8 @@ export function Cover({id,small=false}) {
   const key=api.coverKey(id);
   const src=covers["../demo/"+key+".jpg"];
   const caption=captions[key][2];
-  if (small) return <img src={src} alt=""/>;
-  return <figure className="story-cover"><img src={src} alt={caption} /><figcaption>{caption} · AI 示意图</figcaption></figure>;
+  if (small) return <img className="story-photo" src={src} alt=""/>;
+  return <figure className="story-cover"><img className="story-photo" src={src} alt={caption} /><figcaption>{caption} · AI 示意图</figcaption></figure>;
 }
 const paths={
   left:"M15 5l-7 7 7 7",right:"M9 5l7 7-7 7",clock:"M12 2a10 10 0 1 0 .01 0M12 6v6l4 2",

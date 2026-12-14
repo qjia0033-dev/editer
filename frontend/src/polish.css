@@ -3,13 +3,13 @@
 :root {
   color-scheme: light;
   --sheet: #fff;
-  --surface: #fbfbfa;
-  --raised: #f8f8f7;
-  --hairline: rgb(31 26 19 / 15%);
-  --control-stroke: rgb(35 27 17 / 24%);
-  --control-hover: rgb(35 27 17 / 45%);
-  --focus-edge: #975027;
-  --focus-wash: rgb(162 78 30 / 17%);
+  --surface: #fbfbfb;
+  --raised: #f7f7f7;
+  --hairline: rgb(0 0 0 / 15%);
+  --control-stroke: rgb(0 0 0 / 24%);
+  --control-hover: rgb(0 0 0 / 45%);
+  --focus-edge: #181818;
+  --focus-wash: rgb(0 0 0 / 14%);
   --focus-rings: 0 0 0 1px var(--focus-edge), 0 0 0 4px var(--focus-wash);
   --popup-inset: 20px;
   --control-radius: 8px;
@@ -97,67 +97,55 @@
   transition-property: color, background-color, border-color;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --sheet: #191918;
-    --surface: #1d1d1c;
-    --raised: #20201f;
-    --hairline: rgb(255 251 239 / 15%);
-    --control-stroke: rgb(255 251 239 / 29%);
-    --control-hover: rgb(255 251 239 / 53%);
-    --focus-edge: #f1b487;
-    --focus-wash: rgb(245 180 133 / 20%);
-  }
-  :root, .app.newsroom-shell, .login-wrap .login-card {
-    --bg: var(--sheet);
-    --panel: var(--surface);
-    --panel-2: var(--raised);
-    --panel-3: #2b2b29;
-    --sunk: #292927;
-    --select: #302e2a;
-    --ink: #f4f3ef;
-    --text: #e9e7e3;
-    --text-2: #d3d0cc;
-    --muted: #bfbcb7;
-    --faint: #aaa7a2;
-    --sky: #f6ba88;
-    --deep: #e9e7e3;
-    --baby: #6d6962;
-    --baby-2: #5e5142;
-    --baby-3: #34302b;
-    --border: var(--hairline);
-    --border-strong: rgb(255 251 239 / 23%);
-    --accent: #efede7;
-    --accent-strong: #fff;
-    --accent-weak: var(--panel-3);
-    --accent-bd: #656059;
-    --green: #94d4a3; --green-bg: #1e3728; --green-bd: #42684c;
-    --amber: #f2c495; --amber-bg: #403223; --amber-bd: #725836;
-    --red: #ffad95; --red-bg: #42281f; --red-bd: #845142;
-    --violet: #dfd9ee; --violet-bg: #353040;
-  }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --sheet: #161616;
+  --surface: #1b1b1b;
+  --raised: #222;
+  --hairline: rgb(255 255 255 / 15%);
+  --control-stroke: rgb(255 255 255 / 29%);
+  --control-hover: rgb(255 255 255 / 53%);
+  --focus-edge: #f1f1f1;
+  --focus-wash: rgb(255 255 255 / 20%);
+  --bg: var(--sheet);
+  --panel: var(--surface);
+  --panel-2: var(--raised);
+  --panel-3: #2b2b2b;
+  --sunk: #292929;
+  --select: #323232;
+  --ink: #f5f5f5;
+  --text: #e9e9e9;
+  --text-2: #d3d3d3;
+  --muted: #c0c0c0;
+  --faint: #aaa;
+  --baby: #707070;
+  --baby-2: #555;
+  --baby-3: #343434;
+  --border: var(--hairline);
+  --border-strong: rgb(255 255 255 / 23%);
+  --accent-strong: #fff;
+  --accent-bd: #666;
+  --green-bg: #303030;
+  --red-bg: #303030;
+  --red-bd: #777;
   body, #root .newsroom-head, #root .desk-nav, #root .desk, #root .ed-review {
     color: var(--text);
     background-color: var(--sheet);
   }
   #root .newsroom-wordmark, #root .desk .desk-article h1, #root .proof-note h2,
   #root .ed-paper blockquote b, #root .reading-action { color: var(--ink); }
-  #root .newsroom-shell ::selection { background: #78512e; color: #fff; }
   #root .mast-menu, #root .bmi-reading { background: var(--surface); }
-  #root .mast-profile { color: #edd7ba; background: #423628; border-color: #6b5841; }
-  #root .mast-profile:is(:hover,[aria-expanded=true]) { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3px #cbb193; }
   #root .mast-profile .dot { box-shadow: 0 0 0 2px var(--sheet); }
-  #root .newsroom-shell .desk { --rule: var(--hairline); --signal: #f6976a; }
+  #root .newsroom-shell .desk { --rule: var(--hairline); --signal: var(--ink); }
   #root .ed-review { --ed-line: var(--hairline); --ed-meta: var(--muted); }
   #root :is(.desk-saved, .story-meta, .story-meta span, .edit-story, figcaption, .desk-tabs button,
     .proof-note h3, .proof-note blockquote small, .proof-note .old-title, .desk .quiet-review,
     .desk-log time, .desk-sheet label, .queue-id, .queue-heading span) { color: var(--muted); }
   #root .desk-log li, #root .ed-paper blockquote { color: var(--text-2); }
   #root :is(.ed-paper, .proof-note) blockquote { border-left-color: var(--control-stroke); }
-  #root .desk mark { background: #63411c; color: var(--ink); }
-  #root .desk mark.problem { background: linear-gradient(transparent 53%, #5d331f 53%); }
-  #root .desk mark.added { background: #244e30; }
+  #root .desk mark { background: #454545; color: var(--ink); }
+  #root .desk mark.problem { background: linear-gradient(transparent 53%, #505050 53%); }
+  #root .desk mark.added { background: #3d3d3d; }
   #root .desk mark.removed { background: transparent; color: var(--muted); }
   #root .desk .proof-note h2.done svg { color: var(--green); }
   #root .desk-error, #root .ed-reason { color: var(--red); }
@@ -169,13 +157,10 @@
   }
   #root .ed-choice:hover, #root .queue-stories .run-choice:hover { background: var(--panel-3); }
   #root .ed-choice[aria-pressed=true] { box-shadow: inset 2px 0 var(--ink); background: var(--select); }
-  #root :is(.tabs, .seg, .langseg) button.active { background: #43423f; color: var(--ink); }
-  #root .switch input:checked + .track { background: #867054; }
-  #root .switch .track { background: #575654; }
+  #root :is(.tabs, .seg, .langseg) button.active { background: #434343; color: var(--ink); }
+  #root .switch input:checked + .track { background: #777; }
+  #root .switch .track { background: #575757; }
   #root .jbar { background: var(--sunk); }
-  #root .ed-state.rejected::before { background: var(--red); }
-  #root .ed-state:is(.approved,.published)::before { background: var(--green); }
-  #root .ed-state.pending::before { background: var(--amber); }
   #root .desk button:not(:disabled, .story-heading):hover { color: var(--sky); }
   #root .desk button.see-note:hover { background: var(--amber-bg); }
   #root .desk button.outline, #root .btn:not(.ghost,.good,.danger) {
@@ -201,20 +186,20 @@
   }
   #root .desk button:is(.solid, .outline):disabled {
     color: var(--faint);
-    background: #333331;
+    background: #333;
     border-color: transparent;
   }
-  #root select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23cbc7c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  #root select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9c9c9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   #root dialog::backdrop { background: rgb(0 0 0 / 58%); }
 
   /* Native controls do not reliably inherit body weight. Each explicit
      weight below is its light counterpart minus 30, including the invisible
      copy that sizes the auto-growing article headline. */
-  body, input, select, textarea, button, optgroup, option { font-weight: 370; }
+  :where(body, input, select, textarea, button, optgroup, option) { font-weight: 370; }
   #root .ed-review .ed-paper .ed-body { font-weight: 370; }
   #root .queue-heading span, #root .queue-id, #root .orig { font-weight: 370; }
   #root :is(.story-body, .desk button.outline, .desk button.solid, .desk-tabs button,
-    .desk-tabs button span, .proof-note h3, .proof-note .desk-actions,
+    .desk-nav button, .desk-tabs button span, .proof-note h3, .proof-note .desk-actions,
     .btn, .pill, .seg button, .tabs button, .tbl th, .stat .sv) { font-weight: 470; }
   #root :is(.kv .v, .desk-pager button:first-child, .desk .log-toggle, .ed-review summary) { font-weight: 520; }
   #root :is(.newsroom-head .mast-profile, .langseg button.active, .panel .ph h3, .btn.primary,

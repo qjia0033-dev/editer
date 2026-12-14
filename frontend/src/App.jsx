@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, getToken, setToken } from "./api.js";
-import { Btn, Field, Notice, ToastHost } from "./components/ui.jsx";
+import { Btn, Field, Logo, Notice, ToastHost } from "./components/ui.jsx";
 import Library from "./pages/Library.jsx";
 import Voice from "./pages/Voice.jsx";
 import Sources from "./pages/Sources.jsx";
@@ -20,18 +20,56 @@ const DEMO_WRITES = DEMO && new Map([
     "write/repair/" + style, { articleId: "repair", style, bindOnOpen: true },
   ]),
 ]);
+// Only the two example checkboxes are shareable. No article text is passed in URLs.
+function incomingDraft(route) {
+  if (!DEMO) return;
+  const [path, query] = route.split("?");
+  const preset = path === "write" ? {} : DEMO_WRITES.get(path);
+  if (!preset) return;
+  if (!query) return preset;
+  const keep = new URLSearchParams(query).get("keep");
+  if (/^[01]{2}$/.test(keep)) return { ...preset, keep };
+}
+
 const NAV = [
   { id: "write", zh: "改写台", en: "Rewrite", page: Write },
   { id: "library", zh: "文章库", en: "Library", page: Library },
-  { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: DEMO && "选择 RSS 样例，为同一来源的来稿绑定风格。" },
-  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: DEMO && "同一篇来稿，换种写法读一读。" },
+  { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: DEMO && "给每个来源选好写法，新稿就会自动沿用。" },
+  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: DEMO && "选一篇稿子，看看不同风格会找到哪些范文。" },
   { id: "pipeline", zh: "审稿台", en: "Desk", page: Pipeline },
   { id: "review", zh: "审核发布", en: "Review & publish", page: Review, sub: "草稿箱、待审、通过与导出", demo: DEMO && "编辑、审核并导出文件。" },
   { id: "settings", zh: "设置", en: "Settings", page: Settings, sub: "写作模型、外部搜索与用量", demo: DEMO && "演示说明与数据管理。" },
 ];
 
 function Wordmark() {
-  return <span className="newsroom-wordmark">Newsroom <sup>AI</sup></span>;
+  return <span className="newsroom-wordmark"><Logo />Newsroom AI</span>;
+}
+
+function ThemePicker({ visible }) {
+  const [mode, setMode] = useState("light");
+  useEffect(() => {
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.theme = mode === "system" ? (media.matches ? "dark" : "light") : mode;
+    };
+    apply();
+    if (mode === "system") media.addEventListener("change", apply);
+    return () => {
+      media.removeEventListener("change", apply);
+      delete document.documentElement.dataset.theme;
+    };
+  }, [mode]);
+  if (!visible) return null;
+  return (
+    <label className="theme-picker">
+      {tf("外观", "Theme")}
+      <select value={mode} onChange={e => setMode(e.target.value)}>
+        <option value="light">{tf("浅色", "Light")}</option>
+        <option value="dark">{tf("深色", "Dark")}</option>
+        <option value="system">{tf("跟随系统", "System")}</option>
+      </select>
+    </label>
+  );
 }
 
 function Masthead({ view, lang, health, user, onLogout }) {
@@ -94,7 +132,9 @@ function Masthead({ view, lang, health, user, onLogout }) {
         </button>
         <button type="button" className="mast-profile" aria-expanded={open === "profile"} aria-controls="mast-menu"
           aria-label={profileLabel} title={profileLabel} ref={profile} onClick={() => toggle("profile")}>
-          {DEMO ? "林" : user?.username?.slice(0, 1).toUpperCase() || "N"}
+          {DEMO ? <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 6.5 0 0 1 15 0" />
+          </svg> : user?.username?.slice(0, 1).toUpperCase() || "N"}
           {!DEMO && <span className={health ? "dot ok" : health === false ? "dot bad" : "dot"} title={status} />}
         </button>
         <div id="mast-menu" className="mast-menu" hidden={open !== "profile"}>
@@ -113,6 +153,7 @@ function Masthead({ view, lang, health, user, onLogout }) {
             </div>
             {user && <button type="button" onClick={onLogout}>{t("退出登录")}</button>}
           </>}
+          <ThemePicker visible={open === "profile"} />
         </div>
       </div>
     </header>
@@ -174,7 +215,8 @@ function clearRouteHash() {
 }
 
 function resetDemo() {
-  if (DEMO_WRITES.get(entryRoute())?.bindOnOpen) clearRouteHash();
+  const draft = incomingDraft(entryRoute());
+  if (draft?.bindOnOpen || draft?.keep) clearRouteHash();
   location.reload();
 }
 
@@ -182,14 +224,15 @@ function entryRoute() {
   if (!DEMO) return location.hash === "#desk" ? "pipeline" : "write";
   const target = location.hash.slice(1);
   if (target === "desk") return "pipeline";
-  if (DEMO_WRITES.has(target)) return target;
+  if (incomingDraft(target)) return target;
   return ["filter","source","voice","sources","review","library"].includes(target) ? target : "write";
 }
 
 function Main({ user, onLogout }) {
   const lang = useLang();          // 订阅语言：切换时整棵树重渲染
   const [route, setRoute] = useState(entryRoute);
-  const view = route.startsWith("write/") ? "write" : route === "filter" ? "library" : route === "source" ? "pipeline" : route;
+  const draftPreset = incomingDraft(route);
+  const view = draftPreset ? "write" : route === "filter" ? "library" : route === "source" ? "pipeline" : route;
   const dirtyReview = useRef(false);
   const canLeave = useCallback(id => id === "review" || !dirtyReview.current ||
     window.confirm(tf("还有未保存的修改。放弃修改并离开？","Discard unsaved draft changes and leave?")), []);
@@ -284,7 +327,7 @@ function Main({ user, onLogout }) {
                 <p>{DEMO ? item.demo : t(item.sub)}</p>
               </header>
             )}
-            <PageBoundary viewId={route}><Page key={route} initialWrite={DEMO && DEMO_WRITES.get(route)} filterPreset={route === "filter"} openSource={route === "source"} /></PageBoundary>
+            <PageBoundary viewId={route}><Page key={route} initialWrite={draftPreset} filterPreset={route === "filter"} openSource={route === "source"} /></PageBoundary>
           </main>
         </div>
       </AppCtx.Provider>
