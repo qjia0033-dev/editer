@@ -228,6 +228,7 @@ function mountCover() {
     inView = entry.intersectionRatio >= .48;
     syncPlayback();
   }, {threshold: [0, .48]}).observe(figure);
+  for (const control of [...buttons, turn, compare]) control.disabled = false;
   syncPlayback();
   return {stop, positionLine};
 }

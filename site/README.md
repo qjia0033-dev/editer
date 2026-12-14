@@ -9,7 +9,8 @@
 | 构建文件 | 公开站点位置 | 内容 |
 | --- | --- | --- |
 | `site/dist/projects/index.html` | `projects/index.html` | Newsroom AI 与 JobAtlas 入口，直接链接两边的项目介绍和试用页 |
-| `site/dist/index.html` | `index.html` | 可翻页的改写样稿、工作台、审稿练习、实测结果和故障回放 |
+| `site/dist/web/` | 网站根目录 | 网页和 `assets/` 图片，首屏可独立加载 |
+| `site/dist/index.html` | 本地单文件 | 可翻页的改写样稿、工作台、审稿练习、实测结果和故障回放 |
 | `frontend/dist-demo/index.html` | `demo/index.html` | 打开改写台。`#sources` 来源绑定，`#filter` 筛选，`#voice` 风格匹配，`#desk` 审稿 |
 | `frontend/trial/dist/index.html` | `trial/index.html` | 在本机计时，支持下载两轮匿名记录 |
 | `docs/Newsroom-AI-Portfolio.pdf` | `Newsroom-AI.pdf` | 五页横版求职作品集 |
