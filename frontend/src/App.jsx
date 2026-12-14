@@ -13,6 +13,13 @@ import { useInteractionGuard } from "./components/InteractionGuard.jsx";
 import "./shell.css";
 
 const DEMO = import.meta.env.MODE === "demo";
+const DEMO_WRITES = DEMO && new Map([
+  ["write/faq", { style: "faq" }],
+  ["write/business", { style: "business" }],
+  ...["brief", "business", "faq"].map(style => [
+    "write/repair/" + style, { articleId: "repair", style, bindOnOpen: true },
+  ]),
+]);
 const NAV = [
   { id: "write", zh: "改写台", en: "Rewrite", page: Write },
   { id: "library", zh: "文章库", en: "Library", page: Library },
@@ -93,7 +100,7 @@ function Masthead({ view, lang, health, user, onLogout }) {
         <div id="mast-menu" className="mast-menu" hidden={open !== "profile"}>
           {DEMO ? <>
             <p>稿件为虚构示例。刷新会重置修改，审核通过不会对外发布。</p>
-            <button type="button" onClick={() => location.reload()}>重置演示</button>
+            <button type="button" onClick={resetDemo}>重置演示</button>
             <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">返回作品集 <span aria-hidden="true">↗</span></a>
           </> : <>
             {user && <strong>{user.username} · {userLabel}</strong>}
@@ -162,11 +169,20 @@ function useCore() {
   return { core, reload };
 }
 
+function clearRouteHash() {
+  if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
+}
+
+function resetDemo() {
+  if (DEMO_WRITES.get(entryRoute())?.bindOnOpen) clearRouteHash();
+  location.reload();
+}
+
 function entryRoute() {
   if (!DEMO) return location.hash === "#desk" ? "pipeline" : "write";
   const target = location.hash.slice(1);
   if (target === "desk") return "pipeline";
-  if (target === "write/faq" || target === "write/business") return target;
+  if (DEMO_WRITES.has(target)) return target;
   return ["filter","source","voice","sources","review","library"].includes(target) ? target : "write";
 }
 
@@ -221,7 +237,7 @@ function Main({ user, onLogout }) {
   const navigate = useCallback((id, payload) => {
     if (!canLeave(id)) return;
     handoff.current = payload || null;
-    if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
+    clearRouteHash();
     setRoute(id);
   }, [canLeave]);
   const takeHandoff = useCallback(() => { const v = handoff.current; handoff.current = null; return v; }, []);
@@ -268,7 +284,7 @@ function Main({ user, onLogout }) {
                 <p>{DEMO ? item.demo : t(item.sub)}</p>
               </header>
             )}
-            <PageBoundary viewId={route}><Page key={route} initialStyle={route.split("/")[1]} filterPreset={route === "filter"} openSource={route === "source"} /></PageBoundary>
+            <PageBoundary viewId={route}><Page key={route} initialWrite={DEMO && DEMO_WRITES.get(route)} filterPreset={route === "filter"} openSource={route === "source"} /></PageBoundary>
           </main>
         </div>
       </AppCtx.Provider>

@@ -7,10 +7,13 @@ import {formats,styles,bySource} from "./StyleBook.js";
 import {compose,matchStyle} from "./StyleMatch.js";
 import "./StyleDemo.css";
 
-function Story({story,initialStyle}) {
+function Story({story,initialStyle,bindOnOpen}) {
   const {core,reload,navigate}=useApp();
   const toast=useToast();
-  const [bound,setBound]=useState(()=>bySource.get(story.source));
+  const [bound,setBound]=useState(()=>bindOnOpen ? initialStyle : bySource.get(story.source));
+  useEffect(()=>{
+    if(bindOnOpen) bySource.set(story.source,initialStyle);
+  },[bindOnOpen,story.source,initialStyle]);
   const [style,setStyle]=useState(initialStyle || bound || "brief");
   const plan=formats[story.id];
   const [focus,setFocus]=useState(()=>plan.facts.map(([key])=>key));
@@ -74,9 +77,9 @@ function Story({story,initialStyle}) {
   </div>;
 }
 
-export default function Write({initialStyle}){
+export default function Write({initialWrite}){
   const {core,navigate,takeHandoff}=useApp();
-  const [state,setState]=useState({style:initialStyle});
+  const [state,setState]=useState(initialWrite);
   useEffect(()=>{const next=takeHandoff();if(next)setState(next);},[takeHandoff]);
   const available=examples.filter(e=>core.articles?.articles.some(a=>a.id===e.id && a.status!=="ignored"));
   const article=state?.articleId ? available.find(e=>e.id===state.articleId) : available.find(e=>e.id==="night")||available[0];
@@ -91,6 +94,6 @@ export default function Write({initialStyle}){
       <button className="ink-link" onClick={()=>navigate("sources")}>RSS 来源</button>
       <button className="ink-link" onClick={()=>navigate("library")}>筛选来稿</button>
     </div>
-    <Story key={article.id+":"+(state?.style||"")} story={article} initialStyle={state?.style} />
+    <Story key={article.id+":"+(state?.style||"")} story={article} initialStyle={state?.style} bindOnOpen={state?.bindOnOpen} />
   </div>;
 }

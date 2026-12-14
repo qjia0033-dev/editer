@@ -8,12 +8,20 @@
 
 | 构建文件 | 公开站点位置 | 内容 |
 | --- | --- | --- |
-| `site/dist/index.html` | `index.html` | 作品集、审稿练习、实测结果和故障回放 |
+| `site/dist/index.html` | `index.html` | 可翻页的改写样稿、工作台、审稿练习、实测结果和故障回放 |
 | `frontend/dist-demo/index.html` | `demo/index.html` | 打开改写台。`#sources` 来源绑定，`#filter` 筛选，`#voice` 风格匹配，`#desk` 审稿 |
 | `frontend/trial/dist/index.html` | `trial/index.html` | 在本机计时，支持下载两轮匿名记录 |
 | `docs/Newsroom-AI-Portfolio.pdf` | `Newsroom-AI.pdf` | 五页横版求职作品集 |
 
 三个页面均可单独离线打开。跳转线上链接需要联网。打印文案在 `site/index.html` 的 `print-case` 中，排版使用 `site/print.css`。使用 Chromium 导出 PDF 时，等待页面图片加载完成，启用背景图形和 CSS 页面尺寸。网站源码和工程源码都在此仓库，[独立作品集](https://github.com/qjia0033-dev/newsroom-ai-portfolio)只部署面向访客的文件。
+
+## 交互封面
+
+封面用同一家媒体的两篇来稿演示风格沿用。书店夜读稿会依次展示快讯、商业报道和问答，再翻到维修稿的问答版。可以暂停、手动选风格或换稿。系统开启「减少动态效果」时只显示静态封面，仍可点选。
+
+点击报纸或「打开改写台」会带上当前稿件和风格。书店稿使用 `#write`、`#write/business`、`#write/faq`，维修稿使用 `#write/repair/brief`、`#write/repair/business`、`#write/repair/faq`，后者在本次演示中为槟城商业通讯设置相应的默认风格。
+
+构建上述页面并在 `frontend` 下运行 `npm run install:ui` 安装浏览器。执行 `node tests/portfolio.cjs` 可检查自动翻页、减少动态效果、三种屏幕宽度和六个改写入口。
 
 ## 数据与验证
 

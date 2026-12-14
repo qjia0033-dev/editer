@@ -36,7 +36,40 @@ async function check(){
         let el=document.querySelector(s);return el.scrollWidth<=el.clientWidth+1;
       })),"horizontal overflow at "+w);
       const nav=async name=>{if(!await button(name).isVisible())await click("打开导航");await click(name)};
-      await page.goto(pathToFileURL(path.resolve(__dirname,"../dist-demo/index.html")).href);
+      const demo=pathToFileURL(path.resolve(__dirname,"../dist-demo/index.html")).href;
+      const selectArticle=article=>page.getByLabel("选择来稿").selectOption(article);
+      const expectDraft=async(article,style,bound)=>{
+        await visible(".draft-output h2",formats[article][style][0]);
+        assert.equal(await page.getByLabel("选择来稿").inputValue(),article);
+        assert.equal(await button(styles[style].label).getAttribute("aria-pressed"),"true");
+        await button(bound?"解除绑定":"绑定到此来源").waitFor();
+      };
+      for(const [hash,style] of [["write","brief"],["write/business","business"],["write/faq","faq"],["write/repair/unknown","brief"]]){
+        await page.goto(demo+"#"+hash);
+        await expectDraft("night",style,false);
+      }
+      for(const style of ["brief","business","faq"]){
+        await page.goto(demo+"#write/repair/"+style);
+        await expectDraft("repair",style,true);
+        await fits();
+        await selectArticle("night");
+        await expectDraft("night",style,true);
+        await selectArticle("cargo");
+        await expectDraft("cargo","brief",false);
+        await selectArticle("repair");
+        await expectDraft("repair",style,true);
+      }
+      await click("解除绑定");
+      await selectArticle("night");
+      await expectDraft("night","brief",false);
+      await selectArticle("repair");
+      await expectDraft("repair","brief",false);
+      await page.reload();
+      await expectDraft("repair","faq",true);
+      await click("演示菜单");
+      await Promise.all([page.waitForEvent("load"),click("重置演示")]);
+      await expectDraft("night","brief",false);
+      assert.equal(page.url(),demo);
       await visible(".draft-output","乔治市老书店本周五恢复夜读");
       await fits();
       await click("读者问答");
@@ -46,10 +79,10 @@ async function check(){
       await page.locator(".match-explain summary").click();
       await visible(".match-explain blockquote","预约");
       await click("绑定到此来源");
-      await page.getByLabel("选择来稿").selectOption("repair");
+      await selectArticle("repair");
       await visible(".draft-output","旧木椅什么时候能送修");
       await click("商业报道");
-      await page.getByLabel("选择来稿").selectOption("night");
+      await selectArticle("night");
       await visible(".draft-output","几点能去");
       await click("RSS 来源");
       await page.getByLabel("槟城商业通讯绑定风格").selectOption("business");

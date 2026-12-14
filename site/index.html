@@ -18,47 +18,112 @@
 </head>
 <body id="cover">
   <a class="skip" href="#main">跳到正文</a>
-  <header class="mast wrap">
-    <a class="brand" href="#cover"><i aria-hidden="true">JQ</i><span>江倩 <small> / FDE Portfolio</small></span></a>
-    <nav aria-label="作品集目录"><a href="#workspace">工作台</a><a href="#results">实测记录</a><a href="#trial">计时试用</a><a href="#delivery">项目背景</a><a href="https://github.com/qjia0033-dev/editer">源码 ↗</a></nav>
-    <span class="print-only">MONASH UNIVERSITY　 /　 2026</span>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <header class="mast">
+    <div class="mast-inner wrap">
+      <a class="brand" href="#cover"><b>江倩</b> <span>Qian Jiang</span></a>
+      <nav aria-label="作品集目录">
+        <a href="#workspace">工作台</a><a href="#results">实测</a><a href="#delivery">关于项目</a>
+        <a class="external" href="https://github.com/qjia0033-dev/editer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
   </header>
   <main id="main">
     <section class="cover wrap" aria-labelledby="title">
       <div class="cover-grid">
         <div class="cover-copy">
-          <p class="kicker">江倩　/　采编工作台</p>
-          <h1 id="title">Newsroom AI</h1>
-          <p class="intro">编辑可以给每个 RSS 来源选一组范文，AI 会照着它们的写法改稿。拿老书店这篇试试，换成「读者问答」，标题会怎么写？</p>
-          <div class="actions"><a class="read" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">试改一篇 ↗</a><a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources">绑定风格</a><a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">5 页 PDF</a></div>
+          <p class="kicker"><span aria-hidden="true"></span> 采编工作台 <i></i> FDE 作品集</p>
+          <h1 id="title"><i>Newsroom</i><sup>AI</sup></h1>
+          <p class="intro">我给编辑做了个能记住写法的改稿台。<br>给 RSS 来源选好风格，新稿就照着范文改。</p>
+          <div class="actions">
+            <a class="read" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">打开改写台 <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">5 页 PDF <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <figure class="cover-figure">
-          <a class="cover-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write" aria-label="去改写台试一试老书店这篇来稿">
-            <img class="cover-image" src="public/portfolio/books.jpg" fetchpriority="high" alt="暖灯下的书店长桌">
-          </a>
-          <div class="format-tabs" role="group" aria-label="切换老书店报道的写法">
-            <button type="button" aria-pressed="true" data-copy="short-copy" data-style="brief">新闻快讯</button>
-            <button type="button" aria-pressed="false" data-copy="biz-copy" data-style="business">商业报道</button>
-            <button type="button" aria-pressed="false" data-copy="ask-copy" data-style="faq">读者问答</button>
+        <figure class="cover-figure" aria-label="切换写作风格和来稿">
+          <div class="paper-stage">
+            <div class="underlay" aria-hidden="true"></div>
+            <div class="underlay leaf" aria-hidden="true"></div>
+            <a class="cover-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write" aria-label="在改写台打开当前来稿">
+              <div class="paper">
+                <div class="dateline"><span>马来西亚</span><b>槟城商业通讯</b><span id="edition">社区版</span></div>
+                <div class="press-image">
+                  <img class="cover-image" src="public/portfolio/books.jpg" fetchpriority="high" alt="乔治市老书店的夜读长桌">
+                  <img class="cover-image" src="public/portfolio/chairs.jpg" alt="槟城家具行的木椅" hidden>
+                </div>
+                <div class="format-copy">
+                  <div id="short-copy"><h2>乔治市老书店本周五恢复夜读</h2><p>每周五、周六晚 8 点至 10 点，店内长桌免费开放。</p></div>
+                  <div id="biz-copy" hidden><h2>每晚 24 个座位，老书店重启夜读</h2><p>每周五、周六开放，先试行 6 周。</p></div>
+                  <div id="ask-copy" hidden><h2>周末想去书店夜读，几点能去？</h2><p>周五、周六晚 8 点至 10 点。当天中午就能预约。</p></div>
+                  <div id="repair-brief" hidden><h2>槟城家具行周三开放木椅维修站</h2><p>展厅每周三上午改作维修站，首批收 40 把旧木椅。</p></div>
+                  <div id="repair-business" hidden><h2>首批受理 40 把旧木椅，家具行增设维修站</h2><p>检查榫卯和椅面免费，换件和上漆另收费。</p></div>
+                  <div id="repair-faq" hidden><h2>旧木椅什么时候能送修？</h2><p>每周三上午。首批收 40 把，顾客确认报价后才开工。</p></div>
+                </div>
+                <div class="folio"><span id="paper-style">新闻快讯</span><span id="page-index">01 / 02</span></div>
+              </div>
+            </a>
           </div>
-          <div class="format-copy" aria-live="polite">
-            <h2 id="short-copy">乔治市老书店本周五恢复夜读</h2>
-            <h2 id="biz-copy" hidden>每晚 24 个座位，老书店重启夜读</h2>
-            <h2 id="ask-copy" hidden>周末想去书店夜读，几点能去？</h2>
-          </div>
+          <figcaption>
+            <div class="switchboard">
+              <div class="format-tabs" role="group" aria-label="写作风格">
+                <button type="button" aria-pressed="true" data-copy="short-copy" data-style="brief">新闻快讯</button>
+                <button type="button" aria-pressed="false" data-copy="biz-copy" data-style="business">商业报道</button>
+                <button type="button" aria-pressed="false" data-copy="ask-copy" data-style="faq">读者问答</button>
+                <i class="active-line" aria-hidden="true"></i>
+              </div>
+              <button id="change-story" type="button">换篇稿 <span aria-hidden="true">→</span></button>
+              <button id="play-edition" type="button" aria-label="播放演示" title="播放演示" hidden>
+                <svg viewBox="0 0 42 42" aria-hidden="true"><circle r="19" cx="21" cy="21"/><circle class="elapsed" r="19" cx="21" cy="21" pathLength="100"/><path class="play" d="M17 14l11 7-11 7Z"/><path class="pause" d="M16 15h3v12h-3zm7 0h3v12h-3z"/></svg>
+              </button>
+            </div>
+            <span class="screen-reader" id="edition-status" role="status"></span>
+          </figcaption>
         </figure>
       </div>
-      <nav class="highlights" aria-label="动手试用">
-        <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources"><strong>风格匹配 <span>↗</span></strong>给 RSS 来源选好写法，下次改稿就不用再设一遍。</a>
-        <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter"><strong>挑一篇稿 <span>↗</span></strong>10 篇来稿里，有 3 篇来自槟城商业通讯、还没改写。</a>
-        <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#voice"><strong>找篇范文 <span>↗</span></strong>贴一段自己的稿子，看看能找到哪些写法相近的文章。</a>
-      </nav>
+      <div class="cover-foot">
+        <a href="#workspace"><span class="down" aria-hidden="true">↓</span> 看工作台</a>
+        <span>React　 /　 FastAPI　 /　 LangGraph</span>
+      </div>
     </section>
+    <div id="brief"></div>
+    <section class="workspace section" id="workspace" aria-labelledby="workspace-title">
+      <div class="wrap">
+        <div class="section-line"><span><i>01</i>工作台</span><span>从来稿到初稿</span></div>
+        <div class="workspace-head"><h2 id="workspace-title">编辑怎么改一篇稿？</h2><a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources">给来源绑定风格 ↗</a></div>
+        <div class="gallery-tabs" aria-label="选择工作台视图" hidden>
+          <button type="button" data-panel="workflow">先选稿</button><button type="button" data-panel="style">配风格</button><button type="button" data-panel="rewrite">改写</button><button type="button" data-panel="evidence">核数字</button><button type="button" data-panel="review">审标题</button>
+        </div>
+        <div class="plates">
+          <figure id="workflow" class="plate">
+            <div class="frame"><img src="public/portfolio/newsroom-filter.jpg" alt="从文章库的十篇来稿中筛出三篇未改写的本地新闻。" width="1440" height="900"></div>
+            <figcaption><div><h3>先选一篇</h3><p>答辩时，客户希望先挑稿。用来源和改写状态一筛，10 篇来稿里剩下 3 篇。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">试用筛选器 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大文章库截图" hidden>放大查看</button></figcaption>
+          </figure>
+          <figure id="style" class="plate">
+            <div class="frame"><img src="public/portfolio/newsroom-style.jpg" alt="风格库中的六篇 SME Magazine 原刊与中英文阅读笔记。" width="1440" height="970"></div>
+            <figcaption><div><h3>按风格找范文</h3><p>我从《SME Magazine》选了 6 篇报道，记下它们怎么开头、怎么引用数据。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#voice">试试风格匹配 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大风格库截图" hidden>放大查看</button></figcaption>
+          </figure>
+          <figure id="rewrite" class="plate">
+            <div class="frame"><img src="public/portfolio/writing.jpg" alt="老书店的夜读来稿改成读者问答，编辑勾选预约方式和试行期限。" width="1440" height="960"></div>
+            <figcaption><div><h3>决定写什么</h3><p>读者最想知道几点能去，怎么预约。试着取消勾选「试行期限」，看初稿少了哪一句。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/faq">打开改写台 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大改写台截图" hidden>放大查看</button></figcaption>
+          </figure>
+          <figure id="evidence" class="plate">
+            <div class="frame"><img src="public/portfolio/newsroom-source.jpg" alt="原文与初稿并排显示，12、18% 和 9% 在两栏中高亮。" width="1586" height="992"></div>
+            <figcaption><div><h3>核对数字</h3><p>营收涨了 18%，成本涨了 9%。两个数字即使写反，也都能在原文找到。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#source">对照原稿 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大数字核对截图" hidden>放大查看</button></figcaption>
+          </figure>
+          <figure id="review" class="plate">
+            <div class="frame"><img src="public/portfolio/newsroom-review.jpg" alt="审稿台标出了初稿中的时间错误，右侧显示原文依据与预设建议。" width="1586" height="992"></div>
+            <figcaption><div><h3>编辑核对标题</h3><p>初稿写着「明年再开 12 家店」。原文说，这 12 家店第三季度就开了。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#desk">自己改一次标题 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大审稿台截图" hidden>放大查看</button></figcaption>
+          </figure>
+        </div>
+        <div class="viewer-nav"><span class="view-index" aria-hidden="true">01 / 05</span><button type="button" class="next-step" hidden></button></div>
+      </div>
+    </section>
+
     <section class="exercise section wrap" id="exercise" aria-labelledby="exercise-title">
-      <div class="section-line"><span lang="en">01　试审一篇</span><span>槟城　 /　 零售业</span></div>
+      <div class="section-line"><span><i>02</i>试审一篇</span><span>槟城　/　零售业</span></div>
       <div class="exercise-grid">
-        <div><h2 id="exercise-title">哪一句符合原文？</h2>
-          <blockquote>第三季度，家具商新开 12 家店，营收同比增长 18%，原材料成本上涨 9%。管理层表示，明年计划继续扩张。</blockquote><a class="text-link" href="#brief">查看编辑如何核对 ↓</a>
+        <div><h2 id="exercise-title">哪句能发？</h2>
+          <blockquote>第三季度，家具商新开 12 家店，营收同比增长 18%，原材料成本上涨 9%。管理层表示，明年计划继续扩张。</blockquote><a class="text-link" href="#evidence">对照原文与初稿 ↗</a>
         </div>
         <div class="proof">
           <div role="group" aria-label="选择符合原文的句子">
@@ -71,55 +136,21 @@
       </div>
     </section>
 
-    <div id="brief"></div>
-    <section class="workspace section" id="workspace" aria-labelledby="workspace-title">
-      <div class="wrap">
-        <div class="section-line"><span lang="en">02　工作台</span><span>本地演示</span></div>
-        <div class="workspace-head"><h2 id="workspace-title">编辑挑稿，按要求改写</h2><p>点击下方标签切换</p></div>
-        <div class="gallery-tabs" aria-label="选择工作台视图" hidden>
-          <button type="button" data-panel="workflow">先选稿</button><button type="button" data-panel="style">配风格</button><button type="button" data-panel="rewrite">按要求写</button><button type="button" data-panel="evidence">核数字</button><button type="button" data-panel="review">审标题</button>
-        </div>
-        <div class="plates">
-          <figure id="workflow" class="plate">
-            <div class="frame"><img src="public/portfolio/newsroom-library.jpg" alt="文章库中的槟城家具商业绩来稿。" width="1440" height="900"></div>
-            <figcaption><div><h3>先选一篇</h3><p>筛出候选稿，编辑点哪篇，AI 才改写哪篇。疑似重复的稿件会先停下来，等编辑确认。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">试用筛选器 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大文章库截图" hidden>放大查看</button></figcaption>
-          </figure>
-          <figure id="style" class="plate">
-            <div class="frame"><img src="public/portfolio/newsroom-style.jpg" alt="风格库中的六篇 SME Magazine 原刊与中英文阅读笔记。" width="1440" height="970"></div>
-            <figcaption><div><h3>参考写法</h3><p>我从《SME Magazine》选了 6 篇报道，记下它们怎么开头、怎么引用数据。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#voice">试试风格匹配 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大风格库截图" hidden>放大查看</button></figcaption>
-          </figure>
-          <figure id="rewrite" class="plate">
-            <div class="frame"><img src="public/portfolio/writing.jpg" alt="老书店的夜读来稿改成读者问答，编辑勾选预约方式和试行期限。" width="1440" height="960"></div>
-            <figcaption><div><h3>改写时写什么？</h3><p>试试取消「试行期限」，把预约方式留给读者。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">打开改写台 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大改写台截图" hidden>放大查看</button></figcaption>
-          </figure>
-          <figure id="evidence" class="plate">
-            <div class="frame"><img src="public/portfolio/newsroom-source.jpg" alt="原文与初稿并排显示，12、18% 和 9% 在两栏中高亮。" width="1586" height="992"></div>
-            <figcaption><div><h3>核对数字</h3><p>营收涨了 18%，成本涨了 9%。两个数字即使写反，也都能在原文找到。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#source">对照原稿 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大数字核对截图" hidden>放大查看</button></figcaption>
-          </figure>
-          <figure id="review" class="plate">
-            <div class="frame"><img src="public/portfolio/newsroom-review.jpg" alt="审稿台标出了初稿中的时间错误，右侧显示原文依据与预设建议。" width="1586" height="992"></div>
-            <figcaption><div><h3>编辑核对标题</h3><p>初稿写着「明年再开 12 家店」。原文说，这 12 家店第三季度就开了。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#desk">自己改一次标题 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大审稿台截图" hidden>放大查看</button></figcaption>
-          </figure>
-        </div>
-        <button type="button" class="next-step" hidden></button>
-      </div>
-    </section>
-
-    <section id="headline" class="headline wrap">
-      <p class="old-title">槟城家具商<del>明年再开</del> 12 家店</p>
-      <h2>槟城家具商<em>第三季度新开</em> 12 家店</h2>
+    <section id="headline" class="headline wrap" aria-label="编辑修改标题的前后对照">
+      <p class="old-title">槟城家具商<del>明年再开<svg viewBox="0 0 160 26" preserveAspectRatio="none" aria-hidden="true"><path d="M3 20 Q60 6 155 6 Q83 10 17 17 Q104 4 157 13"/></svg></del> 12 家店</p>
+      <h2>槟城家具商<em>第三季度新开<svg viewBox="0 0 224 17" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 Q107 -2 221 9 Q182 6 146 12"/></svg></em> 12 家店</h2>
     </section>
     <section class="results section wrap" id="results" aria-labelledby="results-title">
-      <div class="section-line"><span lang="en"><span class="screen-number">03　</span>五轮改写测试</span><span>真实模型实测 · 2026.11.13</span></div>
+      <div class="section-line"><span><i>03</i>五轮改写测试</span><span>2026.11.13　/　DeepSeek</span></div>
       <div class="results-grid">
         <div class="results-intro">
-          <h2 id="results-title">5 篇稿子被退回，<br>都因为日期</h2>
+          <h2 id="results-title">5 篇稿子<br>卡在了日期上</h2>
           <p>来稿把发布日期和正文分开存。程序只查正文，把正确的日期当成了新编的数字。</p>
           <p>我改了两次规则。现在，写了日期才核对，没写就不提醒。</p>
           <p><a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/evaluation-report.md">查看评测记录 ↗</a></p>
         </div>
         <div class="results-data">
-          <figure class="chart"><figcaption>同一组 30 篇真实财经稿，一次改写就送审的篇数</figcaption>
+          <figure class="chart"><figcaption>30 篇财经稿，多少篇一次改完就能送审？</figcaption>
             <div class="rounds">
               <button type="button" aria-pressed="false" aria-label="第 1 轮，首次通过 25 篇" data-p50="7.0" data-p95="14.6" data-info="第 1 轮每篇估算 0.00308 美元，1 篇收到漏写提示。5 篇需要再次改写。"><span>01　初测</span><meter min="0" max="30" value="25">25</meter><b>25</b></button>
               <button type="button" aria-pressed="false" aria-label="第 2 轮，首次通过 25 篇" data-p50="8.0" data-p95="20.2" data-info="第 2 轮每篇估算 0.00215 美元，1 篇收到漏写提示。5 篇因日期被退回，另有一次模型请求超时。"><span>02　记录原因</span><meter min="0" max="30" value="25">25</meter><b>25</b></button>
@@ -135,10 +166,10 @@
       <details class="methods"><summary>测试方法</summary><div><p>每轮处理 30 篇英文财经稿，3 路并发，五轮用同一组稿件。第四轮输入缓存命中率为 95.4%，模型费用估算每篇 0.0018 美元。第一轮缓存命中率为 30.9%，每篇约 0.0031 美元。</p><p>计时从启动改写开始，进入人工审核时结束。<a href="https://github.com/qjia0033-dev/editer/tree/main/evaluation/results">查看各轮原始汇总 ↗</a></p></div></details>
     </section>
     <section id="versions" class="versions wrap section" aria-labelledby="versions-title">
-      <div class="section-line"><span>04　双窗口审稿</span><span>交互演示</span></div>
+      <div class="section-line"><span><i>04</i>双窗口审稿</span><span>交互演示</span></div>
       <div class="incident">
         <div>
-          <h2 id="versions-title">看的是 12 家，<br>能签发 120 家吗？</h2>
+          <h2 id="versions-title">两个人审稿，<br>签的是哪一版？</h2>
           <p>先在编辑窗口改稿，再到审稿窗口点「审核通过」。</p>
           <p class="incident-links"><a class="text-link" href="https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md">查看实测截图 ↗</a><a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/frontend/tests/revisions.cjs#L64-L98">看测试代码 ↗</a></p>
         </div>
@@ -162,9 +193,9 @@
       </div>
     </section>
     <section id="replay" class="replay wrap section" aria-labelledby="replay-title">
-      <div class="section-line"><span lang="en">05　故障回放</span><span>本地故障测试回放 · 模拟模型</span></div>
+      <div class="section-line"><span><i>05</i>故障回放</span><span>模拟超时</span></div>
       <div class="exercise-grid">
-        <div><h2 id="replay-title">改写超时，只重试这一步</h2><p>我模拟了四次超时。再试一次，前面的选稿和查重都保留。</p></div>
+        <div><h2 id="replay-title">改写超时，只重试这一步</h2><p>我让改写连续超时四次。恢复时，系统还记得编辑选了哪篇稿。</p></div>
         <div>
           <div class="trace" aria-live="polite">
             <div><span>读稿、查重、检索</span><b>各 1 次</b></div>
@@ -177,25 +208,25 @@
       </div>
     </section>
     <section id="trial" class="trial wrap section" aria-labelledby="trial-title">
-      <div class="section-line"><span><span class="screen-number">06　</span>选稿计时</span><span>虚构样本 · 答题记录不上传</span></div>
+      <div class="section-line"><span><i>06</i>选稿计时</span><span>每轮 12 篇</span></div>
       <div class="brief-grid">
-        <div><h2 id="trial-title">手选和筛选<br>各试一轮</h2>
-          <p class="trial-lead">每轮 12 篇。找出指定来源的未改写来稿，比较用时、漏选和误选。</p>
+        <div><h2 id="trial-title">用筛选器<br>能快多少？</h2>
+          <p class="trial-lead">找出指定来源里还没改过的稿子。一轮手动挑，一轮用筛选器，看看差了几秒。</p>
           <div class="actions"><a class="read" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/">开始计时 ↗</a><a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/editor-pilot.md">试用方法 ↗</a></div>
         </div>
         <a class="trial-preview" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/"><img loading="lazy" width="1440" height="900" src="public/portfolio/selection.jpg" alt="两轮选稿计时练习"></a>
       </div>
     </section>
     <section class="delivery section wrap" id="delivery" aria-labelledby="delivery-title">
-      <div class="section-line"><span>07　我的工作</span><span>Monash University　 /　 FIT5233</span></div>
+      <div class="section-line"><span><i>07</i>项目背景</span><span>Monash University</span></div>
       <div class="brief-grid">
         <h2 id="delivery-title">答辩之后</h2>
-        <div class="brief-body"><p>我给马来西亚媒体 Business Media International 演示的是用 Make.com 搭的原型。他们当时提到，RSS 收来的稿子，编辑想先挑一遍。</p>
-          <p>结课后，我自己写了这套工作台。除了筛选器，我还给每个来源加了一个设置，能记住编辑常用的范文和写作要求。</p>
+        <div class="brief-body"><p>答辩时，我给马来西亚媒体 Business Media International 演示了用 Make.com 搭的原型。客户提了个要求，RSS 收来的稿子，先让编辑挑一遍，再交给 AI。</p>
+          <p>结课后，我自己写了这套工作台，加上了筛选器。后来我又把写作风格绑到了来源上，编辑不用每次改稿都重新选。</p>
           <a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/editor-pilot.md">查看编辑试用方案 ↗</a>
         </div>
       </div>
-      <div class="links"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">改写台 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">试用筛选器 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#desk">打开审稿台 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/">选稿计时 ↗</a><a href="https://github.com/qjia0033-dev/editer">工程源码 ↗</a><a href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/architecture.md">架构说明 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">下载 PDF ↗</a></div>
+      <div class="links"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">打开改写台 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#voice">匹配范文 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#filter">试用筛选器 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#desk">打开审稿台 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/">选稿计时 ↗</a><a href="https://github.com/qjia0033-dev/editer">工程源码 ↗</a><a href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/architecture.md">架构说明 ↗</a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/Newsroom-AI.pdf">下载 PDF ↗</a></div>
     </section>
   </main>
   <article class="print-only print-case" aria-label="Newsroom AI 项目介绍">
@@ -266,7 +297,7 @@
       </div>
     </section>
   </article>
-  <footer class="wrap footer"><span lang="en">Newsroom <em>AI.</em></span><a href="#cover">回到封面 ↑</a></footer>
+  <footer class="wrap footer"><a class="signature" href="https://github.com/qjia0033-dev" lang="en">Qian Jiang</a><a href="#cover">回到封面 ↑</a></footer>
   <dialog id="viewer" aria-label="放大工作台截图"><div class="viewer-head"><b></b><button type="button" autofocus>关闭</button></div><div class="viewer-image"><img alt=""></div></dialog>
 </body>
 </html>

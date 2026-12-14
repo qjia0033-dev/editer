@@ -1,10 +1,176 @@
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const ease = "cubic-bezier(.2,.75,.15,1)";
+
+function reveal(node, delay = 0, distance = 15) {
+  if (reduceMotion.matches) return;
+  node.animate([
+    {opacity: 0, transform: "translateY(" + distance + "px)"},
+    {opacity: 1, transform: "none"}
+  ], {duration: 430, delay, easing: ease, fill: "backwards"});
+}
+
+function mountCover() {
+  const figure = document.querySelector(".cover-figure");
+  const paper = figure.querySelector(".paper");
+  const buttons = [...figure.querySelectorAll("[data-style]")];
+  const copies = figure.querySelectorAll(".format-copy > div");
+  const pictures = figure.querySelectorAll(".cover-image");
+  const links = document.querySelectorAll(".cover-link, .cover .read");
+  const marker = figure.querySelector(".active-line");
+  const turn = document.getElementById("change-story");
+  const play = document.getElementById("play-edition");
+  const ring = play.querySelector(".elapsed");
+  const status = document.getElementById("edition-status");
+  const edition = document.getElementById("edition");
+  const folio = document.getElementById("paper-style");
+  const index = document.getElementById("page-index");
+  let story = 0;
+  let selected = buttons[0];
+  let inView = false;
+  let running = !reduceMotion.matches;
+  let clock;
+  let outgoing;
+
+  function positionLine() {
+    marker.style.setProperty("--extent", selected.offsetWidth + "px");
+    marker.style.setProperty("--offset", selected.offsetLeft + "px");
+  }
+  new ResizeObserver(positionLine).observe(figure.querySelector(".format-tabs"));
+  positionLine();
+
+  // Keep the outgoing sheet visible just long enough to reveal the next story.
+  function turnPage() {
+    outgoing?.remove();
+    const front = paper.cloneNode(true);
+    front.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+    front.classList.add("outgoing");
+    front.inert = true;
+    front.setAttribute("aria-hidden", "true");
+    paper.after(front);
+    outgoing = front;
+    const fly = front.animate([
+      {transform: "perspective(3000px) translate(0,0) rotateY(0)", opacity: 1},
+      {transform: "perspective(3000px) translate(-6%,-2%) rotate(-3deg) rotateY(-23deg)", opacity: 1, offset: .4},
+      {transform: "perspective(3000px) translate(-14%,-3%) rotate(-5deg) rotateY(-91deg)", opacity: 1}
+    ], {duration: 600, easing: "cubic-bezier(.44,.05,.22,1)", fill:"forwards"});
+    fly.onfinish = () => {
+      front.remove();
+      if (outgoing === front) outgoing = null;
+    };
+    paper.animate([
+      {transform: "rotate(5deg) translate(2%,1%) scale(.96)"},
+      {transform: "none"}
+    ], {duration: 740, easing: ease});
+  }
+
+  function display(button, nextStory, announce = false) {
+    const changed = story !== nextStory;
+    if (!changed && selected === button) return;
+    if (changed && !reduceMotion.matches) turnPage();
+    selected = button;
+    story = nextStory;
+    const style = selected.dataset.style;
+    const copy = document.getElementById(story ? "repair-" + style : selected.dataset.copy);
+    for (const node of copies) node.hidden = node !== copy;
+    pictures.forEach((picture, i) => { picture.hidden = i !== story; });
+    buttons.forEach(item => item.setAttribute("aria-pressed", String(item === selected)));
+    for (const link of links) {
+      link.hash = story ? "write/repair/" + style : style === "brief" ? "write" : "write/" + style;
+    }
+    positionLine();
+    edition.textContent = story ? "生活版" : "社区版";
+    folio.textContent = changed ? "沿用「" + selected.textContent + "」" : selected.textContent;
+    index.textContent = story ? "02 / 02" : "01 / 02";
+    if (announce) status.textContent = folio.textContent + "，" + copy.innerText;
+    if (!changed) {
+      reveal(copy.querySelector("h2"), 0, 14);
+      reveal(copy.querySelector("p"), 80, 9);
+      reveal(folio, 60, 5);
+    }
+  }
+
+  function stop() {
+    running = false;
+    clock?.cancel();
+    clock = null;
+    syncPlayback();
+  }
+
+  // Play through the three styles, then show how the last style carries over.
+  function queueStep() {
+    clock = ring.animate([{strokeDashoffset: 100}, {strokeDashoffset: 0}], {
+      duration: 3850, fill: "backwards"
+    });
+    clock.onfinish = () => {
+      if (!running) return;
+      const next = buttons[buttons.indexOf(selected) + 1];
+      if (!next) {
+        display(selected, 1 - story);
+        stop();
+        return;
+      }
+      display(next, story);
+      queueStep();
+    };
+  }
+
+  function syncPlayback() {
+    play.classList.toggle("playing", running);
+    play.title = running ? "暂停演示" : "播放演示";
+    play.setAttribute("aria-label", play.title);
+    if (!running || !inView || document.hidden) {
+      clock?.pause();
+    } else if (clock) {
+      clock.play();
+    } else {
+      queueStep();
+    }
+  }
+
+  play.hidden = false;
+  play.addEventListener("click", () => {
+    if (running) {
+      running = false;
+      syncPlayback();
+      return;
+    }
+    if (!clock && story && selected === buttons.at(-1)) display(buttons[0], 0);
+    running = true;
+    syncPlayback();
+  });
+  buttons.forEach(button => button.addEventListener("click", () => {
+    stop();
+    display(button, story, true);
+  }));
+  turn.addEventListener("click", () => {
+    stop();
+    display(selected, 1 - story, true);
+  });
+  links.forEach(link => {
+    link.addEventListener("focus", stop);
+    link.addEventListener("pointerdown", stop);
+  });
+  reduceMotion.addEventListener("change", stop);
+  document.addEventListener("visibilitychange", syncPlayback);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .48;
+    syncPlayback();
+  }, {threshold: [0, .48]}).observe(figure);
+  syncPlayback();
+}
+mountCover();
+
 const gallery = document.querySelector(".gallery-tabs");
 const tabs = [...gallery.querySelectorAll("button")];
 const panels = [...document.querySelectorAll(".plate")];
 const nextStep = document.querySelector(".next-step");
 
 function selectTab(tab) {
-  const next = tabs[tabs.indexOf(tab) + 1];
+  const current = tabs.indexOf(tab);
+  const next = tabs[current + 1];
+  const fresh = tab.getAttribute("aria-selected") !== "true";
+  const page = number => String(number).padStart(2, "0");
+  document.querySelector(".view-index").textContent = page(current + 1) + " / " + page(tabs.length);
   nextStep.textContent = next ? "下一步，" + next.textContent + " →" : "看修改后的标题 ↓";
   tabs.forEach((button) => {
     const selected = button === tab;
@@ -12,6 +178,10 @@ function selectTab(tab) {
     button.tabIndex = selected ? 0 : -1;
     document.getElementById(button.dataset.panel).hidden = !selected;
   });
+  if (fresh) {
+    reveal(panels[current].querySelector(".frame"));
+    reveal(panels[current].querySelector("figcaption"), 60);
+  }
 }
 
 gallery.setAttribute("role", "tablist");
@@ -33,9 +203,23 @@ tabs.forEach((tab, index) => {
     next.focus();
   });
 });
-selectTab(tabs[0]);
 gallery.hidden = false;
 nextStep.hidden = false;
+function openGalleryLink() {
+  const target = tabs.find(tab => tab.dataset.panel === location.hash.slice(1));
+  if (!target) return false;
+  selectTab(target);
+  gallery.scrollIntoView({block: "start"});
+  return true;
+}
+if (!openGalleryLink()) selectTab(tabs[0]);
+window.addEventListener("hashchange", openGalleryLink);
+document.querySelector('a[href="#evidence"]').addEventListener("click", event => {
+  if (location.hash === event.currentTarget.hash) {
+    event.preventDefault();
+    openGalleryLink();
+  }
+});
 nextStep.addEventListener("click", () => {
   const next = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true") + 1;
   if (next === tabs.length) {
@@ -73,6 +257,7 @@ choices.forEach((choice) => {
   choice.addEventListener("click", () => {
     choices.forEach((button) => button.setAttribute("aria-pressed", String(button === choice)));
     explanations.forEach((note) => { note.hidden = note.id !== choice.dataset.note; });
+    reveal(document.getElementById(choice.dataset.note), 0, 8);
   });
 });
 const rounds = document.querySelectorAll(".rounds button");
@@ -82,7 +267,10 @@ function showRound(round) {
     document.getElementById(key).textContent = round.dataset[key];
   }
 }
-rounds.forEach((round) => round.addEventListener("click", () => showRound(round)));
+rounds.forEach((round) => round.addEventListener("click", () => {
+  showRound(round);
+  reveal(document.querySelector(".measurement"), 0, 8);
+}));
 showRound(document.querySelector('.rounds button[aria-pressed="true"]'));
 
 const resume = document.getElementById("resume");
@@ -92,6 +280,7 @@ resume.addEventListener("click", () => {
   outcome.hidden = !complete;
   document.getElementById("attempt").textContent = complete ? "尝试 5 次，已成功" : "尝试 3 次，均超时";
   document.getElementById("stage").textContent = complete ? "数字核对完成，等待审稿" : "暂停，等待重试";
+  reveal(document.querySelector(".trace"), 0, 8);
   resume.textContent = complete ? "重新回放" : "从改写处重试";
 });
 
@@ -125,6 +314,7 @@ function mountRevisionLab() {
     sign.textContent = approved ? "已通过" : conflict ? "重新加载" : "审核通过";
     status.classList.toggle("blocked", conflict);
     status.textContent = message;
+    reveal(status, 0, 7);
   }
 
   function reset() {
@@ -163,13 +353,55 @@ function mountRevisionLab() {
 }
 mountRevisionLab();
 
-const formats = document.querySelectorAll(".format-tabs button");
-formats.forEach(button=>button.addEventListener("click",()=>{
-  document.querySelectorAll(".cover-link, .cover .read").forEach(link=>{
-    link.hash = button.dataset.style === "brief" ? "write" : "write/" + button.dataset.style;
-  });
-  for (const option of formats) {
-    option.setAttribute("aria-pressed",String(option===button));
-    document.getElementById(option.dataset.copy).hidden=option!==button;
+
+// Play each editorial detail when it first comes into view.
+const entrances = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const element = entry.target;
+    entrances.unobserve(element);
+    if (reduceMotion.matches) continue;
+    if (element.id === "headline") {
+      element.querySelectorAll("path").forEach((path, i) => {
+        const length = path.getTotalLength();
+        path.animate([
+          {strokeDasharray: length, strokeDashoffset: length},
+          {strokeDasharray: length, strokeDashoffset: 0}
+        ], {duration: 610, delay: 150 + i * 560, easing: ease, fill: "backwards"});
+      });
+      reveal(element.querySelector("h2"), 440, 20);
+    } else if (element.classList.contains("rounds")) {
+      element.querySelectorAll("meter").forEach((bar, i) => {
+        bar.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}],
+          {duration: 650, delay: i * 85, easing: ease, fill: "backwards"});
+      });
+    } else {
+      reveal(element, 0, 22);
+    }
   }
-}));
+}, {rootMargin: "0px 0px -4% 0px"});
+document.querySelectorAll(".section h2, #headline, .rounds, .plates, .trial-preview").forEach(node => entrances.observe(node));
+
+const progress = document.getElementById("reading-progress");
+const nav = [...document.querySelectorAll('.mast nav a[href^="#"]')];
+const destinations = nav.map(link => document.getElementById(link.hash.slice(1)));
+let ticking = false;
+function trackReading() {
+  const end = document.documentElement.scrollHeight - innerHeight;
+  const position = end > 0 ? Math.max(0, Math.min(1, scrollY / end)) : 0;
+  const current = position >= .999 ? nav.length - 1 :
+    destinations.reduce((last, section, i) => section.getBoundingClientRect().top < innerHeight * .35 ? i : last, -1);
+  progress.style.transform = "scaleX(" + position + ")";
+  nav.forEach((link, i) => {
+    if (i === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  ticking = false;
+}
+function requestReadingUpdate() {
+  if (!ticking) requestAnimationFrame(trackReading);
+  ticking = true;
+}
+addEventListener("scroll", requestReadingUpdate, {passive:true});
+new ResizeObserver(requestReadingUpdate).observe(document.body);
+requestReadingUpdate();
