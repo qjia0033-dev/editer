@@ -154,6 +154,49 @@ function check(value,msg){assert(value,msg);checks++}
  await field.dispatchEvent("compositionend");await click("保存编辑");
  await s("dialog").waitFor({state:"detached"});
  check((await s(".story-heading").textContent())==="已确认输入","explicit save allowed");
+ // All three ways to close a changed story must offer a way back to the editor.
+ await start();
+ await click("编辑标题");
+ const originalTitle=await field.inputValue();
+ const originalBody=await body.inputValue();
+ await body.fill("尚未保存的正文\n\n第二段");
+ await key("Escape");await p.getByRole("alertdialog").waitFor();
+ check(await button("继续编辑").evaluate(el=>document.activeElement===el),"safe action focused");
+ await click("继续编辑");
+ check(await body.inputValue()==="尚未保存的正文\n\n第二段","Esc preserves paragraphs");
+ await field.fill("正在改写的标题");
+ await click("取消");await button("放弃修改").waitFor();await key("Escape");
+ check(await field.inputValue()==="正在改写的标题" && await body.inputValue()==="尚未保存的正文\n\n第二段","cancel can return to unsaved edit");
+ await click("关闭");await click("放弃修改");await click("编辑标题");
+ check(await field.inputValue()===originalTitle && await body.inputValue()===originalBody,"explicit discard leaves saved version intact");
+ await click("取消");
+ // A canceled return must never be sent by the one-click approval path.
+ const rating=s("dialog select");
+ await click("采用建议");await s(".done").waitFor();
+ await click("退回修改");await body.fill("待核实的退回意见");await rating.selectOption("1");await click("取消");
+ await click("审核通过");await click("前往导出");
+ const paper=s(".ed-paper");
+ check(!/待核实的退回意见|1\/5/.test(await paper.innerText()),"approval excludes canceled reason and score");
+ // Keeping an existing review and canceling a replacement are separate actions.
+ await start();await click("采用建议");await s(".done").waitFor();
+ await click("评分 / 备注");await body.fill("已核对开店时间");await rating.selectOption("4");await click("确定");
+ await click("退回修改");
+ check(await body.inputValue()==="","saved note is not a reason for return");
+ await body.fill("不要提交");await rating.selectOption("1");await key("Escape");
+ await click("评分 / 备注");
+ check(await body.inputValue()==="已核对开店时间" && await rating.inputValue()==="4","reopen saved review after canceling return");
+ await body.fill("不保存的新备注");await rating.selectOption("2");await click("取消");
+ await click("审核通过");await click("前往导出");await click("生成下载文件");
+ const approvedText=await paper.innerText();
+ check(approvedText.includes("已核对开店时间") && approvedText.includes("4/5") && !/不要提交|不保存的新备注/.test(approvedText),"export retains submitted review only");
+ // A number warning opens a confirmation sheet instead of one-click approval.
+ await start();await click("编辑标题");await field.fill("本周新开 120 家门店");await click("保存编辑");
+ await click("退回修改");await body.fill("未提交");await rating.selectOption("1");await click("取消");
+ await click("审核通过");
+ check(await body.inputValue()==="" && await rating.inputValue()==="","approval form does not inherit canceled return");
+ await body.fill("已核实数字");await rating.selectOption("5");await s("dialog .solid").click();await click("前往导出");
+ const checkedText=await paper.innerText();
+ check(checkedText.includes("已核实数字") && checkedText.includes("5/5"),"approval records confirmed feedback");
  await start();
  const separator=s(".desk-splitter"), pane=s(".desk-columns");
  const x=async()=>{const b=await separator.boundingBox(); return b.x+b.width/2;};

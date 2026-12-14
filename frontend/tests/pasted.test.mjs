@@ -1,0 +1,105 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {resolveObjectURL} from "node:buffer";
+
+const load = id => import("../src/demo/data.js?pasted="+id);
+
+test("手动来稿校验标题和正文，只拒绝两者都相同的来稿",async()=>{
+  const {addPastedArticle,api,examples,runJob}=await load("intake");
+  const count=examples.length;
+  assert.throws(()=>addPastedArticle("  ","正文"),/标题/);
+  assert.throws(()=>addPastedArticle("标题","\n"),/正文/);
+  assert.throws(()=>addPastedArticle("题".repeat(181),"正文"),/180/);
+  assert.throws(()=>addPastedArticle("标题","文".repeat(3001)),/3000/);
+  const title="题".repeat(180), text="文".repeat(3000);
+  const id=addPastedArticle(title,text);
+  assert.equal(id,"pasted-1");
+  assert.throws(()=>addPastedArticle(" "+title,text+"\n"),/已在文章库/);
+  assert.equal(addPastedArticle(title,"正文"),"pasted-2");
+  assert.equal(addPastedArticle("标题",text),"pasted-3");
+  const article=await api.article(id);
+  assert.deepEqual(article,(await api.articles()).articles.find(a=>a.id===id));
+  assert.equal(article.full_text,text);
+  assert.equal(article.pasted,true);
+  assert.equal(article.source,"手动来稿");
+  assert.equal(article.coverKey,null);
+  assert.equal(api.coverKey(id),null);
+  assert.equal(examples.length,count);
+  assert.equal((await runJob("/jobs/ingest")).ingested,1);
+  assert.equal((await api.articles()).count,count+3);
+  assert.ok(!(await (await load("fresh")).api.articles()).articles.some(a=>a.pasted));
+});
+
+test("手动来稿必须先写稿，不能套用示例流程或提交空稿",async()=>{
+  const {api,addPastedArticle,submitPreview}=await load("guard");
+  const id=addPastedArticle("快讯","本周新开两家店。");
+  const version={title:"店铺开业",content:"两家新店本周开业。"};
+  await assert.rejects(api.startWorkflow({article_id:id}),/手动/);
+  assert.throws(()=>submitPreview(id,version),/手动/);
+  assert.throws(()=>submitPreview(id,{...version,edited:true,content:"  "}),/正文/);
+  await api.ignore([id]);
+  assert.throws(()=>submitPreview(id,{...version,edited:true}),/重新确认/);
+  assert.ok(!(await api.workflowRuns()).runs.some(r=>r.article_id===id));
+  assert.ok(!(await api.article(id)).has_rewrite);
+  await api.confirm([id]);
+  const run=await api.workflowRun(submitPreview(id,{...version,edited:true}));
+  assert.deepEqual(await api.startWorkflow({article_id:id}),run);
+  assert.throws(()=>submitPreview(id,version),/手动/);
+  assert.deepEqual(run.state.style.examples,[]);
+  assert.ok(!run.events.some(e=>e.message.includes("undefined")));
+});
+
+test("手写初稿和范文分开保存，核对数字只用来稿原文",async()=>{
+  const {api,addPastedArticle,submitPreview}=await load("comparison");
+  const text="周二新增 12 个座位，价格下降 8%。";
+  const id=addPastedArticle("周二公告",text);
+  const version={title:"周二新增 120 个座位",content:"价格下降 9%。",edited:true};
+  const reference="某店新增 120 个座位，价格下降 9%。";
+  const runId=submitPreview(id,version,"商业报道",reference);
+  const run=await api.workflowRun(runId);
+  assert.equal(run.status,"waiting_review");
+  assert.deepEqual(run.events.map(e=>e.node),["load_article","human_review","validate","human_review"]);
+  assert.deepEqual(run.state.style.examples,[{title:reference}]);
+  assert.deepEqual(run.state.attention,[]);
+  const draft=await api.draft(id);
+  assert.equal(draft.title,version.title);
+  assert.equal(draft.content,version.content);
+  assert.equal(draft.original,text);
+  assert.equal(draft.model,"手改稿");
+  assert.equal(draft.proof,undefined);
+  assert.deepEqual(draft.current_check.new,["120","9%"]);
+  assert.deepEqual(draft.current_check.dropped,["12","8%"]);
+  assert.equal(submitPreview(id,{...version,title:"新增 12 个座位",content:"价格下降 8%。"},"快讯"),runId);
+  assert.equal((await api.draft(id)).edit_count,1);
+  assert.deepEqual((await api.draft(id)).current_check.new,[]);
+  assert.deepEqual((await api.workflowRun(runId)).state.style.examples,[]);
+  assert.equal((await api.article(id)).full_text,text);
+});
+
+test("退回手写稿后重新修改、审批，导出的两种文件都保留最终版本",async t=>{
+  const {api,addPastedArticle,submitPreview,downloadFile}=await load("export");
+  const id=addPastedArticle("开店公告","本周新增 12 家店。");
+  const version={title:"新增 120 家店",content:"新店本周开业。",edited:true};
+  const runId=submitPreview(id,version,"快讯");
+  await api.decideWorkflow(runId,{decision:"reject",note:"请核对店数",score:1});
+  assert.equal((await api.draft(id)).reject_reason,"请核对店数");
+  await assert.rejects(api.publishDraft(id),/审核通过/);
+  const title="本周新增 12 家店",content='本周有 12 家新店开业。\n\n详情见"开店公告"。';
+  await api.updateDraft(id,{title,content});
+  assert.equal((await api.workflowRun(runId)).status,"waiting_review");
+  await api.decideWorkflow(runId,{decision:"approve"});
+  await api.publishDraft(id);
+  const saved=await api.draft(id);
+  assert.equal(saved.review_score,null);
+  assert.equal(saved.review_note,"");
+  assert.equal(saved.revision_history[0].reason,"请核对店数");
+  assert.deepEqual(saved.revision_history.map(r=>r.type),["reject","edit","approve","publish"]);
+  assert.equal((await api.workflowRun(runId)).status,"published");
+  assert.throws(()=>submitPreview(id,version),/已处理/);
+  const downloads=new Map();
+  globalThis.document={createElement:()=>({click(){downloads.set(this.download,resolveObjectURL(this.href));}})};
+  t.after(()=>{delete globalThis.document;});
+  for(const file of (await api.exports()).files) await downloadFile(file.url);
+  assert.deepEqual(JSON.parse(await downloads.get(id+".json").text()),{标题:title,正文:content,来源:"手动来稿"});
+  assert.equal(await downloads.get(id+".csv").text(),'标题,正文,来源\r\n"'+title+'","'+content.replaceAll('"','""')+'","手动来稿"');
+});

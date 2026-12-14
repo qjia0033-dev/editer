@@ -16,6 +16,7 @@ const captions = {
 export function Cover({id,small=false}) {
   if (!DEMO) return null;
   const key=api.coverKey(id);
+  if(key===null) return null;
   const src=covers["../demo/"+key+".jpg"];
   const caption=captions[key][2];
   if (small) return <img className="story-photo" src={src} alt=""/>;
@@ -86,14 +87,15 @@ export function RevisionNotice({ reload, busy, editing }) {
   );
 }
 
-function Sheet({heading,close,children}) {
+function Sheet({heading,close,children,confirmDiscard}) {
   const dialog=useRef(null);
   useEffect(()=>{
     const el=dialog.current;
     el.showModal();
     return ()=>el.close();
   },[]);
-  return <dialog className="desk-sheet" ref={dialog} aria-label={heading} onCancel={e=>{e.preventDefault();close();}}>
+  return <dialog className="desk-sheet" ref={dialog} role={confirmDiscard?"alertdialog":undefined}
+    aria-label={heading} onCancel={e=>{e.preventDefault();close();}}>
     <div className="sheet-head"><h2>{heading}</h2><button type="button" aria-label={tf("关闭","Close")} onClick={close}><I name="close"/></button></div>
     {children}
   </dialog>;
@@ -124,9 +126,12 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,openSou
   const warnNumbers=DEMO && draft?.current_check?.new.length>0;
   const accepted=!!(proof && draft.title===draft.suggestion);
   const lock=!!busy || saving;
+  const unsaved=(sheet==="edit" || sheet==="discard") &&
+    (edit.title!==draft?.title || edit.content!==draft?.content);
   const notes=(lang==="en" && st.attention_en) || st.attention || [];
   const sourceText=source?.full_text || source?.summary || "";
-  const story=DEMO ? captions[api.coverKey(run.article_id)] : null;
+  const story=DEMO && source?.coverKey ? captions[source.coverKey] : null;
+  const reference=DEMO && source?.pasted && st.style?.examples?.[0]?.title;
   const error=(lang==="en" && run.error_en) || run.error;
   const headline=draft?.title || source?.title || "";
   const content=draft?.content || sourceText;
@@ -168,6 +173,12 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,openSou
     document.addEventListener("keydown",end);
     return ()=>document.removeEventListener("keydown",end);
   },[preview]);
+  useEffect(()=>{
+    if(!unsaved)return;
+    const warn=e=>{e.preventDefault();e.returnValue=true;};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[unsaved]);
 
   async function reloadVersion() {
     if (lock) return;
@@ -187,6 +198,16 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,openSou
   function editStory(){
     if(!canEdit || lock || conflict)return;
     setEdit({title:draft.title,content:draft.content});setDialogError("");setSheet("edit");
+  }
+  function openReview(action){
+    setNote(action==="reject"?"":draft.review_note ?? "");
+    setScore(draft.review_score ?? "");
+    setSheet(action);
+  }
+  function closeSheet(){
+    if(lock)return;
+    if(sheet==="discard")return setSheet("edit");
+    setSheet(unsaved?"discard":"");
   }
   function showProof(){
     setIgnored(false);setTab("proof");
@@ -214,14 +235,14 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,openSou
     }
     finally {setSaving(false);}
   }
-  function decide(decision) {
+  function decide(decision, feedback) {
     if(lock || conflict || (decision==="approve" && needsFix))return;
     return act(decision,async()=>{
       let r;
       const reviewing=decision==="approve" || decision==="reject";
       try {
         r=await api.decideWorkflow(run.run_id,{
-          decision, note:note.trim(), ...(score?{score:Number(score)}:{}),
+          decision, ...feedback,
           ...(!DEMO && reviewing && { expected_revision: revision }),
         });
       } catch(e) {
@@ -332,8 +353,8 @@ return <div className={"desk"+(preview?" previewing":"")}>
           <button disabled={lock||!source} className="outline" onClick={()=>{setFresh(false);setPreview(true);}}><I name="eye"/>{tf("预览","Preview")}</button>
           {canEdit && <>
             <i/>
-            <button className="outline" disabled={lock||conflict} onClick={()=>setSheet("reject")}>{tf("退回修改","Return")}</button>
-            <button className="solid" disabled={lock||conflict||needsFix} title={needsFix?"请先修改标题中的开店时间":approve} onClick={()=>DEMO && !warnNumbers?decide("approve"):setSheet("approve")}>{approve}</button>
+            <button className="outline" disabled={lock||conflict} onClick={()=>openReview("reject")}>{tf("退回修改","Return")}</button>
+            <button className="solid" disabled={lock||conflict||needsFix} title={needsFix?"请先修改标题中的开店时间":approve} onClick={()=>DEMO && !warnNumbers?decide("approve"):openReview("approve")}>{approve}</button>
           </>}
         </div>
       </>}
@@ -373,9 +394,13 @@ return <div className={"desk"+(preview?" previewing":"")}>
                   ? run.pending.question
                   : tf("草稿已被修改，请核对最新内容后再操作。", "The draft changed during review. Check the latest text before deciding again.")}</p>
               </div>}
-              {!conflict && draft && (revision>0 || draft.current_check?.available===false || draft.current_check?.new?.length>0)
+              {!conflict && draft && (source.pasted || revision>0 || draft.current_check?.available===false || draft.current_check?.new?.length>0)
                 && <CurrentCheck draft={draft}/>}
               {actionPanel()}
+              {reference && <details className="initial-evidence">
+                <summary>参考范文</summary>
+                <blockquote>{reference}</blockquote>
+              </details>}
               {edited && !conflict && (notes.length>0 || draft.editorial_review_notes || draft.fact_map) &&
                 <details className="initial-evidence">
                   <summary>{tf("初稿提示与事实依据","Original draft notes and evidence")}</summary>
@@ -386,7 +411,7 @@ return <div className={"desk"+(preview?" previewing":"")}>
             </>}
           </div>
           {canEdit && !DEMO && !conflict && <button className="outline" onClick={editStory}><I name="edit"/>{tf("编辑稿件","Edit story")}</button>}
-          {canEdit && DEMO && !showIssue && !needsFix && <button className="quiet-review" onClick={()=>setSheet("rate")}>{t("评分 / 备注")}</button>}
+          {canEdit && DEMO && !showIssue && !needsFix && <button className="quiet-review" disabled={lock} onClick={()=>openReview("rate")}>{t("评分 / 备注")}</button>}
           <div className="desk-log">
             <button className="log-toggle" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(value=>!value)}>
               <I name="clock"/>{tf("处理记录","History")}<I name="right"/>
@@ -401,9 +426,14 @@ return <div className={"desk"+(preview?" previewing":"")}>
         </div>
       </aside>}
     </DeskSplit>}
-    {sheet && <Sheet heading={{edit:tf("修改草稿","Edit draft"),history:tf("处理记录","History"),reject:tf("退回修改","Return for edits"),approve,rate:t("评分 / 备注")}[sheet]} close={()=>!lock&&setSheet("")}>
+    {sheet && <Sheet close={closeSheet} confirmDiscard={sheet==="discard"}
+      heading={{edit:tf("修改草稿","Edit draft"),discard:tf("放弃未保存的修改？","Discard unsaved changes?"),
+        history:tf("处理记录","History"),reject:tf("退回修改","Return for edits"),approve,rate:t("评分 / 备注")}[sheet]}>
       {dialogError && <p role="alert" className="desk-error">{dialogError}</p>}
-      {sheet==="history" ? <div className="stack">{children}</div> :
+      {sheet==="discard" ? <div className="desk-actions">
+        <button type="button" onClick={()=>setSheet("")}>{tf("放弃修改","Discard changes")}</button>
+        <button type="button" className="solid" autoFocus onClick={closeSheet}>{tf("继续编辑","Keep editing")}</button>
+      </div> : sheet==="history" ? <div className="stack">{children}</div> :
       <form onSubmit={async e=>{
         e.preventDefault();
         if (conflict || lock) return;
@@ -412,13 +442,14 @@ return <div className={"desk"+(preview?" previewing":"")}>
           setSaving(true);
           try{
             await api.reviewDraft(draftId,{note,score:score?Number(score):null});
+            setDraft(await api.draft(draftId));
             await act("rate",()=>api.workflowRun(run.run_id));
             setSheet("");toast(t("已记录"),"ok");
           } catch(e){setDialogError(e.message);}
           finally{setSaving(false);}
           return;
         }
-        decide(sheet);
+        decide(sheet,{note:note.trim(),...(score?{score:Number(score)}:{})});
       }}>
         {sheet==="edit" ? <>
           <label>{t("标题")}<input type="text" autoFocus required value={edit.title} onChange={e=>setEdit({...edit,title:e.target.value})}/></label>
@@ -433,7 +464,7 @@ return <div className={"desk"+(preview?" previewing":"")}>
         </>}
         {!DEMO && conflict && <RevisionNotice busy={lock} reload={reloadVersion} editing={sheet==="edit"}/>}
         <div className="desk-actions">
-          <button type="button" disabled={lock} onClick={()=>setSheet("")}>{t("取消")}</button>
+          <button type="button" disabled={lock} onClick={closeSheet}>{t("取消")}</button>
           <button className="solid" disabled={lock||conflict||(sheet==="reject"&&!note.trim())||(sheet==="edit"&&(!edit.title.trim()||!edit.content.trim()))}>
             {sheet==="edit"?t("保存编辑"):sheet==="approve"?approve:sheet==="reject"?tf("确认退回","Confirm return"):t("确定")}
           </button>

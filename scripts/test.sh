@@ -25,7 +25,7 @@ echo "==> 工作台构建"
     npm run build:demo
     npm run build:trial
   fi
-  node --test tests/demo.test.mjs tests/library.test.mjs
+  node --test tests/*.test.mjs
 )
 
 echo

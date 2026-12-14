@@ -14,6 +14,8 @@ import "./shell.css";
 
 const DEMO = import.meta.env.MODE === "demo";
 const DEMO_WRITES = DEMO && new Map([
+  ["write/paste", { paste: true }],
+  ["write/compare", { compare: true }],
   ["write/faq", { style: "faq" }],
   ["write/business", { style: "business" }],
   ...["brief", "business", "faq"].map(style => [
@@ -35,7 +37,7 @@ const NAV = [
   { id: "write", zh: "改写台", en: "Rewrite", page: Write },
   { id: "library", zh: "文章库", en: "Library", page: Library },
   { id: "sources", zh: "来源管理", en: "Sources", page: Sources, sub: "RSS 订阅源与全网搜索", demo: DEMO && "给每个来源选好写法，新稿就会自动沿用。" },
-  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: DEMO && "选一篇稿子，看看不同风格会找到哪些范文。" },
+  { id: "voice", zh: "风格库", en: "House style", page: Voice, sub: "放几篇编辑部的代表作，改写时按它们的写法来", demo: DEMO && "选一篇来稿，或粘贴自己的文字。" },
   { id: "pipeline", zh: "审稿台", en: "Desk", page: Pipeline },
   { id: "review", zh: "审核发布", en: "Review & publish", page: Review, sub: "草稿箱、待审、通过与导出", demo: DEMO && "编辑、审核并导出文件。" },
   { id: "settings", zh: "设置", en: "Settings", page: Settings, sub: "写作模型、外部搜索与用量", demo: DEMO && "演示说明与数据管理。" },
@@ -216,7 +218,7 @@ function clearRouteHash() {
 
 function resetDemo() {
   const draft = incomingDraft(entryRoute());
-  if (draft?.bindOnOpen || draft?.keep) clearRouteHash();
+  if (draft?.bindOnOpen || draft?.keep || draft?.compare || draft?.paste) clearRouteHash();
   location.reload();
 }
 

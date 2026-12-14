@@ -14,6 +14,8 @@ async function check(){
   for(const a of examples){
     for(const [index,style] of Object.keys(styles).entries()){
       const results=matchStyle(a.full_text,style);
+      const parts=formats[a.id].headlineParts?.[style];
+      if(parts) assert.equal(parts.join(""),formats[a.id][style][0]);
       assert.equal(results[0].text,formats[a.id].samples[index]);
       const draft=compose(a.id,style,formats[a.id].facts.map(([key])=>key));
       const {current_check:validation}=checkDraft({...draft,original:a.full_text,edit_count:0});
@@ -111,7 +113,7 @@ async function check(){
       await click("用这个风格改写");
       await visible(".draft-output","几点能去");
       await page.getByLabel("试行期限").uncheck();
-      await click("生成初稿");
+      await click("送到审稿台");
       await visible(".story-heading","几点能去");
       assert(!/6 周/.test(await page.locator(".story-body").innerText()));
       await click("审核通过");

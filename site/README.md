@@ -11,7 +11,7 @@
 | `site/dist/projects/index.html` | `projects/index.html` | Newsroom AI 与 JobAtlas 入口，直接链接两边的项目介绍和试用页 |
 | `site/dist/web/` | 网站根目录 | 网页和 `assets/` 图片，首屏可独立加载 |
 | `site/dist/index.html` | 本地单文件 | 可翻页的改写样稿、工作台、审稿练习、实测结果和故障回放 |
-| `frontend/dist-demo/index.html` | `demo/index.html` | 打开改写台。`#sources` 来源绑定，`#filter` 筛选，`#voice` 风格匹配，`#desk` 审稿 |
+| `frontend/dist-demo/index.html` | `demo/index.html` | 打开改写台。`#write/compare` 对比三版，`#write/paste` 粘贴来稿，`#sources` 来源绑定，`#filter` 筛选，`#voice` 风格匹配，`#desk` 审稿 |
 | `frontend/trial/dist/index.html` | `trial/index.html` | 在本机计时，支持下载两轮匿名记录 |
 | `docs/Newsroom-AI-Portfolio.pdf` | `Newsroom-AI.pdf` | 五页横版求职作品集 |
 
@@ -31,6 +31,6 @@
 
 ## 数据与验证
 
-演示包含样例 RSS 来稿、范文和三种写法。风格匹配在浏览器内计算相似度，改写预览由所选风格和内容选项组合。工程版可连接真实 RSS 和模型。配图为 AI 生成。文章库和审稿台截图来自工作台演示。风格库截图也来自演示版，双窗口截屏来自本地模拟测试。线上演示不对外发稿。试用页与文章库共用[筛选规则](../frontend/src/libraryFilter.js)，不会自动上传结果。
+演示包含样例 RSS 来稿、范文和三种写法。风格匹配在浏览器内计算相似度，改写预览由所选风格和内容选项组合。添加自己的来稿可匹配范文、手改、审稿和导出。页面刷新后清空，已下载的文件保留。工程版可连接真实 RSS 和模型。配图为 AI 生成。文章库和审稿台截图来自工作台演示。风格库截图也来自演示版，双窗口截屏来自本地模拟测试。线上演示不对外发稿。试用页与文章库共用[筛选规则](../frontend/src/libraryFilter.js)，不会自动上传结果。
 
 [五轮实测](../docs/bmi/evaluation-report.md)在本机调用真实模型。[选稿试用方法](../docs/bmi/editor-pilot.md)只用于单独测量手动和筛选选稿，不把模型速度换算为工时。

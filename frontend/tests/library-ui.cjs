@@ -114,7 +114,7 @@ async function test() {
       await rows.first().click();
       await page.locator('.library-preview h2').filter({hasText:'旧木椅'}).waitFor();
       await click('设置改写');
-      await click('生成初稿');
+      await click('送到审稿台');
       await page.locator('.story-heading').filter({hasText:'木椅'}).waitFor();
       assert.equal(new URL(page.url()).hash,'');
       await page.goto('https://example.org/demo/#filter');

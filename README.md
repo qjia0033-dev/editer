@@ -16,7 +16,9 @@
 
 [两人同时审稿](https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md)　·　[超时后从断点继续](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#replay)　·　[选稿计时](https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/)
 
-线上演示用样例来稿和预写段落。要接入自己的 RSS、导入范文并调用模型，请运行工程版。
+[对比同一篇稿的三种写法](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/compare)，或[粘贴自己的来稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/paste)，按匹配的范文手动改稿、送审和下载。[查看端到端测试](frontend/tests/editor-flow.cjs)
+
+演示版在浏览器里匹配范文、核对数字。三种写法用预写段落展示。接入真实 RSS 和模型请运行工程版。
 
 ## 查看作品集与运行工作台
 

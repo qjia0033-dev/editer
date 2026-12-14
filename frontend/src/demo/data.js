@@ -94,6 +94,7 @@ const copy = x => structuredClone(x);
 const now = () => new Date().toISOString();
 const articles = [], runs = [], drafts = [];
 const files = new Map();
+let pastedCount = 0;
 const lookup = (items,id) => {
   const item = items.find(x=>(x.id ?? x.run_id)===id);
   if (!item) throw Error("找不到这条记录，请重新选择。");
@@ -105,40 +106,63 @@ function ingest(example) {
   const status = ["repair","midday","gate"].includes(id) ? "new" : "saved";
   articles.push({id,source,title,full_text,coverKey,summary:full_text,status,published_at});
 }
+export function addPastedArticle(title,text) {
+  title=title?.trim();
+  text=text?.trim();
+  if(!title || !text) throw Error("请填写来稿标题和正文。");
+  if(title.length>180) throw Error("来稿标题最多 180 字。");
+  if(text.length>3000) throw Error("来稿正文最多 3000 字。");
+  if(articles.some(a=>a.title===title && a.full_text===text)) throw Error("这篇来稿已在文章库中。");
+  const id="pasted-"+(++pastedCount);
+  articles.unshift({id,title,full_text:text,summary:text,source:"手动来稿",pasted:true,
+    coverKey:null,status:"saved",published_at:now()});
+  return id;
+}
 function log(r,node,message,kind="done") {
   r.updated_at = now();
   r.events.push({id:r.events.length+1, at:new Date().toTimeString().slice(0,8),node,message,kind});
 }
-function generate(r) {
-  const e = lookup(examples,r.article_id);
+function queueDraft(r,article,{title,content,style,reference,edited},sample) {
+  const {id,source,full_text}=article;
   r.error = "";
   r.current_node = "human_review";
   r.status = "waiting_review";
-  r.draft_id = e.id;
-  r.state.attention = [e.hint];
-  lookup(articles,e.id).has_rewrite = true;
-  const draft = {id:e.id,article_id:e.id,edit_count:0,title:e.headline,content:e.copy,source:e.source,model:"示例稿",
-    status:"draft",submitted:true,revision_history:[],updated_at:now(),quality:{estimated_char_count:e.copy.length},
-    editorial_review_notes:e.guide,original:e.full_text,suggestion:e.suggestion,initial_title:e.headline,proof:e.proof};
-  if (r.preview) {
-    const {title,content,style,reference}=r.preview;
-    Object.assign(draft,{title,content,initial_title:title,editorial_review_notes:style});
-    draft.quality.estimated_char_count=content.length;
-    r.state.style={examples:reference?[{title:reference}]:[]};
-    delete r.preview;
-  }
+  r.draft_id = id;
+  r.state.attention = sample ? [sample.hint] : [];
+  r.state.style={examples:reference?[{title:reference}]:[]};
+  article.has_rewrite=true;
+  const draft = {id,article_id:id,edit_count:0,title,content,source,model:edited?"手改稿":"示例稿",
+    status:"draft",submitted:true,revision_history:[],updated_at:now(),quality:{estimated_char_count:content.length},
+    editorial_review_notes:style,original:full_text,initial_title:title,
+    ...(sample && {suggestion:sample.suggestion,proof:sample.proof})};
   drafts.unshift({...draft,...checkDraft(draft)});
-  log(r,"generate","载入预设初稿");
+}
+function generate(r) {
+  const sample=lookup(examples,r.article_id);
+  const version=r.preview || {title:sample.headline,content:sample.copy,style:sample.guide,reference:sample.style};
+  queueDraft(r,lookup(articles,r.article_id),version,sample);
+  delete r.preview;
+  log(r,"generate",version.edited?"载入编辑修改的初稿":"载入预设初稿");
   log(r,"validate","提交人工核对");
 }
 function start(id,preview) {
   const old = runs.find(r=>r.article_id===id);
   if(old && !["stopped","dropped"].includes(old.status)) return old;
-  const e = lookup(examples,id);
+  const article=lookup(articles,id);
+  if(article.pasted && !preview) throw Error("请先手动写好初稿再送审。");
   const r = {run_id:String(runs.length+1),article_id:id,options:{output_language:"zh"},created_at:now(),
-    events:[],state:{article:{title:e.title,chars:e.full_text.length},duplicates:[]}};
-  if(preview) r.preview=preview;
+    events:[],state:{article:{title:article.title,chars:article.full_text.length}}};
   runs.unshift(r);
+  if(article.pasted) {
+    queueDraft(r,article,preview);
+    log(r,"load_article","读取手动来稿");
+    log(r,"human_review","提交手写初稿","decision");
+    log(r,"validate","已对照来稿核对数字");
+    return r;
+  }
+  const e = lookup(examples,id);
+  if(preview) r.preview=preview;
+  r.state.duplicates=[];
   log(r,"load_article","读取"+e.source+"的来稿");
   if (e.similar) {
     r.status="waiting_duplicate";
@@ -173,7 +197,8 @@ function revise(id,type,body={}) {
     d.quality.estimated_char_count=d.content.length;
     d.edit_count++;
     Object.assign(d,checkDraft(d));
-    d.status="draft"; d.reject_reason="";
+    d.status="draft"; d.reject_reason=""; d.approved_at=null;
+    d.review_note=""; d.review_score=null;
   }
   if(type==="reject") {
     if(!body.reason?.trim()) throw Error("请填写退回原因。");
@@ -195,37 +220,43 @@ function revise(id,type,body={}) {
   }
   if("score" in body) d.review_score=body.score;
   if("note" in body) d.review_note=body.note;
-  d.updated_at=now(); d.revision_history.push({type,at:d.updated_at,score:body.score,...(type==="edit"?{from_title:before,to_title:d.title}:{})});
+  d.updated_at=now();
+  d.revision_history.push({type,at:d.updated_at,score:body.score,note:body.note,
+    ...(type==="reject"?{reason:body.reason}:{}),...(type==="edit"?{from_title:before,to_title:d.title}:{})});
   r.status=d.status==="draft"?"waiting_review":d.status;
   r.current_node=d.status==="draft"?"human_review":null;
-  r.state.attention=d.suggestion && !d.title_issue?["标题已修改，请核对时间和数字。"]:[lookup(examples,id).hint];
+  if(d.suggestion) r.state.attention=d.title_issue?[lookup(examples,id).hint]:["标题已修改，请核对时间和数字。"];
   log(r,type==="publish"?"publish":"human_review",({review:"保存评分",edit:d.title===d.suggestion?"采用标题建议":d.title===d.initial_title && before!==d.title?"恢复原标题":"修改草稿",approve:"通过审核",reject:"退回："+body.reason,publish:"已生成本地下载文件"})[type],"decision");
   return copy(r);
 }
 examples.filter(e=>!e.collect).forEach(ingest);
 start("cargo"); start("fx"); start("retail");
 // Transfer the chosen preview, never an unrelated default draft, to the same review queue.
-export function submitPreview(id, {title,content}, style, reference) {
+export function submitPreview(id, {title,content,edited}, style, reference) {
   const article=lookup(articles,id);
   if(article.status==="ignored") throw Error("请先在文章库重新确认这篇来稿。");
+  if(article.pasted && edited!==true) throw Error("请先手动写好初稿再送审。");
+  if(!title?.trim() || !content?.trim()) throw Error("请填写初稿标题和正文。");
   const current=drafts.find(d=>d.article_id===id);
   if (current && current.status!=="draft") throw Error("稿件已处理，请在审核发布中查看。");
-  const preview={title,content,style,reference};
+  const preview={title,content,edited,style,reference};
   const r=start(id,preview);
   if(r.status==="failed" || r.status==="waiting_duplicate"){
     r.preview=preview;
     return r.run_id;
   }
   if (r.status!=="waiting_review") throw Error("当前稿件无法送审。");
-  const d=lookup(drafts,id);
-  if(current) revise(id,"edit",{title,content});
-  d.editorial_review_notes=style;
-  r.state.style={examples:reference?[{title:reference}]:[]};
-  log(r,"human_review","采用写法："+style,"decision");
+  if(current) {
+    revise(id,"edit",{title,content});
+    current.model=edited?"手改稿":"示例稿";
+    current.editorial_review_notes=style;
+    r.state.style={examples:reference?[{title:reference}]:[]};
+  }
+  if(style) log(r,"human_review",(article.pasted?"选择写法：":"采用写法：")+style,"decision");
   return r.run_id;
 }
 export const api = {
-  coverKey:id=>lookup(examples,id).coverKey,
+  coverKey:id=>lookup(articles,id).coverKey,
   filterPreset:{source:"槟城商业通讯",rewritten:"no"},
   authStatus:async()=>({enabled:false}), health:async()=>({sources:3}), status:async()=>({sources:{total:3}}),
   articles:async()=>({articles:copy(articles),count:articles.length}),
