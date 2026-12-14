@@ -1,10 +1,10 @@
-# Newsroom AI · 按编辑部的写法改稿
+# Newsroom AI
 
-我独立开发了一套采编工作台。**RSS 收稿后，编辑选文章、写要求，系统从绑定的风格库找范文，再生成初稿。**
+每个 RSS 来源都能绑定一个范文库。编辑挑好稿子，工作台就去这个库里找相近的范文，按编辑的要求改写。临时换个写法，只改这一篇就行。
 
 **[试改一篇 ↗](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write)**　·　[绑定来源](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources)　·　[项目故事](https://qjia0033-dev.github.io/newsroom-ai-portfolio/)　·　[本地运行](#查看作品集与运行工作台)
 
-## 一篇稿子怎么改
+## 改写流程和测试
 
 | 操作 | 代码 | 验证 |
 | --- | --- | --- |
