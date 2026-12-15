@@ -54,5 +54,5 @@ def with_current_check(draft: dict) -> dict:
         return {**draft, "current_check": {"available": False, "revision": revision}}
     source = (article.get("title") or "") + "\n" + body
     check = check_draft_numbers(source, draft.get("title") or "", draft.get("content") or "",
-                                published_date_words(article.get("published_at")))
+                                published_date_words(article.get("published_at")), evidence=True)
     return {**draft, "current_check": {"available": True, "revision": revision, **check}}

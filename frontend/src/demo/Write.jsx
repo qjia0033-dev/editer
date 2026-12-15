@@ -76,7 +76,7 @@ function Draft({story,initialStyle,bindOnOpen,keep,compare}) {
     edits[key] ? {...edits[key],edited:true} : {...compose(story.id,key,focus), headlineParts:plan.headlineParts?.[key]}]));
   const preview=own ? edits.personal || {title:story.title,content:story.full_text} : versions[style];
   const needsDraft=own && !preview.edited;
-  const extra=checkDraft({...preview,original:story.full_text}).current_check.new;
+  const extra=checkDraft({...preview,original:story.full_text,source_title:story.title}).current_check.new;
   const draft=core.drafts?.drafts.find(d=>d.article_id===story.id);
   const locked=draft && draft.status!=="draft";
 

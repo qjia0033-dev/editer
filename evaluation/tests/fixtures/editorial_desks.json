@@ -1,0 +1,187 @@
+{
+  "description": "本项目编写的虚构新闻练习。两栏各有十二篇范文，编辑拿同一份来稿分别为两栏选一篇同主题的旧稿。每篇候选和待写来稿使用不同事件或机构。",
+  "samples": [
+    [
+      "S01",
+      "快讯",
+      "本周五起，海风书店延长周末营业时间，两晚均设免费夜读席位。"
+    ],
+    [
+      "S02",
+      "读者问答",
+      "想去白帆书店夜读，提前多久能约座？周四中午起开放周末预约。"
+    ],
+    [
+      "S03",
+      "读者问答",
+      "港区到老城的末班渡轮几点开？暑假每晚九点半还有一班。"
+    ],
+    [
+      "S04",
+      "快讯",
+      "北港下月启用夜间渡轮。周五和周六各加开两班，末班船晚上十点离港。"
+    ],
+    [
+      "S05",
+      "快讯",
+      "青田合作社将于下周在老车站开设市集，向本地农户开放三十个摊位。"
+    ],
+    [
+      "S06",
+      "读者问答",
+      "周末市集怎么申请摊位？在服务台出示种植证明，周三前登记即可。"
+    ],
+    [
+      "S07",
+      "读者问答",
+      "旧冰箱怎么回收？市民可以电话预约，每户每月可免费上门一次。"
+    ],
+    [
+      "S08",
+      "快讯",
+      "南岭区即日起试行家电回收服务，首批覆盖六个社区，统一预约上门。"
+    ],
+    [
+      "S09",
+      "快讯",
+      "西桥门诊从本周起增设周日儿科，开放二十个预约名额。"
+    ],
+    [
+      "S10",
+      "读者问答",
+      "周末儿科门诊能当天挂号吗？上午八点起可在医院前台领取余号。"
+    ],
+    [
+      "S11",
+      "读者问答",
+      "体育馆泳池维修期间去哪游泳？持月卡可在河畔分馆免费入场。"
+    ],
+    [
+      "S12",
+      "快讯",
+      "城东体育馆的室内泳池将于月底停业维修，预计三周后恢复开放。"
+    ],
+    [
+      "S13",
+      "快讯",
+      "A small business grant opens next Monday for local bakeries to replace old ovens."
+    ],
+    [
+      "S14",
+      "读者问答",
+      "Can I apply for a bakery grant if I rent my shop? Yes. Send your lease and equipment quote."
+    ],
+    [
+      "S15",
+      "读者问答",
+      "Where can I collect my race bib? Marathon runners need photo ID at the stadium desk."
+    ],
+    [
+      "S16",
+      "快讯",
+      "The annual marathon will start at dawn on Sunday. Race bib collection begins on Friday."
+    ],
+    [
+      "S17",
+      "快讯",
+      "Maple School opened a breakfast club on Tuesday, serving free meals to sixty pupils."
+    ],
+    [
+      "S18",
+      "读者问答",
+      "Does my child need a ticket for free breakfast? Pupils can sign in at the school gate."
+    ],
+    [
+      "S19",
+      "读者问答",
+      "Can I take my bike on the train? Fold it before boarding and use the rear carriage."
+    ],
+    [
+      "S20",
+      "快讯",
+      "Coast Rail will allow bicycles on weekend trains from March, with space in the rear carriage."
+    ],
+    [
+      "S21",
+      "快讯",
+      "East Bay extended the deadline for filing property tax returns by two weeks after a system outage."
+    ],
+    [
+      "S22",
+      "读者问答",
+      "How do I file my property tax return online? Enter the number on your last notice before signing in."
+    ],
+    [
+      "S23",
+      "读者问答",
+      "When will tap water return? Supply should resume by noon once crews finish the pipe repairs."
+    ],
+    [
+      "S24",
+      "快讯",
+      "The city will cut water supply on Thursday for overnight repairs to the main pipe."
+    ]
+  ],
+  "requests": [
+    [
+      "Q01",
+      "书店夜读",
+      "岛上书店恢复夜读，每周五和周六开放二十四个座位，读者当天中午能约座。"
+    ],
+    [
+      "Q02",
+      "渡轮加班",
+      "东港到老城的渡轮周末加开两班。新的末班船时间是晚上九点半。"
+    ],
+    [
+      "Q03",
+      "市集摊位",
+      "石桥周末市集开放摊位登记。本地农户可在周二前到区公所申请。"
+    ],
+    [
+      "Q04",
+      "家电回收",
+      "青石区四个社区试行旧家电回收，市民可以电话预约上门服务。"
+    ],
+    [
+      "Q05",
+      "儿科挂号",
+      "河湾医院开放周末儿科门诊，早上八点开放预约，剩余名额可以当天挂号。"
+    ],
+    [
+      "Q06",
+      "泳池维修",
+      "北山体育馆的泳池本月暂停使用，维修期间持月卡可以免费进入另一家分馆。"
+    ],
+    [
+      "Q07",
+      "烘焙补助",
+      "The new bakery grant covers ovens for rented shops. Owners can apply from Wednesday with a lease."
+    ],
+    [
+      "Q08",
+      "马拉松号码布",
+      "Runners in the Valley Marathon can collect a race bib at the town hall on Friday with proof of identity."
+    ],
+    [
+      "Q09",
+      "学校早餐",
+      "Pupils at Willow School can get free breakfast from Monday. Children sign in at the school gate."
+    ],
+    [
+      "Q10",
+      "火车带单车",
+      "Starting in June, passengers can take a bike on Pine Line trains at weekends. Use the last carriage."
+    ],
+    [
+      "Q11",
+      "房产税申报",
+      "South Bay extended the property tax filing deadline after its online portal went down."
+    ],
+    [
+      "Q12",
+      "供水中断",
+      "Pipe repairs will interrupt water supply to Oak Street tonight. Tap water should return by sunrise."
+    ]
+  ]
+}

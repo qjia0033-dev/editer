@@ -227,14 +227,14 @@ function entryRoute() {
   const target = location.hash.slice(1);
   if (target === "desk") return "pipeline";
   if (incomingDraft(target)) return target;
-  return ["filter","source","voice","sources","review","library"].includes(target) ? target : "write";
+  return ["filter","source","figures","voice","sources","review","library"].includes(target) ? target : "write";
 }
 
 function Main({ user, onLogout }) {
   const lang = useLang();          // 订阅语言：切换时整棵树重渲染
   const [route, setRoute] = useState(entryRoute);
   const draftPreset = incomingDraft(route);
-  const view = draftPreset ? "write" : route === "filter" ? "library" : route === "source" ? "pipeline" : route;
+  const view = draftPreset ? "write" : route === "filter" ? "library" : ["source","figures"].includes(route) ? "pipeline" : route;
   const dirtyReview = useRef(false);
   const canLeave = useCallback(id => id === "review" || !dirtyReview.current ||
     window.confirm(tf("还有未保存的修改。放弃修改并离开？","Discard unsaved draft changes and leave?")), []);
@@ -329,7 +329,7 @@ function Main({ user, onLogout }) {
                 <p>{DEMO ? item.demo : t(item.sub)}</p>
               </header>
             )}
-            <PageBoundary viewId={route}><Page key={route} initialWrite={draftPreset} filterPreset={route === "filter"} openSource={route === "source"} /></PageBoundary>
+            <PageBoundary viewId={route}><Page key={route} initialWrite={draftPreset} filterPreset={route === "filter"} openSource={route === "source" || route === "figures" ? route : null} /></PageBoundary>
           </main>
         </div>
       </AppCtx.Provider>

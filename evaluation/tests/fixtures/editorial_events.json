@@ -1,0 +1,305 @@
+{
+  "description": "虚构编辑台验收稿。每组第一篇作为在库稿，每篇新稿独立对比，使用不同地址。答案见 editorial_key.json。",
+  "groups": [
+    {
+      "subject": "书店夜读",
+      "articles": [
+        {
+          "id": "A0",
+          "title": "码头书店本周五恢复夜读",
+          "text": "码头书店本周五恢复夜读，开放二十四个座位，当天中午起可以预约。"
+        },
+        {
+          "id": "A1",
+          "title": "码头书店本周五恢复夜读",
+          "text": "码头书店本周五恢复夜读，开放二十四个座位，当天中午起可以预约。"
+        },
+        {
+          "id": "A2",
+          "title": "读者周五又能在港边看夜书了",
+          "text": "码头书店把晚间阅读活动定在周五重启。想参加的市民当天十二点可订位，限二十四人。"
+        },
+        {
+          "id": "A3",
+          "title": "码头书店本周五恢复夜读",
+          "text": "码头书店原定本周五恢复夜读，因屋顶漏水延期，已预约的读者可办理退款。"
+        },
+        {
+          "id": "A4",
+          "title": "码头书店推出旧书回购",
+          "text": "从下月开始，读者可用两本旧书换取一张新书折价券。"
+        }
+      ]
+    },
+    {
+      "subject": "渡轮停航",
+      "articles": [
+        {
+          "id": "B0",
+          "title": "北岸渡轮暂停周末航班",
+          "text": "气象台发布大风预警，北岸渡轮周六停航，周日恢复。"
+        },
+        {
+          "id": "B1",
+          "title": "北岸渡轮暂停周末航班",
+          "text": "气象台发布大风预警，北岸渡轮周六停航，周日恢复。乘客可退票。"
+        },
+        {
+          "id": "B2",
+          "title": "周六不能坐船去北岸",
+          "text": "受强风影响，通往北岸的客轮取消星期六全部班次，隔天照常开行。"
+        },
+        {
+          "id": "B3",
+          "title": "北岸渡轮暂停周末航班",
+          "text": "下周末北岸渡轮因码头加固停航两天，周一恢复。"
+        },
+        {
+          "id": "B4",
+          "title": "北岸码头售票处迁址",
+          "text": "新售票处位于码头东门，原窗口周一停止营业。"
+        }
+      ]
+    },
+    {
+      "subject": "汇率日报",
+      "articles": [
+        {
+          "id": "C0",
+          "title": "令吉兑美元早盘走强",
+          "text": "令吉周一兑美元早盘走强，开盘报四点二一。交易员认为油价回升带动了买盘。"
+        },
+        {
+          "id": "C1",
+          "title": "令吉兑美元早盘走强",
+          "text": "令吉周一兑美元早盘走强，开盘报四点二一。交易员认为油价回升带动了买盘。"
+        },
+        {
+          "id": "C2",
+          "title": "周一油价带动本币升值",
+          "text": "本周首个交易日，马币对美金开市升至4.21，市场人士指原油反弹是主因。"
+        },
+        {
+          "id": "C3",
+          "title": "令吉兑美元早盘走强",
+          "text": "令吉周二兑美元早盘走强，开盘报四点二零。交易员认为油价回升带动了买盘。"
+        },
+        {
+          "id": "C4",
+          "title": "央行维持利率不变",
+          "text": "本次议息会议决定维持基准利率，声明强调内需仍然平稳。"
+        }
+      ]
+    },
+    {
+      "subject": "学校早餐",
+      "articles": [
+        {
+          "id": "D0",
+          "title": "湖畔小学本月试行免费早餐",
+          "text": "湖畔小学周二开设免费早餐班，每天可接待六十名学生。"
+        },
+        {
+          "id": "D1",
+          "title": "湖畔小学本月试行免费早餐",
+          "text": "湖畔小学周二开设免费早餐班，每天可接待六十名学生。"
+        },
+        {
+          "id": "D2",
+          "title": "六十名孩子上课前可以吃到热饭",
+          "text": "周二起，湖畔小学给学生提供免费的早饭，名额一天六十个。"
+        },
+        {
+          "id": "D3",
+          "title": "湖畔小学增加免费早餐名额",
+          "text": "湖畔小学的免费早餐班从下月起扩至每天一百人，接待人数增加四十人。"
+        },
+        {
+          "id": "D4",
+          "title": "湖畔小学新增公交站",
+          "text": "新站点设在学校西门，三条公交线周一起停靠。"
+        }
+      ]
+    },
+    {
+      "subject": "家具厂营收",
+      "articles": [
+        {
+          "id": "E0",
+          "title": "松林家具第三季度营收增长",
+          "text": "松林家具第三季度营收同比增长百分之十八，新开十二家门店。"
+        },
+        {
+          "id": "E1",
+          "title": "松林家具第三季度营收增长",
+          "text": "松林家具第三季度营收同比增长百分之十八，新开十二家门店。"
+        },
+        {
+          "id": "E2",
+          "title": "新开门店带动松林销售上升",
+          "text": "七月至九月，松林家具增设12个销售网点，当季收入比上年同期高18%。"
+        },
+        {
+          "id": "E3",
+          "title": "松林家具第四季度营收增长",
+          "text": "松林家具第四季度营收同比增长百分之十八，新开十二家门店。"
+        },
+        {
+          "id": "E4",
+          "title": "家具厂将安装屋顶光伏板",
+          "text": "松林家具与本地能源公司签约，工厂屋顶将加装太阳能发电设备。"
+        }
+      ]
+    },
+    {
+      "subject": "晨间列车",
+      "articles": [
+        {
+          "id": "F0",
+          "title": "Lake Rail adds early train",
+          "text": "Lake Rail will run a new weekday train at six on the North line starting in June."
+        },
+        {
+          "id": "F1",
+          "title": "Lake Rail adds early train",
+          "text": "Lake Rail will run a new weekday train at six on the North line starting in June."
+        },
+        {
+          "id": "F2",
+          "title": "Commuters get a dawn departure",
+          "text": "From June passengers on Lake Rail's North route can catch a 6am service Monday through Friday."
+        },
+        {
+          "id": "F3",
+          "title": "Lake Rail adds early train",
+          "text": "Lake Rail will run a new weekday train at six on the South line starting in August."
+        },
+        {
+          "id": "F4",
+          "title": "Lake Rail names finance chief",
+          "text": "The rail operator appointed an accountant from a regional shipping firm."
+        }
+      ]
+    },
+    {
+      "subject": "马拉松赛事",
+      "articles": [
+        {
+          "id": "G0",
+          "title": "Spring marathon opens entries",
+          "text": "Bay runners can register for the spring marathon on Friday. Organisers have set a limit of 800 places."
+        },
+        {
+          "id": "G1",
+          "title": "Spring marathon opens entries",
+          "text": "Bay runners can register for the spring marathon on Friday. Organisers have set a limit of 800 places."
+        },
+        {
+          "id": "G2",
+          "title": "Friday signup for Bay race",
+          "text": "Eight hundred athletes can enter this year's Bay spring marathon when the entry portal opens on Friday."
+        },
+        {
+          "id": "G3",
+          "title": "Spring marathon closes entries",
+          "text": "All 800 places in the Bay spring marathon have sold out. The waiting list opens tomorrow."
+        },
+        {
+          "id": "G4",
+          "title": "Bay town opens new public track",
+          "text": "The riverside track has eight lanes and will host school events on weekdays."
+        }
+      ]
+    },
+    {
+      "subject": "烘焙补助",
+      "articles": [
+        {
+          "id": "H0",
+          "title": "New bakery grants open on Monday",
+          "text": "Elm Council offers bakery owners a grant of up to 500 dollars to replace ovens. Applications open on Monday."
+        },
+        {
+          "id": "H1",
+          "title": "New bakery grants open on Monday",
+          "text": "Elm Council offers bakery owners a grant of up to 500 dollars to replace ovens. Applications open on Monday."
+        },
+        {
+          "id": "H2",
+          "title": "Bakers offered help with new ovens",
+          "text": "Local bakers in Elm can apply from Monday for as much as $500 towards the cost of an oven."
+        },
+        {
+          "id": "H3",
+          "title": "New bakery grants open on Monday",
+          "text": "Oak Council offers bakery owners a grant of up to 600 dollars to replace ovens. Applications open on Monday."
+        },
+        {
+          "id": "H4",
+          "title": "Elm bakery launches free classes",
+          "text": "Pupils at the neighbourhood school will learn to bake bread on Fridays."
+        }
+      ]
+    },
+    {
+      "subject": "供水检修",
+      "articles": [
+        {
+          "id": "I0",
+          "title": "Pipe repairs to interrupt supply",
+          "text": "Hill Street will lose water from noon to six on Tuesday while crews repair a burst pipe."
+        },
+        {
+          "id": "I1",
+          "title": "Pipe repairs to interrupt supply",
+          "text": "Hill Street will lose water from noon to six on Tuesday while crews repair a burst pipe."
+        },
+        {
+          "id": "I2",
+          "title": "Six hours without water on Hill Street",
+          "text": "A broken main on Hill Street is due for repair on Tuesday afternoon. Taps will run dry between 12pm and 6pm."
+        },
+        {
+          "id": "I3",
+          "title": "Water returns to Hill Street",
+          "text": "Repairs finished ahead of schedule. Service resumed at four on Tuesday afternoon."
+        },
+        {
+          "id": "I4",
+          "title": "Library to reopen on Hill Street",
+          "text": "The new reading room on Hill Street will receive its first visitors this Saturday."
+        }
+      ]
+    },
+    {
+      "subject": "季度财报",
+      "articles": [
+        {
+          "id": "J0",
+          "title": "Canal Foods reports higher sales",
+          "text": "Canal Foods reported sales of 20 million in the first quarter. The company opened two stores in March."
+        },
+        {
+          "id": "J1",
+          "title": "Canal Foods reports higher sales",
+          "text": "Canal Foods reported sales of 20 million in the first quarter. The company opened two stores in March."
+        },
+        {
+          "id": "J2",
+          "title": "Two more shops lift Canal revenue",
+          "text": "The grocery chain Canal Foods brought in twenty million between January and March, adding a pair of outlets in the final month."
+        },
+        {
+          "id": "J3",
+          "title": "Canal Foods reports higher sales",
+          "text": "Canal Foods reported sales of 22 million in the second quarter. The company opened two stores in June."
+        },
+        {
+          "id": "J4",
+          "title": "New chief executive at Canal Foods",
+          "text": "Canal Foods selected its operations director to lead the group next year."
+        }
+      ]
+    }
+  ]
+}

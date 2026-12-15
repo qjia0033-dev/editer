@@ -22,3 +22,7 @@ site/
 .claude/
 **/.DS_Store
 **/*.log
+
+frontend/dist*/
+frontend/trial/dist/
+frontend/test-results/

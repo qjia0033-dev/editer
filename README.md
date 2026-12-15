@@ -1,8 +1,20 @@
-# Newsroom AI
+# Newsroom AI ｜ 编辑工作台
 
-每个 RSS 来源都能绑定一个范文库。编辑挑好稿子，工作台就去这个库里找相近的范文，按编辑的要求改写。临时换个写法，只改这一篇就行。
+编辑挑稿，AI 按栏目写初稿。审稿时点一下数字，就能把改写稿和来稿放在一起读。
 
-**[试改一篇 ↗](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write)**　·　[绑定来源](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#sources)　·　[项目故事](https://qjia0033-dev.github.io/newsroom-ai-portfolio/#case) · [两件作品](https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/)　·　[本地运行](#查看作品集与运行工作台)
+**[打开改写台](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/compare)**　·　[核对一篇稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures)　·　[看两分钟操作](https://qjia0033-dev.github.io/newsroom-ai-portfolio/walkthrough.mp4)　·　[本地运行](#查看作品集与运行工作台)
+
+[![在数字出处里对照标题与来稿。12 家店在第三季度已经开业](site/public/portfolio/figures.png)](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures)
+
+## 12 家店已经开了，标题却说要等到明年
+
+来稿说第三季度新开了 12 家店，明年计划继续扩张。初稿把它写成了「明年再开 12 家店」。单查数字查不出这个错。我把两边的原句放在一起，编辑可以改标题、退回稿件，也能下载这一版的核对记录。
+
+在莫纳什大学课程答辩上，马来西亚商业媒体 BMI 希望先让编辑挑选来稿。我在课后独立开发了这套工作台。React 负责选稿和审核，FastAPI 接收请求，LangGraph 记录每一步的进度。[查看流程图](docs/bmi/architecture.md) · [部署与交接](docs/bmi/deployment-guide.md)
+
+## 范文选得对吗
+
+我用 12 篇模拟来稿各试两种写法。全库查找，第一篇范文选对 12 次。限定栏目后，选对 23 次。另用 40 对稿件测重复提醒，原文转载 10 对都被发现，同一件事换一种写法的 10 对都漏掉了。[逐项结果](docs/bmi/retrieval-check.md) · [五轮真实模型改写记录](docs/bmi/evaluation-report.md)
 
 ## 改写流程和测试
 
@@ -18,7 +30,7 @@
 
 [对比同一篇稿的三种写法](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/compare)，或[粘贴自己的来稿](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/paste)，按匹配的范文手动改稿、送审和下载。[查看端到端测试](frontend/tests/editor-flow.cjs)
 
-演示版在浏览器里匹配范文、核对数字。三种写法用预写段落展示。接入真实 RSS 和模型请运行工程版。
+公开页面使用示例初稿，能在本机匹配范文、编辑、核对数字并导出。工程版可连接新闻源与模型。
 
 ## 查看作品集与运行工作台
 
@@ -35,6 +47,8 @@ scripts/dev.sh
 ```
 
 只看演示可在 `frontend` 目录执行 `npm run build:demo`，打开 `dist-demo/index.html`。[构建作品集和计时页](site/README.md)
+
+也可以[用 Docker Compose 启动](docs/bmi/deployment-guide.md)，在本机一起运行工作台、API 和 PostgreSQL。
 
 ## 如何复测
 

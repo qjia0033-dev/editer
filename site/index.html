@@ -17,6 +17,7 @@
   <script type="module" src="portfolio.js"></script>
 </head>
 <body id="cover">
+  <dialog id="tour" aria-labelledby="tourTitle"><div><strong id="tourTitle">Newsroom AI　/　操作视频</strong><form method="dialog"><button aria-label="关闭视频">关闭　×</button></form></div><video data-file="https://qjia0033-dev.github.io/newsroom-ai-portfolio/walkthrough.mp4" preload="none" controls playsinline aria-label="Newsroom AI 中文操作视频"></video></dialog>
   <a class="skip" href="#main">跳到正文</a>
   <div class="shell wrap">
     <header class="mast">
@@ -31,11 +32,12 @@
         <div class="cover-grid">
           <div class="cover-copy">
             <h1 id="title">同一篇来稿，<br>能有几种写法？</h1>
-            <p>给每个来源选好风格，新稿就照着范文改。</p>
+            <p>编辑挑稿，AI 按栏目起草。点数字就能查原文。</p>
             <div class="actions">
               <a class="read" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">进入改写台 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
               <a class="text-link" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/paste">用自己的稿子试试 ↗</a>
             </div>
+            <button class="watchTour" type="button" aria-haspopup="dialog" aria-controls="tour" data-watch><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><path d="M8 6.4 13.2 10 8 13.6Z" fill="currentColor" stroke="none"/></svg>看两分钟操作</button>
           </div>
           <figure class="cover-figure" aria-label="改写效果">
             <div class="paper-stage">
@@ -143,16 +145,23 @@
             <figcaption><div><h3>同一篇，三种开头</h3><p>快讯先报时间，商业版先写座位数。读者想知道几点能去，我选问答。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/compare">对比三版 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大改写台截图" hidden>放大查看</button></figcaption>
           </figure>
           <figure id="evidence" class="plate">
-            <div class="frame"><img loading="lazy" src="public/portfolio/newsroom-source.jpg" alt="原文与初稿并排显示，12、18% 和 9% 在两栏中高亮。" width="1586" height="992"></div>
-            <figcaption><div><h3>核对数字</h3><p>营收涨了 18%，成本涨了 9%。两个数字即使写反，也都能在原文找到。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#source">对照原稿 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大数字核对截图" hidden>放大查看</button></figcaption>
+            <div class="frame"><img loading="lazy" src="public/portfolio/figures.png" alt="点 12，查看标题和来稿原句中的开店时间。" width="1440" height="900"></div>
+            <figcaption><div><h3>核对数字</h3><p>点「12」就能同时读到两句话。初稿说明年开店，来稿写的是第三季度已经开了。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures">点数字查出处 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大数字核对截图" hidden>放大查看</button></figcaption>
           </figure>
           <figure id="review" class="plate">
             <div class="frame"><img loading="lazy" src="public/portfolio/newsroom-review.jpg" alt="审稿台标出了初稿中的时间错误，右侧显示原文依据与预设建议。" width="1586" height="992"></div>
-            <figcaption><div><h3>编辑核对标题</h3><p>初稿写着「明年再开 12 家店」。原文说，这 12 家店第三季度就开了。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#desk">自己改一次标题 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大审稿台截图" hidden>放大查看</button></figcaption>
+            <figcaption><div><h3>编辑核对标题</h3><p>改好标题再送审。编辑每改一次稿，审稿人都能查到这一版的数字和出处。</p><p><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#desk">自己改一次标题 ↗</a></p></div><button class="enlarge" type="button" aria-label="放大审稿台截图" hidden>放大查看</button></figcaption>
           </figure>
         </div>
         <div class="viewer-nav"><span class="view-index" aria-hidden="true">01 / 05</span><button type="button" class="next-step" hidden></button></div>
       </div>
+    </section>
+    <section class="wrap deskStudy" id="selection" aria-labelledby="study-title">
+      <div><h2 id="study-title">先选栏目，再找范文</h2>
+      <p>同一条书店夜读的消息，快讯先说哪天恢复，问答先讲几点能预约。只按主题找，两种写法很容易混在一起。</p>
+      <p>我用 12 篇模拟来稿各试两种写法。先选定栏目后，排在第一篇的范文有 23 次选对了。</p></div>
+      <div><table><caption>24 次选范文</caption><thead><tr><th>查找范围</th><th>第一篇选对</th><th>前三篇找到</th></tr></thead><tbody><tr><td>全部栏目</td><td>12</td><td>23</td></tr><tr><td>指定栏目</td><td>23</td><td>24</td></tr></tbody></table>
+      <a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/retrieval-check.md">查看范文和重复稿测试 ↗</a></div>
     </section>
     <section class="results section wrap" id="results" aria-labelledby="results-title">
       <div class="section-line"><span>五轮改写测试</span><span>本地实测　/　DeepSeek</span></div>
@@ -160,11 +169,11 @@
         <div class="results-intro">
           <h2 id="results-title">5 篇稿子<br>卡在了日期上</h2>
           <p>来稿把发布日期和正文分开存。程序只查正文，把正确的日期当成了新编的数字。</p>
-          <p>我把日期和经营数字分开核对。第四轮，30 篇都能一次送审。再跑一轮，29 篇一次送审。</p>
+          <p>我让程序只在初稿写出日期时核对发布日期。第四轮，30 篇都不用重写。再跑一轮，有 29 篇不用重写。</p>
           <p><a class="text-link" href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/evaluation-report.md">查看评测记录 ↗</a></p>
         </div>
         <div class="results-data">
-          <figure class="chart"><figcaption>30 篇财经稿，多少篇一次改完就能送审？</figcaption>
+          <figure class="chart"><figcaption>每轮 30 篇，有多少篇初稿不用重写？</figcaption>
             <div class="rounds">
               <button type="button" aria-pressed="false" aria-label="第 1 轮，首次通过 25 篇" data-p50="7.0" data-p95="14.6" data-info="第 1 轮每篇估算 0.00308 美元，1 篇收到漏写提示。5 篇需要再次改写。"><span>01　初测</span><meter min="0" max="30" value="25">25</meter><b>25</b></button>
               <button type="button" aria-pressed="false" aria-label="第 2 轮，首次通过 25 篇" data-p50="8.0" data-p95="20.2" data-info="第 2 轮每篇估算 0.00215 美元，1 篇收到漏写提示。5 篇因日期被退回，另有一次模型请求超时。"><span>02　记录原因</span><meter min="0" max="30" value="25">25</meter><b>25</b></button>

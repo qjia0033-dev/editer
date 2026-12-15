@@ -4,6 +4,7 @@ import { useApp } from "../App.jsx";
 import { t, tf, useLang } from "../i18n.js";
 import { useToast } from "../components/ui.jsx";
 import "./Desk.css";
+import FigureEvidence from "./FigureEvidence.jsx";
 import DeskSplit from "./DeskSplit.jsx";
 import {Feedback, LiveHistory} from "./DeskFeedback.jsx";
 
@@ -106,7 +107,7 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,openSou
   const st=run.state || {}, draftId=run.pending?.draft_id || run.draft_id || st.draft_id;
   const [source,setSource]=useState(null), [draft,setDraft]=useState(null);
   const [loadError,setLoadError]=useState(""),[attempt,setAttempt]=useState(0);
-  const [tab,setTab]=useState(openSource?"source":"proof"), [sheet,setSheet]=useState("");
+  const [tab,setTab]=useState(openSource || "proof"), [sheet,setSheet]=useState("");
   const [saving,setSaving]=useState(false), [ignored,setIgnored]=useState(false);
   const [edit,setEdit]=useState({}), [undo,setUndo]=useState(null);
   const [note,setNote]=useState(""),[score,setScore]=useState("");
@@ -159,7 +160,7 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,openSou
     return ()=>{active=false;};
   },[run.article_id,draftId,run.status,attempt,asyncConflict]);
   useEffect(()=>{
-    setTab(openSource && pending?"source":"proof");
+    setTab(openSource && pending ? openSource : "proof");
     setNote("");setScore("");setSheet("");
   },[run.status,openSource,pending]);
   useEffect(()=>{
@@ -258,6 +259,9 @@ export default function Desk({run,position,count,busy,act,onStep,onQueue,openSou
   useEffect(()=>setDialogError(""),[sheet]);
   const toDraft=()=>navigate("review",{selectedId:draftId,tab:draft.status==="draft"?"pending":draft.status});
   const toPrevious=undo || (accepted?{title:draft.initial_title,content:draft.content}:null);
+  const evidence=draft?.current_check?.evidence;
+  const hasEvidence=!!evidence?.groups.length && draft.current_check.revision===revision && !conflict;
+  const displayFigures=tab==="figures" && hasEvidence && !preview;
   const displaySource=tab==="source" && !preview;
   const sourceLabel=tf("原文","Source");
   const showIssue=canEdit && needsFix && !ignored;
@@ -379,11 +383,12 @@ return <div className={"desk"+(preview?" previewing":"")}>
       {!preview && <aside className="desk-notes" ref={aside}>
         <div className="notes-inner" ref={notesPane}>
           <div className="desk-tabs">
-            <button aria-pressed={!displaySource} onClick={()=>setTab("proof")}>{reviewLabel}{showIssue && <span>1</span>}</button>
+            <button aria-pressed={!displaySource && !displayFigures} onClick={()=>setTab("proof")}>{reviewLabel}{showIssue && <span>1</span>}</button>
             <button aria-pressed={displaySource} onClick={()=>{setFresh(false);setTab("source");}}>{sourceLabel}</button>
+            {hasEvidence && <button aria-pressed={displayFigures} onClick={()=>{setFresh(false);setTab("figures");}}>{tf("数字出处","Figures")}</button>}
           </div>
           <div className="proof-note" aria-live="polite">
-            {displaySource ? <>
+            {displayFigures ? <FigureEvidence key={revision} draft={draft}/> : displaySource ? <>
               <h2>{source.title}</h2>
               {source.url && <a href={source.url} target="_blank" rel="noreferrer">{t("原文链接 ↗")}</a>}
               <p className="source-copy">{sourceText ? <Figures text={sourceText}/> : tf("当前没有可供核对的原文。","No source text available.")}</p>

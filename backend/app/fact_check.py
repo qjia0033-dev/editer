@@ -46,7 +46,7 @@ def extract_numbers(text: str, skip_list_markers: bool = True) -> list[dict]:
     """按出现次序提取可核对的数字。只在有日期上下文时把英文月份算作数字。"""
     text = text or ""
     if skip_list_markers:
-        text = _LIST_MARKER_RE.sub(" ", text)
+        text = _LIST_MARKER_RE.sub(lambda m: " " * len(m.group()), text)
     items = []
     for m in _MONTH_RE.finditer(text):
         if re.match(r"\.?\s+\d", text[m.end():m.end()+12]) or re.search(r"\d\s+$", text[max(0,m.start()-8):m.start()]):
@@ -61,7 +61,7 @@ def extract_numbers(text: str, skip_list_markers: bool = True) -> list[dict]:
         if kind == "num" and re.match(r"[ \t]*月", text[m.end():m.end()+5]):
             kind = "month"
         items.append((m.start(), m.group(), value, kind))
-    return [{"raw": raw, "value": value, "kind": kind} for _, raw, value, kind in sorted(items)]
+    return [{"raw": raw, "value": value, "kind": kind, "offset": at} for at, raw, value, kind in sorted(items)]
 
 
 def _key(item: dict):
@@ -77,7 +77,7 @@ def _missing(items, known) -> list[str]:
     return list(missing.values())
 
 
-def _without_publication_date(text: str, published: date) -> str:
+def _publication_dates(text: str, published: date) -> list[tuple[int, int]]:
     """只豁免与发布日期相符的日期表达，不能用日、月、年来证明任意业务数字。"""
     y, m, d = published.year, published.month, published.day
     month = _MONTHS[m-1]
@@ -89,19 +89,19 @@ def _without_publication_date(text: str, published: date) -> str:
         rf"{name}\s+0?{d}(?:,?\s+{y})?",
         rf"0?{d}\s+{name}(?:,?\s+{y})?",
     )
-    return re.sub(r"(?<![\dA-Za-z])(?:" + "|".join(forms) + r")(?![\dA-Za-z%％])", " ", text, flags=re.I)
+    return [m.span() for m in re.finditer(r"(?<![\dA-Za-z])(?:" + "|".join(forms) + r")(?![\dA-Za-z%％])", text, re.I)]
 
 
-def check_article(source: str, title: str, body: str, published: date | None = None) -> dict:
+def check_article(source: str, title: str, body: str, published: date | None = None, *, evidence: bool = False) -> dict:
     """标题与正文分别标记新增值，合并评估遗漏。单次提取原文，按类型与精确值建立索引。"""
-    src = extract_numbers(source)
+    src = _article_numbers(source, published)
     known = {_key(i) for i in src}
-    headline = extract_numbers(title, skip_list_markers=False)
-    article = extract_numbers(body)
-    # 日期例外只参与新增判定，不增加来源中的漏写项。
-    filtered = extract_numbers(_without_publication_date(body, published)) if published else article
+    headline = _article_numbers(title, published, headline=True)
+    article = _article_numbers(body, published)
+    # Only the body can use the publication date for a dateline absent from the source.
+    filtered = [i for i in article if i["kind"] != "publication"]
     dst = headline + article
-    return {
+    result = {
         "source_count": len(src),
         "rewritten_count": len(dst),
         "new": _missing(headline + filtered, known),
@@ -109,9 +109,54 @@ def check_article(source: str, title: str, body: str, published: date | None = N
         "body_new": _missing(filtered, known),
         "dropped": _missing(src, {_key(i) for i in dst}),
     }
+    if evidence:
+        result["evidence"] = _evidence(source, title, body, src, headline, article)
+    return result
 
 
 def compare(source: str, rewritten: str) -> dict:
     """保留既有正文比较接口。"""
     result = check_article(source, "", rewritten)
     return {k: result[k] for k in ("source_count", "rewritten_count", "new", "dropped")}
+
+
+def _article_numbers(text, published, *, headline=False):
+    """Keep a full date together so its day cannot match a store count in either direction."""
+    spans = _publication_dates(text, published) if published else []
+    if not spans:
+        return extract_numbers(text, skip_list_markers=not headline)
+    masked = list(text)
+    dates = []
+    for start, end in spans:
+        masked[start:end] = " " * (end - start)
+        dates.append({"kind": "publication", "value": published.isoformat(),
+                      "raw": text[start:end], "offset": start})
+    items = extract_numbers("".join(masked), skip_list_markers=not headline)
+    return sorted(items + dates, key=lambda i: i["offset"])
+
+
+def _evidence(source, title, body, src, headline, article):
+    """Index every occurrence once. Offsets address the exact revision in UTF-16 code units."""
+    from bisect import bisect_left
+
+    groups = {}
+
+    def add(field, text, items):
+        # Browser slices count an astral character as two UTF-16 units.
+        astral = [i for i, char in enumerate(text) if ord(char) > 0xFFFF]
+
+        def span(start, end):
+            return [start + bisect_left(astral, start), end + bisect_left(astral, end)]
+
+        for item in items:
+            raw, at = item["raw"], item["offset"]
+            group = groups.setdefault(_key(item), {"label": raw, "kind": item["kind"],
+                                                    "headline": [], "body": [], "source": []})
+            group[field].append(span(at, at + len(raw)))
+            if field == "body" and item["kind"] == "publication":
+                group["published"] = item["value"]
+
+    add("headline", title, headline)
+    add("body", body, article)
+    add("source", source, src)
+    return {"source_text": source, "groups": list(groups.values())}

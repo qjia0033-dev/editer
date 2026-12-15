@@ -164,9 +164,9 @@ def published_date_words(published_at: str | None) -> str:
     return f"{d.year:04d}年{d.month}月{d.day}日"
 
 
-def check_draft_numbers(source_text: str, title: str, body: str, reference_extra: str = "") -> dict:
+def check_draft_numbers(source_text: str, title: str, body: str, reference_extra: str = "", *, evidence: bool = False) -> dict:
     published = datetime.strptime(reference_extra, "%Y年%m月%d日").date() if reference_extra else None
-    return fact_check.check_article(source_text, title, body, published)
+    return fact_check.check_article(source_text, title, body, published, evidence=evidence)
 
 
 def _parse_article_rewrite_json(raw: str, source_text: str, expected_length: str = "",

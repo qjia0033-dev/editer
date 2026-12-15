@@ -1,0 +1,21 @@
+.desk .desk-tabs {gap:clamp(12px,1.6vw,24px);flex-wrap:wrap}
+.figure-evidence .figure-options {display:flex;gap:7px;flex-wrap:wrap}
+.desk .figure-evidence .figure-options button, .desk .figure-evidence select {
+  background:transparent;border:1px solid var(--control-stroke);border-radius:var(--control-radius);
+  min-height:40px;font:500 var(--ui)/1.4 var(--font);color:var(--ink);
+  padding:.45em .82em;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+.desk .figure-evidence .figure-options button[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.desk .figure-evidence .figure-options button:hover {border-color:var(--ink)}
+.desk .figure-evidence select {width:100%}
+.figure-evidence [data-quote] {border-bottom:1px solid var(--rule);padding:1.2em 0}
+.figure-evidence [data-quote] h3 {font-size:var(--ui);margin:0 0 .4em}
+.figure-evidence [data-quote] p {font:400 1.12em/1.68 var(--serif);margin:0;white-space:pre-line}
+.figure-evidence [data-quote] p+p {margin-top:.62em}
+.desk .figure-evidence mark {background:none;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.desk .figure-evidence .figure-gap {font-weight:550}
+.figure-evidence footer {display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em 1em;margin-top:1.25em;color:var(--muted);font-size:var(--ui)}
+.desk .figure-evidence footer button {color:var(--ink);font-weight:550;min-height:42px}
+.desk .figure-evidence footer button:hover {text-decoration:underline;text-underline-offset:.18em}
+.figure-evidence footer span {font-size:.86em}
+@media(max-width:400px){.desk .desk-tabs{font-size:16px;gap:14px}}

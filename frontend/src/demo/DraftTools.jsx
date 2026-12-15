@@ -50,7 +50,7 @@ export function Compare({story, current, versions, onChoose, onClose}) {
 }
 
 function NumberCheck({story, version}) {
-  const {current_check:check}=checkDraft({...version,original:story.full_text});
+  const {current_check:check}=checkDraft({...version,original:story.full_text,source_title:story.title});
   if (!version.title.trim() || !version.content.trim()) return <>请填好标题和正文。</>;
   return <>
     {check.new.length ? <strong>原文里没有 {check.new.join("、")}</strong> : "没有新增数字"}

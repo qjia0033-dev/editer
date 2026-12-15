@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "install:ui": "playwright install chromium",
     "build:trial": "node trial/build.mjs",
-    "test:ui": "npm run build:demo && npm run build:trial && node tests/desk-ui.cjs && node tests/library-ui.cjs && node tests/style-match.cjs && node tests/editor-flow.cjs && node trial/test.mjs"
+    "test:ui": "npm run build:demo && npm run build:trial && node tests/desk-ui.cjs && node tests/library-ui.cjs && node tests/style-match.cjs && node tests/editor-flow.cjs && node tests/figures.cjs && node trial/test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

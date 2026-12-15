@@ -32,6 +32,9 @@ echo
 echo "==> 计时记录校验"
 (cd "$ROOT" && "$PYTHON" -m unittest discover -s evaluation/tests -p test_editor_trial.py)
 
+echo "==> 复测范文匹配与重复新闻识别"
+(cd "$ROOT" && "$PYTHON" -m unittest discover -s evaluation/tests -p test_retrieval_check.py && "$PYTHON" evaluation/retrieval_check.py --verify)
+
 echo "==> 作品集构建"
 (cd "$ROOT/site" && npm run build)
 

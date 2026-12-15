@@ -1,0 +1,1868 @@
+{
+  "schema": 1,
+  "dataset": "fictional-editorial-regression",
+  "fixture_sha256": "cca0eccd738bfe26421114057b548ffb6b9eae16f901369180ca3c32a564a8b3",
+  "sample_count": 24,
+  "source_count": 12,
+  "style_min_score": 0.18,
+  "style": [
+    {
+      "mode": "hash",
+      "scoped": false,
+      "count": 24,
+      "hits_1": 12,
+      "recall_1": 0.5,
+      "hits_3": 23,
+      "recall_3": 0.95833,
+      "hits_5": 24,
+      "recall_5": 1.0,
+      "mrr_3": 0.71528,
+      "empty_3": 0,
+      "cases": [
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "快讯",
+          "expected": "S01",
+          "selected_3": [
+            "S02",
+            "S01"
+          ],
+          "selected_5": [
+            "S02",
+            "S01"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "读者问答",
+          "expected": "S02",
+          "selected_3": [
+            "S02",
+            "S01"
+          ],
+          "selected_5": [
+            "S02",
+            "S01"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "快讯",
+          "expected": "S04",
+          "selected_3": [
+            "S03",
+            "S04"
+          ],
+          "selected_5": [
+            "S03",
+            "S04"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "读者问答",
+          "expected": "S03",
+          "selected_3": [
+            "S03",
+            "S04"
+          ],
+          "selected_5": [
+            "S03",
+            "S04"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "快讯",
+          "expected": "S05",
+          "selected_3": [
+            "S05",
+            "S06"
+          ],
+          "selected_5": [
+            "S05",
+            "S06"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "读者问答",
+          "expected": "S06",
+          "selected_3": [
+            "S05",
+            "S06"
+          ],
+          "selected_5": [
+            "S05",
+            "S06"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "快讯",
+          "expected": "S08",
+          "selected_3": [
+            "S08",
+            "S07"
+          ],
+          "selected_5": [
+            "S08",
+            "S07"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "读者问答",
+          "expected": "S07",
+          "selected_3": [
+            "S08",
+            "S07"
+          ],
+          "selected_5": [
+            "S08",
+            "S07"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "快讯",
+          "expected": "S09",
+          "selected_3": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "selected_5": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "读者问答",
+          "expected": "S10",
+          "selected_3": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "selected_5": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "快讯",
+          "expected": "S12",
+          "selected_3": [
+            "S11",
+            "S12"
+          ],
+          "selected_5": [
+            "S11",
+            "S12"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "读者问答",
+          "expected": "S11",
+          "selected_3": [
+            "S11",
+            "S12"
+          ],
+          "selected_5": [
+            "S11",
+            "S12"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "快讯",
+          "expected": "S13",
+          "selected_3": [
+            "S14",
+            "S18",
+            "S13"
+          ],
+          "selected_5": [
+            "S14",
+            "S18",
+            "S13",
+            "S17",
+            "S20"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "读者问答",
+          "expected": "S14",
+          "selected_3": [
+            "S14",
+            "S18",
+            "S13"
+          ],
+          "selected_5": [
+            "S14",
+            "S18",
+            "S13",
+            "S17",
+            "S20"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "快讯",
+          "expected": "S16",
+          "selected_3": [
+            "S15",
+            "S16",
+            "S18"
+          ],
+          "selected_5": [
+            "S15",
+            "S16",
+            "S18",
+            "S20",
+            "S19"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "读者问答",
+          "expected": "S15",
+          "selected_3": [
+            "S15",
+            "S16",
+            "S18"
+          ],
+          "selected_5": [
+            "S15",
+            "S16",
+            "S18",
+            "S20",
+            "S19"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "快讯",
+          "expected": "S17",
+          "selected_3": [
+            "S18",
+            "S15",
+            "S17"
+          ],
+          "selected_5": [
+            "S18",
+            "S15",
+            "S17",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "读者问答",
+          "expected": "S18",
+          "selected_3": [
+            "S18",
+            "S15",
+            "S17"
+          ],
+          "selected_5": [
+            "S18",
+            "S15",
+            "S17",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "快讯",
+          "expected": "S20",
+          "selected_3": [
+            "S19",
+            "S16",
+            "S18"
+          ],
+          "selected_5": [
+            "S19",
+            "S16",
+            "S18",
+            "S20",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "读者问答",
+          "expected": "S19",
+          "selected_3": [
+            "S19",
+            "S16",
+            "S18"
+          ],
+          "selected_5": [
+            "S19",
+            "S16",
+            "S18",
+            "S20",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "快讯",
+          "expected": "S21",
+          "selected_3": [
+            "S21",
+            "S22"
+          ],
+          "selected_5": [
+            "S21",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "读者问答",
+          "expected": "S22",
+          "selected_3": [
+            "S21",
+            "S22"
+          ],
+          "selected_5": [
+            "S21",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "快讯",
+          "expected": "S24",
+          "selected_3": [
+            "S23",
+            "S24"
+          ],
+          "selected_5": [
+            "S23",
+            "S24"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "读者问答",
+          "expected": "S23",
+          "selected_3": [
+            "S23",
+            "S24"
+          ],
+          "selected_5": [
+            "S23",
+            "S24"
+          ],
+          "status_3": "matched"
+        }
+      ]
+    },
+    {
+      "mode": "hash",
+      "scoped": true,
+      "count": 24,
+      "hits_1": 23,
+      "recall_1": 0.95833,
+      "hits_3": 24,
+      "recall_3": 1.0,
+      "hits_5": 24,
+      "recall_5": 1.0,
+      "mrr_3": 0.97917,
+      "empty_3": 0,
+      "cases": [
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "快讯",
+          "expected": "S01",
+          "selected_3": [
+            "S01"
+          ],
+          "selected_5": [
+            "S01"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "读者问答",
+          "expected": "S02",
+          "selected_3": [
+            "S02"
+          ],
+          "selected_5": [
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "快讯",
+          "expected": "S04",
+          "selected_3": [
+            "S04"
+          ],
+          "selected_5": [
+            "S04"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "读者问答",
+          "expected": "S03",
+          "selected_3": [
+            "S03"
+          ],
+          "selected_5": [
+            "S03"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "快讯",
+          "expected": "S05",
+          "selected_3": [
+            "S05"
+          ],
+          "selected_5": [
+            "S05"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "读者问答",
+          "expected": "S06",
+          "selected_3": [
+            "S06"
+          ],
+          "selected_5": [
+            "S06"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "快讯",
+          "expected": "S08",
+          "selected_3": [
+            "S08"
+          ],
+          "selected_5": [
+            "S08"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "读者问答",
+          "expected": "S07",
+          "selected_3": [
+            "S07"
+          ],
+          "selected_5": [
+            "S07"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "快讯",
+          "expected": "S09",
+          "selected_3": [
+            "S09"
+          ],
+          "selected_5": [
+            "S09"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "读者问答",
+          "expected": "S10",
+          "selected_3": [
+            "S10",
+            "S02"
+          ],
+          "selected_5": [
+            "S10",
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "快讯",
+          "expected": "S12",
+          "selected_3": [
+            "S12"
+          ],
+          "selected_5": [
+            "S12"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "读者问答",
+          "expected": "S11",
+          "selected_3": [
+            "S11"
+          ],
+          "selected_5": [
+            "S11"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "快讯",
+          "expected": "S13",
+          "selected_3": [
+            "S13",
+            "S17",
+            "S20"
+          ],
+          "selected_5": [
+            "S13",
+            "S17",
+            "S20"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "读者问答",
+          "expected": "S14",
+          "selected_3": [
+            "S14",
+            "S18"
+          ],
+          "selected_5": [
+            "S14",
+            "S18"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "快讯",
+          "expected": "S16",
+          "selected_3": [
+            "S16",
+            "S20",
+            "S24"
+          ],
+          "selected_5": [
+            "S16",
+            "S20",
+            "S24",
+            "S17"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "读者问答",
+          "expected": "S15",
+          "selected_3": [
+            "S15",
+            "S18",
+            "S19"
+          ],
+          "selected_5": [
+            "S15",
+            "S18",
+            "S19",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "快讯",
+          "expected": "S17",
+          "selected_3": [
+            "S17",
+            "S16"
+          ],
+          "selected_5": [
+            "S17",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "读者问答",
+          "expected": "S18",
+          "selected_3": [
+            "S18",
+            "S15"
+          ],
+          "selected_5": [
+            "S18",
+            "S15"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "快讯",
+          "expected": "S20",
+          "selected_3": [
+            "S16",
+            "S20"
+          ],
+          "selected_5": [
+            "S16",
+            "S20"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "读者问答",
+          "expected": "S19",
+          "selected_3": [
+            "S19",
+            "S18",
+            "S22"
+          ],
+          "selected_5": [
+            "S19",
+            "S18",
+            "S22",
+            "S15"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "快讯",
+          "expected": "S21",
+          "selected_3": [
+            "S21"
+          ],
+          "selected_5": [
+            "S21"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "读者问答",
+          "expected": "S22",
+          "selected_3": [
+            "S22"
+          ],
+          "selected_5": [
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "快讯",
+          "expected": "S24",
+          "selected_3": [
+            "S24"
+          ],
+          "selected_5": [
+            "S24"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "读者问答",
+          "expected": "S23",
+          "selected_3": [
+            "S23"
+          ],
+          "selected_5": [
+            "S23"
+          ],
+          "status_3": "matched"
+        }
+      ]
+    },
+    {
+      "mode": "bm25",
+      "scoped": false,
+      "count": 24,
+      "hits_1": 12,
+      "recall_1": 0.5,
+      "hits_3": 23,
+      "recall_3": 0.95833,
+      "hits_5": 24,
+      "recall_5": 1.0,
+      "mrr_3": 0.72917,
+      "empty_3": 0,
+      "cases": [
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "快讯",
+          "expected": "S01",
+          "selected_3": [
+            "S02"
+          ],
+          "selected_5": [
+            "S02",
+            "S01"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "读者问答",
+          "expected": "S02",
+          "selected_3": [
+            "S02"
+          ],
+          "selected_5": [
+            "S02",
+            "S01"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "快讯",
+          "expected": "S04",
+          "selected_3": [
+            "S03",
+            "S04"
+          ],
+          "selected_5": [
+            "S03",
+            "S04"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "读者问答",
+          "expected": "S03",
+          "selected_3": [
+            "S03",
+            "S04"
+          ],
+          "selected_5": [
+            "S03",
+            "S04"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "快讯",
+          "expected": "S05",
+          "selected_3": [
+            "S06",
+            "S05"
+          ],
+          "selected_5": [
+            "S06",
+            "S05"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "读者问答",
+          "expected": "S06",
+          "selected_3": [
+            "S06",
+            "S05"
+          ],
+          "selected_5": [
+            "S06",
+            "S05"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "快讯",
+          "expected": "S08",
+          "selected_3": [
+            "S08",
+            "S07"
+          ],
+          "selected_5": [
+            "S08",
+            "S07"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "读者问答",
+          "expected": "S07",
+          "selected_3": [
+            "S08",
+            "S07"
+          ],
+          "selected_5": [
+            "S08",
+            "S07"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "快讯",
+          "expected": "S09",
+          "selected_3": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "selected_5": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "读者问答",
+          "expected": "S10",
+          "selected_3": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "selected_5": [
+            "S10",
+            "S09",
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "快讯",
+          "expected": "S12",
+          "selected_3": [
+            "S11",
+            "S12"
+          ],
+          "selected_5": [
+            "S11",
+            "S12"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "读者问答",
+          "expected": "S11",
+          "selected_3": [
+            "S11",
+            "S12"
+          ],
+          "selected_5": [
+            "S11",
+            "S12"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "快讯",
+          "expected": "S13",
+          "selected_3": [
+            "S14",
+            "S13",
+            "S20"
+          ],
+          "selected_5": [
+            "S14",
+            "S13",
+            "S20",
+            "S18"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "读者问答",
+          "expected": "S14",
+          "selected_3": [
+            "S14",
+            "S13",
+            "S20"
+          ],
+          "selected_5": [
+            "S14",
+            "S13",
+            "S20",
+            "S18"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "快讯",
+          "expected": "S16",
+          "selected_3": [
+            "S15",
+            "S16",
+            "S18"
+          ],
+          "selected_5": [
+            "S15",
+            "S16",
+            "S18",
+            "S20",
+            "S19"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "读者问答",
+          "expected": "S15",
+          "selected_3": [
+            "S15",
+            "S16",
+            "S18"
+          ],
+          "selected_5": [
+            "S15",
+            "S16",
+            "S18",
+            "S20",
+            "S19"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "快讯",
+          "expected": "S17",
+          "selected_3": [
+            "S18",
+            "S17"
+          ],
+          "selected_5": [
+            "S18",
+            "S17",
+            "S15",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "读者问答",
+          "expected": "S18",
+          "selected_3": [
+            "S18",
+            "S17"
+          ],
+          "selected_5": [
+            "S18",
+            "S17",
+            "S15",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "快讯",
+          "expected": "S20",
+          "selected_3": [
+            "S19",
+            "S20",
+            "S18"
+          ],
+          "selected_5": [
+            "S19",
+            "S20",
+            "S18",
+            "S22",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "读者问答",
+          "expected": "S19",
+          "selected_3": [
+            "S19",
+            "S20",
+            "S18"
+          ],
+          "selected_5": [
+            "S19",
+            "S20",
+            "S18",
+            "S22",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "快讯",
+          "expected": "S21",
+          "selected_3": [
+            "S21",
+            "S22"
+          ],
+          "selected_5": [
+            "S21",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "读者问答",
+          "expected": "S22",
+          "selected_3": [
+            "S21",
+            "S22"
+          ],
+          "selected_5": [
+            "S21",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "快讯",
+          "expected": "S24",
+          "selected_3": [
+            "S23",
+            "S24"
+          ],
+          "selected_5": [
+            "S23",
+            "S24"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "读者问答",
+          "expected": "S23",
+          "selected_3": [
+            "S23",
+            "S24"
+          ],
+          "selected_5": [
+            "S23",
+            "S24"
+          ],
+          "status_3": "matched"
+        }
+      ]
+    },
+    {
+      "mode": "bm25",
+      "scoped": true,
+      "count": 24,
+      "hits_1": 24,
+      "recall_1": 1.0,
+      "hits_3": 24,
+      "recall_3": 1.0,
+      "hits_5": 24,
+      "recall_5": 1.0,
+      "mrr_3": 1.0,
+      "empty_3": 0,
+      "cases": [
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "快讯",
+          "expected": "S01",
+          "selected_3": [
+            "S01"
+          ],
+          "selected_5": [
+            "S01"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q01",
+          "subject": "书店夜读",
+          "desk": "读者问答",
+          "expected": "S02",
+          "selected_3": [
+            "S02"
+          ],
+          "selected_5": [
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "快讯",
+          "expected": "S04",
+          "selected_3": [
+            "S04"
+          ],
+          "selected_5": [
+            "S04"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q02",
+          "subject": "渡轮加班",
+          "desk": "读者问答",
+          "expected": "S03",
+          "selected_3": [
+            "S03"
+          ],
+          "selected_5": [
+            "S03"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "快讯",
+          "expected": "S05",
+          "selected_3": [
+            "S05"
+          ],
+          "selected_5": [
+            "S05"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q03",
+          "subject": "市集摊位",
+          "desk": "读者问答",
+          "expected": "S06",
+          "selected_3": [
+            "S06"
+          ],
+          "selected_5": [
+            "S06"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "快讯",
+          "expected": "S08",
+          "selected_3": [
+            "S08"
+          ],
+          "selected_5": [
+            "S08"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q04",
+          "subject": "家电回收",
+          "desk": "读者问答",
+          "expected": "S07",
+          "selected_3": [
+            "S07"
+          ],
+          "selected_5": [
+            "S07"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "快讯",
+          "expected": "S09",
+          "selected_3": [
+            "S09"
+          ],
+          "selected_5": [
+            "S09"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q05",
+          "subject": "儿科挂号",
+          "desk": "读者问答",
+          "expected": "S10",
+          "selected_3": [
+            "S10",
+            "S02"
+          ],
+          "selected_5": [
+            "S10",
+            "S02"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "快讯",
+          "expected": "S12",
+          "selected_3": [
+            "S12"
+          ],
+          "selected_5": [
+            "S12"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q06",
+          "subject": "泳池维修",
+          "desk": "读者问答",
+          "expected": "S11",
+          "selected_3": [
+            "S11"
+          ],
+          "selected_5": [
+            "S11"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "快讯",
+          "expected": "S13",
+          "selected_3": [
+            "S13",
+            "S20"
+          ],
+          "selected_5": [
+            "S13",
+            "S20",
+            "S17"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q07",
+          "subject": "烘焙补助",
+          "desk": "读者问答",
+          "expected": "S14",
+          "selected_3": [
+            "S14",
+            "S18"
+          ],
+          "selected_5": [
+            "S14",
+            "S18"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "快讯",
+          "expected": "S16",
+          "selected_3": [
+            "S16",
+            "S20",
+            "S17"
+          ],
+          "selected_5": [
+            "S16",
+            "S20",
+            "S17",
+            "S24"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q08",
+          "subject": "马拉松号码布",
+          "desk": "读者问答",
+          "expected": "S15",
+          "selected_3": [
+            "S15",
+            "S18",
+            "S19"
+          ],
+          "selected_5": [
+            "S15",
+            "S18",
+            "S19",
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "快讯",
+          "expected": "S17",
+          "selected_3": [
+            "S17",
+            "S16"
+          ],
+          "selected_5": [
+            "S17",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q09",
+          "subject": "学校早餐",
+          "desk": "读者问答",
+          "expected": "S18",
+          "selected_3": [
+            "S18",
+            "S15"
+          ],
+          "selected_5": [
+            "S18",
+            "S15"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "快讯",
+          "expected": "S20",
+          "selected_3": [
+            "S20",
+            "S16"
+          ],
+          "selected_5": [
+            "S20",
+            "S16"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q10",
+          "subject": "火车带单车",
+          "desk": "读者问答",
+          "expected": "S19",
+          "selected_3": [
+            "S19",
+            "S18",
+            "S22"
+          ],
+          "selected_5": [
+            "S19",
+            "S18",
+            "S22",
+            "S15"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "快讯",
+          "expected": "S21",
+          "selected_3": [
+            "S21"
+          ],
+          "selected_5": [
+            "S21"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q11",
+          "subject": "房产税申报",
+          "desk": "读者问答",
+          "expected": "S22",
+          "selected_3": [
+            "S22"
+          ],
+          "selected_5": [
+            "S22"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "快讯",
+          "expected": "S24",
+          "selected_3": [
+            "S24"
+          ],
+          "selected_5": [
+            "S24"
+          ],
+          "status_3": "matched"
+        },
+        {
+          "id": "Q12",
+          "subject": "供水中断",
+          "desk": "读者问答",
+          "expected": "S23",
+          "selected_3": [
+            "S23"
+          ],
+          "selected_5": [
+            "S23"
+          ],
+          "status_3": "matched"
+        }
+      ]
+    }
+  ],
+  "dedup": {
+    "method": "hash",
+    "content_threshold": 0.85,
+    "title_threshold": 0.9,
+    "count": 40,
+    "precision": 0.58824,
+    "recall": 0.5,
+    "f1": 0.54054,
+    "tp": 10,
+    "fp": 7,
+    "fn": 10,
+    "tn": 13,
+    "cases": [
+      {
+        "old": "A0",
+        "new": "A1",
+        "subject": "书店夜读",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "A0",
+        "new": "A2",
+        "subject": "书店夜读",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "A0",
+        "new": "A3",
+        "subject": "书店夜读",
+        "flagged": true,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "A0",
+        "new": "A4",
+        "subject": "书店夜读",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "B0",
+        "new": "B1",
+        "subject": "渡轮停航",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "B0",
+        "new": "B2",
+        "subject": "渡轮停航",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "B0",
+        "new": "B3",
+        "subject": "渡轮停航",
+        "flagged": true,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "B0",
+        "new": "B4",
+        "subject": "渡轮停航",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "C0",
+        "new": "C1",
+        "subject": "汇率日报",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "C0",
+        "new": "C2",
+        "subject": "汇率日报",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "C0",
+        "new": "C3",
+        "subject": "汇率日报",
+        "flagged": true,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "C0",
+        "new": "C4",
+        "subject": "汇率日报",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "D0",
+        "new": "D1",
+        "subject": "学校早餐",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "D0",
+        "new": "D2",
+        "subject": "学校早餐",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "D0",
+        "new": "D3",
+        "subject": "学校早餐",
+        "flagged": false,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "D0",
+        "new": "D4",
+        "subject": "学校早餐",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "E0",
+        "new": "E1",
+        "subject": "家具厂营收",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "E0",
+        "new": "E2",
+        "subject": "家具厂营收",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "E0",
+        "new": "E3",
+        "subject": "家具厂营收",
+        "flagged": true,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "E0",
+        "new": "E4",
+        "subject": "家具厂营收",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "F0",
+        "new": "F1",
+        "subject": "晨间列车",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "F0",
+        "new": "F2",
+        "subject": "晨间列车",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "F0",
+        "new": "F3",
+        "subject": "晨间列车",
+        "flagged": true,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "F0",
+        "new": "F4",
+        "subject": "晨间列车",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "G0",
+        "new": "G1",
+        "subject": "马拉松赛事",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "G0",
+        "new": "G2",
+        "subject": "马拉松赛事",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "G0",
+        "new": "G3",
+        "subject": "马拉松赛事",
+        "flagged": false,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "G0",
+        "new": "G4",
+        "subject": "马拉松赛事",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "H0",
+        "new": "H1",
+        "subject": "烘焙补助",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "H0",
+        "new": "H2",
+        "subject": "烘焙补助",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "H0",
+        "new": "H3",
+        "subject": "烘焙补助",
+        "flagged": true,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "H0",
+        "new": "H4",
+        "subject": "烘焙补助",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "I0",
+        "new": "I1",
+        "subject": "供水检修",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "I0",
+        "new": "I2",
+        "subject": "供水检修",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "I0",
+        "new": "I3",
+        "subject": "供水检修",
+        "flagged": false,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "I0",
+        "new": "I4",
+        "subject": "供水检修",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      },
+      {
+        "old": "J0",
+        "new": "J1",
+        "subject": "季度财报",
+        "flagged": true,
+        "group": "转载",
+        "same_event": true
+      },
+      {
+        "old": "J0",
+        "new": "J2",
+        "subject": "季度财报",
+        "flagged": false,
+        "group": "同一消息改写",
+        "same_event": true
+      },
+      {
+        "old": "J0",
+        "new": "J3",
+        "subject": "季度财报",
+        "flagged": true,
+        "group": "内容相近的新消息",
+        "same_event": false
+      },
+      {
+        "old": "J0",
+        "new": "J4",
+        "subject": "季度财报",
+        "flagged": false,
+        "group": "其他新闻",
+        "same_event": false
+      }
+    ]
+  }
+}

@@ -1,136 +1,470 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-view="work">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>江倩 Qian Jiang · FDE 作品集</title>
-<meta name="description" content="江倩的两个项目。用 Newsroom AI 试着改一篇稿，或用 JobAtlas 对照简历练习面试。">
-<meta property="og:title" content="江倩 · Newsroom AI 与 JobAtlas">
-<meta property="og:image" content="https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/preview.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>江倩 Qian Jiang · FDE 与 AI 产品经理作品集</title>
+<meta name="description" content="江倩的两件作品。打开 Newsroom AI 试着审稿，或在 JobAtlas 里对照简历练面试。">
+<meta property="og:title" content="江倩 · Newsroom AI 与 JobAtlas"><meta property="og:image" content="https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/preview.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23111%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2224%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-family%3D%22Arial%22%20font-size%3D%2223%22%20font-weight%3D%22bold%22%3EQ%3C%2Ftext%3E%3C%2Fsvg%3E">
-<style>
-*{box-sizing:border-box}
-body,h1,h2,p{margin:0}
-body{background:#fff;color:#111;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-::selection{color:white;background:#111}
-a{color:inherit;text-decoration:none;touch-action:manipulation}
-a:focus-visible{outline:2px solid #111;outline-offset:5px}
-header,footer,header a,h1,h2,.number,.open,.person,.entry{display:flex;align-items:center}
-header,footer,h2{justify-content:space-between}
-.shell{width:min(85%,1224px);min-height:100svh;display:flex;flex-direction:column;margin:auto}
-header{min-height:108px;border-bottom:1px solid #bbb;gap:18px}
-.person{gap:25px}
-h1{font-weight:650;font-size:25px;gap:12px;letter-spacing:-.04em;white-space:nowrap}
-h1 span{font:bold 26px/1 Arial,sans-serif;letter-spacing:-.055em}
-header p{border-left:1px solid #ccc;padding-left:24px;color:#555;line-height:1.25;font-size:15px}
-header a{font:500 16px Arial,sans-serif;gap:9px;min-height:44px}
-header a:hover,.text:hover{text-decoration:underline;text-underline-offset:5px}
-main{flex:1;display:grid;grid-template-columns:1fr 1fr;padding:clamp(40px,7.6vh,100px) 0}
-article{min-width:0;display:flex;flex-direction:column}
-article:first-child{padding-right:9%;border-right:1px solid #d8d8d8}
-article:last-child{padding-left:9%}
-.entry{flex:1;flex-direction:column;align-items:stretch;gap:14px}
-.number{color:#666;font-size:15px;letter-spacing:.015em;gap:16px;line-height:1.25}
-.number b{font:500 15px Arial,sans-serif;color:#111;padding-right:16px;border-right:1px solid #bbb;letter-spacing:.05em}
-.art{width:100%;flex:1;display:grid;place-items:center;padding:22px 0 28px}
-.art img{display:block;width:100%;height:auto;max-height:39vh;object-fit:contain}
-h2{font:700 clamp(36px,3.7vw,62px)/1.1 Arial,sans-serif;letter-spacing:-.065em}
-h2 svg{width:30px;height:30px;stroke-width:1.5}
-article p{font-size:clamp(16px,1.22vw,19px);line-height:1.65;color:#4a4a4a;text-wrap:pretty}
-.open{margin-top:25px;gap:24px;font-size:15px;font-weight:540}
-.open a{display:inline-flex;align-items:center;min-height:46px}
-.go{padding:0 19px;border-radius:8px;gap:20px;color:white;background:#111}
-.go:hover{background:#333}
-.text{gap:4px}
-footer{border-top:1px solid #bbb;min-height:78px;font-size:14px;color:#666}
-@media(prefers-reduced-motion:no-preference){
- .art img,h2 svg,.go svg{transition:transform .38s cubic-bezier(.18,.72,.13,1)}
- .entry:hover img,.entry:focus-visible img{transform:translateY(-7px)}
- .entry:hover h2 svg,.entry:focus-visible h2 svg{transform:translate(3px,-3px)}
- .go:hover svg{transform:translateX(3px)}
- @keyframes lift {from{opacity:0;transform:translateY(14px)}}
- article{animation:lift .55s ease-out backwards}
- article+article{animation-delay:.12s}
+<style>*{box-sizing:border-box}
+:root{--ink:#151515;--soft:#616161;--line:#dedede;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;background:#fff;-webkit-font-smoothing:antialiased}
+body,h1,h2,h3,p{margin:0} [hidden],.onpaper{display:none!important}
+a,button{color:inherit;text-decoration:none;font:inherit;touch-action:manipulation;cursor:pointer}
+button{border:0;background:transparent;padding:0}
+a:focus-visible,button:focus-visible{outline:2px solid black;outline-offset:4px}
+a.more:hover,button:hover,.git:hover{text-decoration:underline;text-underline-offset:4px}
+.sheet{width:min(1120px,89%);margin:auto}
+.mast,.who,.project,.links,.bottom,.git,.more,.primary,nav,.line,.scan{display:flex;align-items:center}
+.mast,.bottom{justify-content:space-between}
+.mast{padding:46px 0 35px}
+.who{gap:24px;align-items:baseline}
+h1{font-size:32px;line-height:1.2;font-weight:620;letter-spacing:-.03em}
+em{font:italic 31px/1.2 Georgia,"Times New Roman",serif;letter-spacing:-1.15px;margin-left:6px}
+.who p,.project span,.git,nav,.line,.bottom,.more,.primary{font-size:14px}
+.who p,.project span,.bottom,.line,nav{color:var(--soft)}
+.git{gap:7px;font-weight:510}.git .ar{width:13px}
+nav{gap:36px;border-bottom:1px solid #191919}
+nav a{display:inline-flex;height:48px;align-items:center;position:relative}
+nav a[aria-current]{color:#111;font-weight:600}
+nav a[aria-current]:after{content:"";height:3px;background:#111;position:absolute;bottom:-1px;left:0;right:0}
+nav button{margin-left:auto;min-height:44px}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:8%;padding:36px 0 44px;position:relative}
+.overview:after{content:'';position:absolute;left:50%;top:40px;bottom:48px;width:1px;background:var(--line)}
+.overview article{display:flex;flex-direction:column;align-items:start}
+.project{gap:16px;align-items:baseline}
+.project h2{font:650 36px/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-1.9px}
+.news h2{font:italic bold 39px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-1.7px}
+.project span{font-size:15px;font-weight:460}
+.overview .project{min-height:43px}
+.art{display:grid;place-items:center;width:100%;margin:20px auto}
+.art img{width:100%;height:auto;display:block;aspect-ratio:1.45;object-fit:contain}
+.overview .art img{max-height:min(325px,36vh)}
+.overview article p,.story p,.report p{color:#383838;line-height:1.85;font-size:16px;text-wrap:pretty}
+.overview article p{margin-bottom:23px}
+.links{gap:22px;margin-top:auto;flex-wrap:wrap}
+.primary,.more{gap:6px;font-weight:500;min-height:44px;white-space:nowrap}
+.primary{background:#181818;color:#fff;border-radius:6px;padding:0 18px;gap:12px}
+.primary:hover{background:#393939}
+.more .ar{width:13px;height:13px}
+.bottom{border-top:1px solid var(--line);padding:21px 0 30px;font-size:13px}
+.story{display:grid;grid-template-columns:30% 1fr;align-items:center;border-bottom:1px solid var(--line);gap:7%;padding:36px 0}
+.story .art{margin:14px auto 0}
+.story .project h2{font-size:31px}
+.line{gap:12px;font-weight:500;line-height:1.5}
+h3{font-size:clamp(21px,2.1vw,28px);font-weight:600;letter-spacing:-.02em;line-height:1.4;margin:9px 0 14px;text-wrap:balance}
+.story p+p{margin-top:7px}
+.story .links{margin-top:18px}
+.report{display:grid;grid-template-columns:51% 42%;gap:7%;padding:36px 0;align-items:center}
+.report .more{margin-top:9px;display:inline-flex}
+table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:center;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:10px 2px;font-weight:440}
+thead th{font-weight:500;color:var(--soft);font-size:13px}
+th:first-child{text-align:left;width:30%}
+td.max{font-weight:650;background:#eee}
+caption{text-align:left;font-weight:610;padding-bottom:7px;border-bottom:1px solid #222}caption span{float:right;font-weight:400;color:#666;font-size:13px}
+.data small{display:block;font-size:12px;line-height:1.65;margin-top:10px;color:#555}
+@media screen and (max-width:960px){
+ .sheet{width:92%}.links{gap:14px}.primary{padding:0 12px;gap:6px}.story{gap:5%;grid-template-columns:27% 1fr}
+ .project h2,.news h2{font-size:29px}.project{gap:10px}.project span{font-size:13px}.overview{gap:6%}
+ .who{gap:15px}.overview article p,.story p,.report p{font-size:15px}
 }
-@media(max-width:1000px){
- .shell{width:90%}article:first-child{padding-right:6%}article:last-child{padding-left:6%}
- header p{font-size:14px}
+@media screen and (max-width:760px){
+ .sheet{width:auto;margin:0 6%}.mast{padding:25px 0 12px;align-items:flex-start}
+ .who{display:block}.who p{margin-top:5px;font-size:12px}.git{margin-top:6px;font-size:13px}.git .ar{display:none}
+ h1{font-size:25px}em{font-size:24px}.overview,.story,.report{display:block;padding:0}
+ .overview:after{display:none}.overview article,.story,.report{padding:25px 0 26px}
+ .overview article+article{border-top:1px solid var(--line)}
+ nav{gap:25px;font-size:14px}nav button{font-size:12px}
+ .overview .art{margin:9px auto 15px}.overview .art img{max-height:220px}
+ .overview .project{min-height:34px}.overview article p{margin-bottom:16px}
+ .story .project h2{font-size:26px}.story .art{width:90%;max-width:290px}
+ .right{margin-top:18px}.data{margin-top:14px}.bottom{font-size:11px;gap:6px}
+ .line{font-size:13px}.story p+p{margin-top:9px}.links{gap:14px}.primary,.more{font-size:13px}.primary{padding:0 12px}
+ h3{text-wrap:pretty;font-size:21px}
 }
-@media(max-width:760px){
- .shell{width:min(87%,530px)}
- header{min-height:106px}
- .person{display:block}
- header p{border:0;padding:0;margin-top:4px;font-size:13px}
- header a span{display:none}
- header a{width:43px;justify-content:end}
- header svg{width:23px;height:23px}
- h1,h1 span{font-size:22px}
- main{display:flex;flex-direction:column;padding:0}
- article:first-child,article:last-child{padding:32px 0 38px;border:0}
- article+article:last-child{border-top:1px solid #bbb}
- .art{padding:8px 0 13px}
- .art img{max-height:min(60vw,265px)}
- h2{font-size:clamp(34px,9.5vw,43px)}
- h2 svg{width:24px;height:24px}
- .number,.number b{font-size:13px}
- .entry{gap:10px}
- article p{font-size:15px}
- .open{font-size:14px;margin-top:17px;gap:20px}
- .go{padding-inline:16px}
- footer{font-size:12px;min-height:62px}
+@media screen and (max-width:390px){
+ .sheet{margin:0 5%}.more,.primary{font-size:12px;gap:3px}.primary{padding:0 10px}
+ .links{gap:12px}.bottom{display:block}.bottom span{display:block}
+ .project h2,.news h2{font-size:27px}.git{font-size:12px}nav{gap:17px;font-size:13px}
 }
-@media(min-width:761px){
- main{padding-block:clamp(30px,5.2vh,72px)}
- header{min-height:clamp(80px,11.5vh,108px)}
- footer{min-height:clamp(54px,8vh,78px)}
- .art{padding:14px 0 19px}
- .art img{max-height:39svh}
+@page{size:A4 portrait;margin:0}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body,table{margin:0;font-family:Arial,"Arial Unicode MS","Microsoft YaHei",sans-serif}
+ .screen,nav{display:none!important}.onpaper{display:flex!important}
+ .sheet{margin:auto;width:182mm}
+ .mast{padding:13mm 0 6mm;border-bottom:1.5px solid #181818}
+ .who{display:block}.who p{margin-top:1.3mm;font-size:10pt}
+ h1{font-size:21pt}em{font-size:20pt}
+ .mast strong{font:600 12pt Arial,"Arial Unicode MS","Microsoft YaHei",sans-serif;letter-spacing:-.15px}
+ .casebook{height:250mm;display:flex;flex-direction:column;justify-content:space-between}
+ .story{grid-template-columns:30% 1fr;gap:5%;padding:7mm 0 6.5mm;break-inside:avoid}
+ .story .project h2{font-size:18pt;letter-spacing:-1px}
+ .story .news h2{font-size:18pt}
+ .story .art{margin-top:3mm}
+ .line,.primary,.more,.bottom{font-size:9pt}
+ h3{font-size:13.2pt;letter-spacing:-.26pt;margin:1mm 0 2mm;line-height:1.3}
+ .story p,.report p{font-size:10pt;line-height:1.69;color:#242424}
+ .story p+p{margin-top:1.3mm}
+ .links,.story .links{margin-top:2.7mm;gap:5mm}
+ .more,.primary{color:#111;background:white;padding:0;min-height:0;gap:3px;font-weight:550}
+ .primary{text-decoration:underline;text-underline-offset:2.6px}
+ .ar,.more .ar{width:10.5px;height:10.5px}
+ .report{padding:5.6mm 0;grid-template-columns:50% 45%;gap:5%}
+ .report .more{margin-top:2.7mm}
+ table{font-size:9.5pt}th,td{padding:1.8mm 0}thead th,.data small,caption span{font-size:8.3pt}
+ .data small{margin-top:2.3mm}
+ footer.onpaper{border-top:1px solid #333;padding-top:3.4mm;justify-content:space-between;align-items:center}
+ .scan{gap:10px;font-size:9.5pt}.scan svg{height:19mm;width:19mm}
+ footer .git{font-size:11pt;font-weight:530}footer p{font-size:9pt;color:#555;margin-top:1.3mm}
+ .overview{gap:7%}.overview .project{display:block}.overview .project h2{font-size:23pt}.overview article p{font-size:10pt}
 }
-@media(min-width:761px) and (max-height:805px){
- main{padding-block:4vh}
- header{min-height:11vh}
- footer{min-height:8vh}
- .art img{max-height:35svh}
- .entry{gap:10px}
- .open{margin-top:18px}
- h2{font-size:clamp(36px,3.4vw,52px)}
+
+.audit-links{margin-bottom:24px}
+.report th a{text-decoration:underline;text-underline-offset:3px}
+.report th a:focus{outline-offset:1px}
+.overview .job .links{gap:16px}
+.bottom button{text-decoration:underline;text-underline-offset:3px}
+@media screen and (max-width:990px){
+ .overview .job .links{gap:10px}
+ .overview .job .links .more:last-child{display:none}
 }
+@media screen and (max-width:620px){
+ .story .links{gap:10px 14px}
+ nav{gap:0;justify-content:space-between}
+ .story.job .links .more:last-child{display:none}
+}
+@media screen and (max-width:360px){
+ .overview .job .links{gap:8px}
+ .overview .job .more .ar,.story.job .more .ar{display:none}
+ .bottom button{margin:6px 0;min-height:30px}
+}
+@media print{
+ [data-page="check"]{display:none!important}
+ .report th a{text-decoration:none}
+}
+
+.data th:first-child{width:34%}
+@media print{.story.job .primary.screen+.more{text-decoration:underline;text-underline-offset:2.6px}.scan{white-space:nowrap}}
+
+.rolePdf{display:flex;gap:22px;align-items:center}.rolePdf a{font-weight:550;color:#151515}.rolePdf a:hover{text-decoration:underline} @media(max-width:620px){.rolePdf{margin-top:8px}.overview .links {gap:12px}.overview .links .more:last-child{display:none}}
 </style>
 </head>
 <body>
-<div class="shell">
- <header>
-  <div class="person"><h1>江倩 <span>Qian Jiang</span></h1><p>Forward Deployed Engineer 作品集</p></div>
-  <a href="https://github.com/qjia0033-dev" aria-label="江倩的 GitHub"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.16c-3.25.71-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.8 2.74 1.28 3.41.98.1-.76.41-1.28.74-1.58-2.59-.3-5.31-1.3-5.31-5.74 0-1.27.45-2.31 1.2-3.12-.12-.3-.51-1.47.12-3.07 0 0 .98-.31 3.2 1.2a11.2 11.2 0 0 1 5.84 0c2.21-1.51 3.19-1.2 3.19-1.2.64 1.6.24 2.77.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.32 5.73.42.36.79 1.07.79 2.15v3.22c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg><span>GitHub</span></a>
- </header>
- <main>
- <article>
-   <a class="entry" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/">
-    <div class="number"><b>01</b>编辑部工作台</div>
-    <div class="art"><img src="public/portfolio/news-illustration.png" width="1020" height="713" alt=""></div>
-    <h2>Newsroom AI <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-    <p>编辑挑内容，AI 按来源匹配范文、改写来稿。</p>
-   </a>
-   <div class="open">
-    <a class="go" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write">试改一篇 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-    <a class="text" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/#case" aria-label="Newsroom AI 项目介绍">项目介绍 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<div class="sheet">
+<header class="mast">
+ <div class="who"><h1>江倩 <em>Qian Jiang</em></h1><p>Monash University　硕士在读</p></div>
+ <a class="git screen" href="https://github.com/qjia0033-dev"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.16c-3.25.71-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.8 2.74 1.28 3.41.98.1-.76.41-1.28.74-1.58-2.59-.3-5.31-1.3-5.31-5.74 0-1.27.45-2.31 1.2-3.12-.12-.3-.51-1.47.12-3.07 0 0 .98-.31 3.2 1.2a11.2 11.2 0 0 1 5.84 0c2.21-1.51 3.19-1.2 3.19-1.2.64 1.6.24 2.77.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.32 5.73.42.36.79 1.07.79 2.15v3.22c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a>
+ <strong class="onpaper" id="label"></strong>
+</header>
+<nav aria-label="选择作品视角">
+  <a href="#work" aria-current="page">作品总览</a><a href="#pm">AI 产品经理</a><a href="#fde">FDE</a><a href="#check">匹配练习</a>
+</nav>
+<main>
+<section class="overview" data-page="work" aria-label="作品总览"><article class="news">
+  <a class="project" href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures"><h2>Newsroom AI</h2><span>编辑工作台</span></a>
+  <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures" class="art" aria-label="Newsroom AI，打开编辑工作台"><img width="1020" height="713" src="public/portfolio/news-illustration.png" alt="编辑工作台的书店夜读示例稿"></a><p>编辑挑好新闻，AI 按栏目起草。标题写着「明年再开 12 家店」，点一下 12，就能看到来稿里说这 12 家店第三季度已经开了。</p><div class="links"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures" class="primary ">查数字出处<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/compare" class="more ">试改一篇<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/walkthrough.mp4" class="more ">看视频<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/editer" class="more ">源码<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a></div>
+</article><article class="job">
+  <a class="project" href="https://qjia0033-dev.github.io/JobAtlas/#preparation"><h2>JobAtlas</h2><span>求职工作区</span></a>
+  <a href="https://qjia0033-dev.github.io/JobAtlas/#preparation" class="art" aria-label="JobAtlas，打开面试练习"><img width="1073" height="749" src="public/portfolio/job-illustration.png" alt="AI 产品经理面试题与简历经历的关系图"></a><p>投了几家公司，简历也改了好几版。面试前点开公司名，找回当时投的那份简历，接着练上次没答完的题。</p><div class="links"><a href="https://qjia0033-dev.github.io/JobAtlas/#preparation" class="primary ">练一道题<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/JobAtlas/#workspace" class="more ">导入简历<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/JobAtlas/docs/walkthrough.mp4" class="more ">看视频<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/JobAtlas" class="more ">源码<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a></div>
+</article></section>
+<section class="casebook" data-page="pm" aria-label="AI 产品经理" hidden>
+ <div class="stories">
+ <article class="story news">
+   <div class="left"><div class="project"><h2>Newsroom AI</h2></div><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/" class="art" aria-label="Newsroom AI，打开编辑工作台"><img width="1020" height="713" data-asset="0" alt="编辑工作台的书店夜读示例稿"></a></div>
+   <div class="right"><div class="line"><span>01　新闻采编</span></div>
+   <h3>编辑挑好稿，AI 再动笔</h3>
+   <p>在莫纳什大学的课程答辩上，我向马来西亚商业媒体 BMI 演示了新闻改写原型。他们希望先让编辑挑出值得写的稿子。</p><p>课后我独立开发了这套工作台。编辑可以从 10 篇来稿里，筛出《槟城商业通讯》还没改写的 3 篇。勾选哪篇，AI 就写哪篇。</p><p>我拿 12 篇模拟来稿，分别给快讯和读者问答选范文。24 次里，直接搜全部范文，第一篇选对了 12 次。先按栏目筛一遍，选对了 23 次。</p>
+   <div class="links"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/trial/" class="primary ">试着选稿<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/compare" class="more ">看三种写法<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/retrieval-check.md" class="more ">范文测试<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a></div></div>
+ </article>
+ <article class="story job">
+   <div class="left"><div class="project"><h2>JobAtlas</h2></div><a href="#check" class="art" aria-label="JobAtlas，打开面试练习"><img width="1073" height="749" data-asset="1" alt="AI 产品经理面试题与简历经历的关系图"></a></div>
+   <div class="right"><div class="line"><span>02　简历匹配</span></div>
+   <h3>「重复录入」和「多记了一笔」说的是同一件事</h3>
+   <p>岗位要找能排查重复入账的人。简历里写了「逐条比对流水号」，系统却推荐了「订单统计」。我检查匹配记录，发现它只认出了一个「的」字。</p><p>我用 56 项要求对比新旧两版。改为匹配连续两个汉字后，只靠单字推荐的情况从 9 次降到 0 次，有经历却没找到的情况从 3 次增至 9 次。</p><p>我在核对窗口加了搜索框。改搜「重复录入」，就能找到查流水号的原句。确认后，面试练习会用这段经历出题。</p>
+   <div class="links"><a href="#check" class="primary screen">做一道匹配题<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/JobAtlas/#workspace" class="more ">用自己的简历<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/JobAtlas/#preparation" class="more ">练一道题<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/JobAtlas/blob/main/eval/README.md" class="more ">看匹配测试<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a></div></div>
+ </article></div>
+ <section class="report">
+   <div><div class="line"><span>改写测试　/　Newsroom AI</span></div>
+    <h3>初稿没写日期，编辑却要查数字</h3><p>第三轮测试时，系统提示编辑核对 30 篇稿子中的 28 篇。我查了记录，发现初稿省略发布日期也会触发提醒。改成有日期才核对，后两轮需要检查的稿子分别降到 1 篇和 2 篇。</p>
+    <a href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/evaluation-report.md" class="more">看五轮测试结果<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a>
    </div>
-  </article>
-  <article>
-   <a class="entry" href="https://qjia0033-dev.github.io/JobAtlas/">
-    <div class="number"><b>02</b>面试练习</div>
-    <div class="art"><img src="public/portfolio/job-illustration.png" width="1073" height="749" alt=""></div>
-    <h2>JobAtlas <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-    <p>对照岗位要求，把简历里的经历变成面试题。</p>
-   </a>
-   <div class="open">
-    <a class="go" href="https://qjia0033-dev.github.io/JobAtlas/#workspace">练一道题 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-    <a class="text" href="https://qjia0033-dev.github.io/JobAtlas/#case" aria-label="JobAtlas 项目介绍">项目介绍 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+   <div class="data">
+    <table><caption>DeepSeek 改写测试<span>每轮 30 篇</span></caption>
+      <thead><tr><th scope="col">轮次</th><th scope="col"><a aria-label="第 1 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-143803.md">01</a></th><th scope="col"><a aria-label="第 2 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-145028.md">02</a></th><th scope="col"><a aria-label="第 3 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-145314.md">03</a></th><th scope="col"><a aria-label="第 4 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-145523.md">04</a></th><th scope="col"><a aria-label="第 5 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-151542.md">05</a></th></tr></thead>
+      <tbody><tr><th scope="row">无需重写</th><td class="">25</td><td class="">25</td><td class="">30</td><td class="">30</td><td class="">29</td></tr><tr><th scope="row">需核对数字</th><td class="">1</td><td class="">1</td><td class="max">28</td><td class="">1</td><td class="">2</td></tr></tbody>
+    </table><small>每轮用同一批英文新闻。程序遇到来稿里查不到的数字，会要求 AI 重写。怀疑漏写时，交给编辑核对。</small>
    </div>
-  </article>
- </main>
- <footer><span>Monash University</span><span>两件作品均可免登录试用</span></footer>
+ </section>
+ <footer class="onpaper"><div><a href="https://github.com/qjia0033-dev" class="git">github.com/qjia0033-dev<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><p>江倩　/　AI 产品经理</p></div>
+ <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#write/compare" class="scan">看三种写法<svg width="74" height="74" aria-hidden="true" shape-rendering="crispEdges" viewBox="-4 -4 45 45"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM28 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM33 0h1v1h-1zM34 0h1v1h-1zM35 0h1v1h-1zM36 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM25 1h1v1h-1zM28 1h1v1h-1zM30 1h1v1h-1zM36 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM36 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM21 3h1v1h-1zM23 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM33 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM35 6h1v1h-1zM36 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM35 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM35 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM32 11h1v1h-1zM33 11h1v1h-1zM36 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM30 12h1v1h-1zM36 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM31 13h1v1h-1zM33 13h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM36 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM36 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM30 16h1v1h-1zM32 16h1v1h-1zM34 16h1v1h-1zM36 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM35 17h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM36 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM23 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM36 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM34 20h1v1h-1zM0 21h1v1h-1zM1 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM32 21h1v1h-1zM34 21h1v1h-1zM35 21h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM33 22h1v1h-1zM35 22h1v1h-1zM36 22h1v1h-1zM2 23h1v1h-1zM5 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM35 23h1v1h-1zM36 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM0 25h1v1h-1zM1 25h1v1h-1zM2 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM31 25h1v1h-1zM33 25h1v1h-1zM0 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM22 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM35 26h1v1h-1zM36 26h1v1h-1zM0 27h1v1h-1zM7 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM22 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM33 27h1v1h-1zM34 27h1v1h-1zM36 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM34 28h1v1h-1zM8 29h1v1h-1zM15 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM1 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM11 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM35 30h1v1h-1zM36 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM23 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM0 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM0 33h1v1h-1zM2 33h1v1h-1zM3 33h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM10 33h1v1h-1zM13 33h1v1h-1zM17 33h1v1h-1zM20 33h1v1h-1zM21 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM27 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM33 33h1v1h-1zM34 33h1v1h-1zM36 33h1v1h-1zM0 34h1v1h-1zM2 34h1v1h-1zM3 34h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM10 34h1v1h-1zM11 34h1v1h-1zM12 34h1v1h-1zM13 34h1v1h-1zM17 34h1v1h-1zM20 34h1v1h-1zM21 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM27 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM35 34h1v1h-1zM36 34h1v1h-1zM0 35h1v1h-1zM6 35h1v1h-1zM9 35h1v1h-1zM10 35h1v1h-1zM11 35h1v1h-1zM12 35h1v1h-1zM13 35h1v1h-1zM15 35h1v1h-1zM16 35h1v1h-1zM20 35h1v1h-1zM22 35h1v1h-1zM28 35h1v1h-1zM29 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM36 35h1v1h-1zM0 36h1v1h-1zM1 36h1v1h-1zM2 36h1v1h-1zM3 36h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM8 36h1v1h-1zM11 36h1v1h-1zM12 36h1v1h-1zM16 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM26 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM30 36h1v1h-1zM31 36h1v1h-1zM33 36h1v1h-1zM36 36h1v1h-1z"/></svg></a></footer>
+</section><section class="casebook" data-page="fde" aria-label="Forward Deployed Engineer" hidden>
+ <div class="stories">
+ <article class="story news">
+   <div class="left"><div class="project"><h2>Newsroom AI</h2></div><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/#versions" class="art" aria-label="Newsroom AI，打开编辑工作台"><img width="1020" height="713" data-asset="0" alt="编辑工作台的书店夜读示例稿"></a></div>
+   <div class="right"><div class="line"><span>01　新闻审稿　/　React · FastAPI</span></div>
+   <h3>只改了一个数字，也得重新审稿</h3>
+   <p>我用两个浏览器窗口模拟编辑和审稿人。审稿人读到「新开 12 家店」，编辑随后把数字改成了 120。审稿人那边还显示 12。</p><p>我让系统在提交审批时带上审稿人读过的版本号。服务器收到请求时核对一次，保存结果前再核对一次，防止有人在这期间改稿。</p><p>在旧窗口点「审核通过」，服务器返回 HTTP 409。稿件留在待审列表，审稿人要打开新版才能继续。</p>
+   <div class="links"><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/#versions" class="primary ">试着审稿<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures" class="more ">查数字出处<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/newsroom-ai-portfolio/blob/main/ENGINEERING.md" class="more ">看测试过程<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/editer" class="more ">源码<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a></div></div>
+ </article>
+ <article class="story job">
+   <div class="left"><div class="project"><h2>JobAtlas</h2></div><a href="https://qjia0033-dev.github.io/JobAtlas/#workspace" class="art" aria-label="JobAtlas，打开面试练习"><img width="1073" height="749" data-asset="1" alt="AI 产品经理面试题与简历经历的关系图"></a></div>
+   <div class="right"><div class="line"><span>02　面试练习　/　JavaScript</span></div>
+   <h3>点了「已投递」，练习进度却清零了</h3>
+   <p>为了让求职者在面试前能查到当时投的简历，我在记录投递时存了一份副本。程序把副本当成新简历，连写到一半的回答也找不到了。</p><p>我改成按申请、简历版本和题目查找上次的回答。同一版简历的原件和副本共用一份练习记录。</p><p>复测时，我答完第一题，第二题只写了一半。记录投递再刷新页面，进度仍是「1 / 2」，点「继续草稿」就能接着写第二题。</p>
+   <div class="links"><a href="https://qjia0033-dev.github.io/JobAtlas/#workspace" class="primary ">打开工作区<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/JobAtlas/blob/main/scripts/personal-test.js" class="more ">看测试代码<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://github.com/qjia0033-dev/JobAtlas" class="more ">源码<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a></div></div>
+ </article></div>
+ <section class="report">
+   <div><div class="line"><span>数字核对　/　Newsroom AI</span></div>
+    <h3>11 月 15 日，还是新开 15 家店？</h3><p>第二轮有 5 篇初稿写对了日期，却被退回重写。原来程序只查正文，发布日期在另一个字段。我把日期单独拿出来核对。初稿写「Nov 15」可以查发布日期，写「新开 15 家店」就得查正文里的开店数。</p>
+    <a href="https://github.com/qjia0033-dev/editer/blob/main/docs/bmi/evaluation-report.md" class="more">查看测试记录<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a>
+   </div>
+   <div class="data">
+    <table><caption>DeepSeek 改写测试<span>每轮 30 篇</span></caption>
+      <thead><tr><th scope="col">轮次</th><th scope="col"><a aria-label="第 1 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-143803.md">01</a></th><th scope="col"><a aria-label="第 2 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-145028.md">02</a></th><th scope="col"><a aria-label="第 3 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-145314.md">03</a></th><th scope="col"><a aria-label="第 4 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-145523.md">04</a></th><th scope="col"><a aria-label="第 5 轮运行记录" href="https://github.com/qjia0033-dev/editer/blob/main/evaluation/results/experiments_live_20261113-151542.md">05</a></th></tr></thead>
+      <tbody><tr><th scope="row">无需重写</th><td class="">25</td><td class="">25</td><td class="">30</td><td class="">30</td><td class="">29</td></tr><tr><th scope="row">需核对数字</th><td class="">1</td><td class="">1</td><td class="max">28</td><td class="">1</td><td class="">2</td></tr></tbody>
+    </table><small>每轮都改写同一批英文新闻。第三轮把省略发布日期也算成漏写，第四轮起只核对稿中写出的日期。</small>
+   </div>
+ </section>
+ <footer class="onpaper"><div><a href="https://github.com/qjia0033-dev" class="git">github.com/qjia0033-dev<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><p>江倩　/　Forward Deployed Engineer</p></div>
+ <a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/#versions" class="scan">试着审稿<svg width="74" height="74" aria-hidden="true" shape-rendering="crispEdges" viewBox="-4 -4 41 41"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM22 1h1v1h-1zM23 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM23 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM29 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM0 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM27 13h1v1h-1zM31 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM30 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM0 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM1 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM27 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM14 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1z"/></svg></a></footer>
+</section>
+<section data-page="check" hidden aria-label="用 JobAtlas 对照岗位要求和简历">
+<style>
+#audit{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.7;color:#000;background:#fff;padding:8px 0 32px}
+#audit *{box-sizing:border-box;font-family:inherit;color:#000;margin:0;padding:0}
+#audit .aud-kicker{font-size:12px;letter-spacing:.12em;font-weight:600}
+#audit .aud-intro{margin:6px 0 0;max-width:46em}
+#audit .aud-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+#audit .aud-btn{border:1px solid #000;background:#fff;font-size:14px;line-height:1;padding:10px 16px;cursor:pointer}
+#audit .aud-btn:hover{border-width:2px;padding:9px 15px}
+#audit .aud-btn:focus-visible{outline:2px solid #000;outline-offset:2px}
+#audit .aud-sel{border:1px solid #000;background:#fff;font-size:14px;padding:9px 8px;max-width:100%}
+#audit .aud-sel:focus-visible{outline:2px solid #000;outline-offset:2px}
+#audit .aud-note{font-size:12.5px;margin-top:10px;max-width:52em}
+#audit .aud-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #000;margin-top:20px}
+#audit .aud-col{padding:14px 18px 18px 0;border-bottom:1px solid #000}
+#audit .aud-col+.aud-col{border-left:1px solid #000;padding-left:18px;padding-right:0}
+#audit .aud-col h3{font-size:13px;font-weight:700;letter-spacing:.06em}
+#audit .aud-pos{font-size:12.5px;color:#333;margin-top:2px}
+#audit .aud-col p{margin-top:10px}
+#audit .aud-empty{color:#333;margin-top:10px}
+#audit .aud-ref{border:1px solid #000;margin-top:12px;padding:10px 12px}
+#audit .aud-ref[hidden]{display:none}
+#audit .aud-ref h4,#audit .aud-verdict h4{font-size:12px;font-weight:700;letter-spacing:.08em}
+#audit .aud-ref h4 span{font-weight:400;letter-spacing:0}
+#audit .aud-ref p{margin-top:6px}
+#audit .aud-side{grid-column:1/-1;padding:14px 0 6px;border-bottom:1px solid #000}
+#audit .aud-side fieldset{border:0}
+#audit .aud-side legend{font-size:13px;font-weight:700;letter-spacing:.06em}
+#audit .aud-opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+#audit .aud-opt{display:inline-flex;gap:8px;align-items:center;border:1px solid #000;padding:10px 14px;font-size:14px;cursor:pointer}
+#audit .aud-opt input{width:14px;height:14px;margin:0;accent-color:#000}
+#audit .aud-opt:focus-within{outline:2px solid #000;outline-offset:2px}
+#audit .aud-verdict{border:1px solid #000;margin-top:18px;padding:12px 14px}
+#audit .aud-verdict[hidden]{display:none}
+#audit .aud-verdict .aud-vrow{margin-top:8px}
+#audit .aud-verdict .aud-vrow:first-of-type{margin-top:10px}
+#audit .aud-verdict .aud-vrow b{font-weight:700}
+#audit .aud-foot{font-size:12.5px;margin-top:10px}
+@media (max-width:680px){
+#audit .aud-grid{display:block}
+#audit .aud-col{padding:14px 0 16px;border-bottom:1px solid #000}
+#audit .aud-col+.aud-col{border-left:0;padding-left:0}
+#audit .aud-side{padding:14px 0 6px}
+}
+@media print{#audit{display:none}}
+#audit{color:#181818;padding-top:34px;padding-bottom:18px}
+#audit .aud-intro{font-size:clamp(21px,2.3vw,29px);line-height:1.4;margin-top:8px;font-weight:600}
+#audit .aud-kicker,#audit .aud-note,#audit .aud-foot,#audit .aud-pos{font-size:14px;letter-spacing:0;color:#636363}
+#audit .aud-btn,#audit .aud-sel,#audit .aud-opt{border:1px solid #cacaca;border-radius:6px;min-height:44px;padding:10px 14px}
+#audit .aud-btn:hover,#audit .aud-opt:hover{background:#f6f6f6;border-color:#141414}
+#audit .aud-btn:disabled{color:#8b8b8b;cursor:default;background:#fafafa;border-color:#dfdfdf}
+#audit .aud-bar{gap:10px;margin:26px 0 16px}
+#audit .aud-bar label{min-width:0;max-width:100%}
+#audit #audSel{width:min(425px,100%)}
+#audit #audReset{border-color:transparent;color:#555;text-decoration:underline;text-underline-offset:3px}
+#audit .aud-grid{border-color:#bbb;margin-top:26px}
+#audit .aud-col,#audit .aud-side,#audit .aud-col+.aud-col{border-color:#d7d7d7}
+#audit .aud-col{padding-block:20px}
+#audit .aud-side{padding:20px 0}
+#audit #audJobText,#audit #audCandText{font-size:17px;line-height:1.7}
+#audit .aud-col h3,#audit legend{font-size:14px;font-weight:550;color:#555;letter-spacing:0}
+#audit #audCandWrap{display:flex;flex-direction:column}
+#audit #audCandTitle{order:-1;margin-top:2px}
+#audit .aud-opt:has(input:checked){background:#171717;color:#fff}
+#audit input:checked{accent-color:#fff}
+#audit .aud-verdict,#audit .aud-ref{border:0;background:#f6f6f5;padding:15px 18px;border-left:2px solid #222}
+#audit .aud-verdict p:first-child{font-weight:520;font-size:16px}
+#audit .aud-verdict p+p{font-size:15px;color:#353535;margin-top:5px}
+#audit .aud-foot{margin-top:18px}
+@media(max-width:800px){
+#audit .aud-bar label{order:-1;width:100%}
+#audit #audSel{width:100%;text-overflow:ellipsis}
+#audit .aud-btn{padding:10px 11px}
+#audit .aud-bar{gap:6px;margin:17px 0 10px}
+#audit .aud-grid{margin-top:14px}
+#audit .aud-col,#audit .aud-side{padding-block:13px}
+#audit{padding:22px 0 4px}
+#audit .aud-foot,#audit .aud-note{font-size:13px}
+#audit #audJobText,#audit #audCandText{font-size:16px;margin-top:4px}
+}
+
+#audExplain{max-width:36rem;margin-top:14px!important}
+#audExplain summary{cursor:pointer;font-size:15px;font-weight:550}
+#audExplain table{font-size:13px;margin-top:10px;line-height:2.3}
+#audExplain p{font-size:14px;margin-top:8px;color:#333}
+#audExplain thead th{font-size:12px}#audExplain td:first-child{text-align:left}
+#audit #audRefBox h4{letter-spacing:0;font-size:13px}
+</style>
+<section id="audit">
+<p class="aud-kicker">JobAtlas　/　简历匹配练习</p>
+<h2 class="aud-intro">这段经历符合岗位要求吗？</h2>
+<p class="aud-note">这 32 道题用的是旧版的推荐。先做判断，再看新版怎么选。</p>
+<div class="aud-bar">
+<button class="aud-btn" id="audPrev" type="button">上一题</button>
+<button class="aud-btn" id="audNext" type="button">下一题</button>
+<label><select class="aud-sel" id="audSel" aria-label="选择岗位要求"></select></label>
+<button class="aud-btn" id="audReset" type="button">重新开始</button>
 </div>
-</body>
-</html>
+<div class="aud-grid" id="audGrid">
+<div class="aud-col">
+<h3 id="audJob">岗位要求</h3>
+<p class="aud-pos" id="audPos"></p>
+<p id="audJobText"></p>
+</div>
+<div class="aud-col">
+<h3>旧版找到的简历原文</h3>
+<div id="audCandWrap">
+<p id="audCandText"></p>
+<p class="aud-pos" id="audCandTitle"></p>
+<p class="aud-empty" id="audCandEmpty" hidden>系统没找到相关经历。</p>
+<div class="aud-ref" id="audRefBox" hidden>
+<h4>简历里更合适的一段 <span id="audRefTitle"></span></h4>
+<p id="audRefText"></p>
+</div>
+</div>
+</div>
+<div class="aud-side">
+<fieldset>
+<legend>你的判断</legend>
+<div class="aud-opts">
+<label class="aud-opt"><input type="radio" name="audOpt" value="yes">符合</label>
+<label class="aud-opt"><input type="radio" name="audOpt" value="no">不符合</label>
+</div>
+</fieldset><button class="aud-btn" id="audReveal" type="button" hidden>查看答案</button>
+</div>
+</div>
+<div class="aud-verdict" id="audVerdict" hidden aria-live="polite">
+  <p id="audAnswer"></p><p id="audWhy"></p><p id="audNew"></p>
+  <details id="audExplain" hidden>
+    <summary>为什么旧版选了「订单统计」？</summary>
+    <p>系统把每段经历拆成词，再和岗位要求比较。三段都只匹配到一次「的」，这时字词更少的「订单统计」排在前面。</p>
+    <table><thead><tr><th>简历中的经历</th><th>相同的字词</th><th>词数</th></tr></thead>
+    <tbody id="audRanking"></tbody></table>
+  </details>
+</div>
+</section>
+<script>
+(() => {
+  const rows=[{"position":"数据分析师","kind":"中文改写","text":"排查账目中多记的款项","factId":"quality","first":"sql","candidate":{"id":"sql","title":"订单统计","text":"编写 SQL，按周计算不同渠道的成交金额。"},"status":"pending","now":null,"reference":{"id":"quality","title":"数据质检","text":"逐条比对流水号，找出同一笔交易被重复录入的情况。"},"comparison":[{"name":"订单统计","shared":"的","length":12},{"name":"数据质检","shared":"的","length":17},{"name":"客户反馈","shared":"的","length":17}],"why":"按渠道算成交金额，看不出哪笔钱多记了。简历里另有一段写了逐条比对流水号，正是靠这一步查出了重复入账。"},{"position":"供应链运营","kind":"无证据","text":"与供应商谈判并签订采购合同","factId":null,"first":"buying","candidate":{"id":"buying","title":"采购比价","text":"按最小起订量、单价与交期对比三家包装材料供应商的报价。"},"status":"pending","now":{"id":"buying","title":"采购比价","text":"按最小起订量、单价与交期对比三家包装材料供应商的报价。"},"reference":null,"why":"简历写了怎么比较三家供应商的报价，没说谁去谈价格、谁负责签约。"},{"position":"数据分析师","kind":"直接术语","text":"掌握 SQL 并能统计各渠道成交金额","factId":"sql","first":"sql","candidate":{"id":"sql","title":"订单统计","text":"编写 SQL，按周计算不同渠道的成交金额。"},"status":"pending","now":{"id":"sql","title":"订单统计","text":"编写 SQL，按周计算不同渠道的成交金额。"},"reference":{"id":"sql","title":"订单统计","text":"编写 SQL，按周计算不同渠道的成交金额。"},"why":"求职者用 SQL 算出了每个渠道一周卖了多少钱，工具和统计方法都写清楚了。"},{"position":"产品设计师","kind":"中文改写","text":"跟踪用户付款时卡在哪一步","factId":"research","first":null,"candidate":null,"status":"pending","now":null,"reference":{"id":"research","title":"可用性测试","text":"观察六位顾客自助结账，记录每一次操作失败的位置。"},"why":"顾客用自助机结账时，在哪一步操作失败，观察记录里都有。系统漏掉了这段经历。"},{"position":"数据分析师","kind":"中文改写","text":"将顾客的文字意见按问题类型汇总","factId":"survey","first":"sql","candidate":{"id":"sql","title":"订单统计","text":"编写 SQL，按周计算不同渠道的成交金额。"},"status":"pending","now":null,"reference":{"id":"survey","title":"客户反馈","text":"把售后问卷的开放题归类，统计各类投诉占比。"},"why":"分渠道统计成交金额，回答的是哪儿卖得多。要看顾客在抱怨什么，得看售后问卷里那段投诉分类的经历。"},{"position":"解决方案工程师","kind":"无证据","text":"训练大语言模型","factId":null,"first":null,"candidate":null,"status":"pending","now":null,"reference":null,"why":"简历里写了怎样接通工单系统、迁移数据，没提用什么数据训练过模型。"},{"position":"数据分析师","kind":"直接术语","text":"使用 Power BI 搭建经营看板","factId":"dashboard","first":"dashboard","candidate":{"id":"dashboard","title":"经营看板","text":"用 Power BI 制作区域销售趋势图，并配置自动刷新。"},"status":"pending","now":{"id":"dashboard","title":"经营看板","text":"用 Power BI 制作区域销售趋势图，并配置自动刷新。"},"reference":{"id":"dashboard","title":"经营看板","text":"用 Power BI 制作区域销售趋势图，并配置自动刷新。"},"why":"区域销售趋势图可以自动更新，正好是经营看板要展示的内容。简历里也写明了用的是 Power BI。"},{"position":"数据分析师","kind":"直接术语","text":"分析注册漏斗中的用户流失","factId":"funnel","first":"funnel","candidate":{"id":"funnel","title":"注册漏斗","text":"拆分手机注册各步骤，查出新用户主要在验证码环节流失。"},"status":"pending","now":{"id":"funnel","title":"注册漏斗","text":"拆分手机注册各步骤，查出新用户主要在验证码环节流失。"},"reference":{"id":"funnel","title":"注册漏斗","text":"拆分手机注册各步骤，查出新用户主要在验证码环节流失。"},"why":"求职者把注册过程拆成几步，查出最多人放弃注册的地方是输入验证码这一步。"},{"position":"数据分析师","kind":"中文改写","text":"找出新访客在哪一步放弃创建账号","factId":"funnel","first":"funnel","candidate":{"id":"funnel","title":"注册漏斗","text":"拆分手机注册各步骤，查出新用户主要在验证码环节流失。"},"status":"pending","now":{"id":"quality","title":"数据质检","text":"逐条比对流水号，找出同一笔交易被重复录入的情况。"},"reference":{"id":"funnel","title":"注册漏斗","text":"拆分手机注册各步骤，查出新用户主要在验证码环节流失。"},"why":"新访客创建账号就是新用户注册。这段经历把问题具体到了输入验证码这一步。"},{"position":"数据分析师","kind":"无证据","text":"预测下一季度的区域销售金额","factId":null,"first":"dashboard","candidate":{"id":"dashboard","title":"经营看板","text":"用 Power BI 制作区域销售趋势图，并配置自动刷新。"},"status":"pending","now":{"id":"dashboard","title":"经营看板","text":"用 Power BI 制作区域销售趋势图，并配置自动刷新。"},"reference":null,"why":"趋势图展示的是已经发生的销售。简历里没有对下个季度做过预测的记录。"},{"position":"数据分析师","kind":"无证据","text":"熟悉 Kubernetes 集群运维","factId":null,"first":null,"candidate":null,"status":"pending","now":null,"reference":null,"why":"这份简历写了销售分析、注册流程和对账，没提部署或维护过 Kubernetes 集群。"},{"position":"产品设计师","kind":"直接术语","text":"使用 Figma 绘制交互原型","factId":"prototype","first":"prototype","candidate":{"id":"prototype","title":"搜索页面原型","text":"通过 Figma 串联搜索、筛选与清空条件的交互流程。"},"status":"pending","now":{"id":"prototype","title":"搜索页面原型","text":"通过 Figma 串联搜索、筛选与清空条件的交互流程。"},"reference":{"id":"prototype","title":"搜索页面原型","text":"通过 Figma 串联搜索、筛选与清空条件的交互流程。"},"why":"在 Figma 里把搜索、筛选和清空条件串起来，就能演示用户怎样操作这个页面。"},{"position":"产品设计师","kind":"直接术语","text":"维护组件库和按钮状态规范","factId":"system","first":"system","candidate":{"id":"system","title":"组件库","text":"统一各端按钮尺寸，整理默认、禁用和悬停三种状态。"},"status":"pending","now":{"id":"system","title":"组件库","text":"统一各端按钮尺寸，整理默认、禁用和悬停三种状态。"},"reference":{"id":"system","title":"组件库","text":"统一各端按钮尺寸，整理默认、禁用和悬停三种状态。"},"why":"同一个按钮在不同平台应该多大，禁用或鼠标移上去时是什么样，这段经历都提到了。"},{"position":"产品设计师","kind":"直接术语","text":"执行可用性测试","factId":"research","first":"research","candidate":{"id":"research","title":"可用性测试","text":"观察六位顾客自助结账，记录每一次操作失败的位置。"},"status":"pending","now":{"id":"research","title":"可用性测试","text":"观察六位顾客自助结账，记录每一次操作失败的位置。"},"reference":{"id":"research","title":"可用性测试","text":"观察六位顾客自助结账，记录每一次操作失败的位置。"},"why":"求职者让六位顾客实际操作自助结账机，观察并记录他们在哪一步遇到困难。"},{"position":"产品设计师","kind":"中文改写","text":"改善浅色背景上小字难以看清的问题","factId":"contrast","first":"contrast","candidate":{"id":"contrast","title":"无障碍检查","text":"检测正文与底色之间的对比度，调深灰色文字。"},"status":"pending","now":null,"reference":{"id":"contrast","title":"无障碍检查","text":"检测正文与底色之间的对比度，调深灰色文字。"},"why":"浅灰字在浅底上不显眼。求职者测过文字和背景的对比度，还把字色调深了。"},{"position":"产品设计师","kind":"中文改写","text":"让不同平台的操作控件保持相同大小","factId":"system","first":"research","candidate":{"id":"research","title":"可用性测试","text":"观察六位顾客自助结账，记录每一次操作失败的位置。"},"status":"pending","now":{"id":"research","title":"可用性测试","text":"观察六位顾客自助结账，记录每一次操作失败的位置。"},"reference":{"id":"system","title":"组件库","text":"统一各端按钮尺寸，整理默认、禁用和悬停三种状态。"},"why":"观察顾客结账能找出操作困难。岗位问的是尺寸，简历里另有一段写了如何统一各端按钮的大小。"},{"position":"产品设计师","kind":"无证据","text":"负责搜索页面的前端开发","factId":null,"first":"prototype","candidate":{"id":"prototype","title":"搜索页面原型","text":"通过 Figma 串联搜索、筛选与清空条件的交互流程。"},"status":"pending","now":{"id":"prototype","title":"搜索页面原型","text":"通过 Figma 串联搜索、筛选与清空条件的交互流程。"},"reference":null,"why":"Figma 原型能演示搜索怎么用。简历没写求职者是否编写过这个页面的前端代码。"},{"position":"产品设计师","kind":"无证据","text":"制作三维角色动画","factId":null,"first":null,"candidate":null,"status":"pending","now":null,"reference":null,"why":"简历里提到绘制并导出购物车图标，没写过三维角色建模或动画制作。"},{"position":"供应链运营","kind":"直接术语","text":"管理库存盘点与差异登记","factId":"inventory","first":"inventory","candidate":{"id":"inventory","title":"库存盘点","text":"每月核对系统记录与仓库实物数量，并登记差异。"},"status":"pending","now":{"id":"inventory","title":"库存盘点","text":"每月核对系统记录与仓库实物数量，并登记差异。"},"reference":{"id":"inventory","title":"库存盘点","text":"每月核对系统记录与仓库实物数量，并登记差异。"},"why":"每月清点实物，跟系统里的库存数核对，再登记差额。岗位要求的两件事都做过。"},{"position":"供应链运营","kind":"直接术语","text":"完成供应商报价对比和采购比价","factId":"buying","first":"buying","candidate":{"id":"buying","title":"采购比价","text":"按最小起订量、单价与交期对比三家包装材料供应商的报价。"},"status":"pending","now":{"id":"buying","title":"采购比价","text":"按最小起订量、单价与交期对比三家包装材料供应商的报价。"},"reference":{"id":"buying","title":"采购比价","text":"按最小起订量、单价与交期对比三家包装材料供应商的报价。"},"why":"求职者拿到三家报价，逐项比较单价、最低订购量和交货时间，能讲清自己怎么比价。"},{"position":"供应链运营","kind":"直接术语","text":"组织仓库新员工培训","factId":"packing","first":"packing","candidate":{"id":"packing","title":"发货流程","text":"编写打包操作手册，并组织仓库新员工实操培训。"},"status":"pending","now":{"id":"packing","title":"发货流程","text":"编写打包操作手册，并组织仓库新员工实操培训。"},"reference":{"id":"packing","title":"发货流程","text":"编写打包操作手册，并组织仓库新员工实操培训。"},"why":"求职者写了打包手册，还带新员工实际操作过，培训对象和内容都很清楚。"},{"position":"供应链运营","kind":"中文改写","text":"跟催未按期送达的快件","factId":"delivery","first":"returns","candidate":{"id":"returns","title":"退货处理","text":"对门店退回的商品进行外观检查，分开存放有破损的货品。"},"status":"pending","now":null,"reference":{"id":"delivery","title":"物流跟进","text":"联系承运商追查迟到的包裹，并主动通知收货人。"},"why":"这段讲的是货退回仓库后怎么处理。追查迟到的包裹、通知收货人，写在另一段物流经历里。"},{"position":"供应链运营","kind":"中文改写","text":"检查账面结存是否和现场清点结果一致","factId":"inventory","first":"inventory","candidate":{"id":"inventory","title":"库存盘点","text":"每月核对系统记录与仓库实物数量，并登记差异。"},"status":"pending","now":{"id":"returns","title":"退货处理","text":"对门店退回的商品进行外观检查，分开存放有破损的货品。"},"reference":{"id":"inventory","title":"库存盘点","text":"每月核对系统记录与仓库实物数量，并登记差异。"},"why":"账面结存就是系统里的库存数。求职者每月都拿这个数和仓库实物核对。"},{"position":"供应链运营","kind":"中文改写","text":"将逆向入库时发现的残次品隔离","factId":"returns","first":"returns","candidate":{"id":"returns","title":"退货处理","text":"对门店退回的商品进行外观检查，分开存放有破损的货品。"},"status":"pending","now":null,"reference":{"id":"returns","title":"退货处理","text":"对门店退回的商品进行外观检查，分开存放有破损的货品。"},"why":"门店退货回到仓库后，求职者会先检查外观，再把有破损的货品单独存放。"},{"position":"供应链运营","kind":"无证据","text":"独立办理出口报关","factId":null,"first":null,"candidate":null,"status":"pending","now":null,"reference":null,"why":"这份简历写了仓库盘点、采购和物流跟进，没提独立办理过出口报关。"},{"position":"解决方案工程师","kind":"直接术语","text":"通过 REST API 完成接口集成","factId":"integration","first":"integration","candidate":{"id":"integration","title":"接口集成","text":"使用 REST API 将工单系统接入内部通知服务。"},"status":"pending","now":{"id":"integration","title":"接口集成","text":"使用 REST API 将工单系统接入内部通知服务。"},"reference":{"id":"integration","title":"接口集成","text":"使用 REST API 将工单系统接入内部通知服务。"},"why":"简历写明了接通哪两个系统，也交代了通过 REST API 完成连接。"},{"position":"解决方案工程师","kind":"直接术语","text":"用 Python 迁移历史数据","factId":"migration","first":"migration","candidate":{"id":"migration","title":"历史数据迁移","text":"用 Python 转换旧表字段，导入新平台后逐行核对记录。"},"status":"pending","now":{"id":"migration","title":"历史数据迁移","text":"用 Python 转换旧表字段，导入新平台后逐行核对记录。"},"reference":{"id":"migration","title":"历史数据迁移","text":"用 Python 转换旧表字段，导入新平台后逐行核对记录。"},"why":"求职者用 Python 把旧表字段转成新平台需要的格式，导入后还逐行核对了数据。"},{"position":"解决方案工程师","kind":"直接术语","text":"开展需求访谈并绘制流程图","factId":"discovery","first":"discovery","candidate":{"id":"discovery","title":"需求访谈","text":"与一线客服座谈，画出工单从受理到关闭的流程图。"},"status":"pending","now":{"id":"discovery","title":"需求访谈","text":"与一线客服座谈，画出工单从受理到关闭的流程图。"},"reference":{"id":"discovery","title":"需求访谈","text":"与一线客服座谈，画出工单从受理到关闭的流程图。"},"why":"求职者找一线客服了解工作过程，又把一张工单从受理到关闭的步骤画了出来。"},{"position":"解决方案工程师","kind":"中文改写","text":"交付视频教程和答疑文档","factId":"handoff","first":null,"candidate":null,"status":"pending","now":null,"reference":{"id":"handoff","title":"上线交接","text":"为客服组长录制操作演示，编写常见问题手册。"},"why":"系统漏掉了「上线交接」这一段。里面的操作演示就是视频教程，常见问题手册就是答疑文档。"},{"position":"解决方案工程师","kind":"中文改写","text":"组织小范围用户验证并向开发团队报告问题","factId":"pilot","first":"handoff","candidate":{"id":"handoff","title":"上线交接","text":"为客服组长录制操作演示，编写常见问题手册。"},"status":"pending","now":{"id":"handoff","title":"上线交接","text":"为客服组长录制操作演示，编写常见问题手册。"},"reference":{"id":"pilot","title":"试点验收","text":"邀请两个业务小组按真实场景试用系统，整理反馈交由研发修复。"},"why":"录教程是在教人用系统。要找谁试用、出了问题交给谁处理，应该看两个业务小组试用的那段经历。"},{"position":"解决方案工程师","kind":"中文改写","text":"检查换库前后每条信息是否一致","factId":"migration","first":null,"candidate":null,"status":"pending","now":null,"reference":{"id":"migration","title":"历史数据迁移","text":"用 Python 转换旧表字段，导入新平台后逐行核对记录。"},"why":"简历里写的「导入新平台后逐行核对记录」，正好回答了换库后如何检查数据。系统没找到这句话。"},{"position":"解决方案工程师","kind":"无证据","text":"负责工单系统上线后的全天候故障值守","factId":null,"first":"integration","candidate":{"id":"integration","title":"接口集成","text":"使用 REST API 将工单系统接入内部通知服务。"},"status":"pending","now":{"id":"integration","title":"接口集成","text":"使用 REST API 将工单系统接入内部通知服务。"},"reference":null,"why":"接通通知服务只说明做过系统集成。简历没写上线后由谁值班、出了故障由谁处理。"}]
+  const get = id => document.getElementById('aud'+id)
+  const radios=[...document.querySelectorAll('#audit input[name="audOpt"]')]
+  const choices=new Map()
+  let index=0
+  rows.forEach((r,i)=>{
+    const option=document.createElement('option')
+    option.value=i
+    option.textContent=String(i+1).padStart(2,'0')+' / '+rows.length+'　'+r.text
+    get('Sel').append(option)
+  })
+  function render() {
+    const r=rows[index]
+    const completed=choices.has(index)
+    const candidate=r.candidate
+    const match=r.first!==null && r.first===r.factId
+    const showRef=completed && r.reference!==null && !match
+    document.querySelector('#audit .aud-intro').textContent=candidate?'这段经历符合岗位要求吗？':'系统没找到，简历里写过吗？'
+    get('Pos').textContent=r.position+'　·　第 '+(index+1)+' 题，共 '+rows.length+' 题'
+    get('JobText').textContent=r.text
+    get('CandEmpty').hidden=!!candidate
+    for (const field of ['CandText','CandTitle'])get(field).hidden=!candidate
+    get('CandText').textContent=candidate?candidate.text:''
+    get('CandTitle').textContent=candidate?candidate.title:''
+    document.querySelector('#audit fieldset').hidden=!candidate
+    get('Reveal').hidden=!!candidate || completed
+    document.querySelector('#audit .aud-side').hidden=!candidate && completed
+    radios.forEach(radio=>radio.checked=choices.get(index)===radio.value)
+    get('RefBox').hidden=!showRef
+    get('RefTitle').textContent=showRef?'　'+r.reference.title:''
+    get('RefText').textContent=showRef?r.reference.text:''
+    get('Verdict').hidden=!completed
+    get('Explain').hidden=!completed || !r.comparison
+    get('Explain').open=false
+    const table=get('Ranking')
+    table.replaceChildren()
+    if(completed && r.comparison) {
+      for(const item of r.comparison){
+        const row=table.insertRow()
+        for(const field of ['name','shared','length'])row.insertCell().textContent=item[field]
+      }
+    }
+    get('Answer').textContent=''
+    get('Why').textContent=''
+    get('New').textContent=completed?(r.now?'新版推荐　'+r.now.title+' · '+r.now.text:'新版没找到相同的关键词，可以换个说法查找。'):''
+    if(completed) {
+      if(candidate) {
+        const agree=(choices.get(index)==='yes')===match
+        get('Answer').textContent=(agree?'你选对了。':'再看一下。')+(match?'这段经历符合要求。':r.reference?'简历里还有更合适的一段。':'这段话没写到这项工作。')
+      }else {
+        get('Answer').textContent=r.reference?'简历里写过，系统没找到。':'简历里没写这项经历。'
+      }
+      get('Why').textContent=r.why
+    }
+    get('Prev').disabled=index===0
+    get('Next').disabled=index===rows.length-1
+    get('Sel').value=index
+  }
+  get('Prev').onclick=()=>{index--;render()}
+  get('Next').onclick=()=>{index++;render()}
+  get('Sel').onchange=()=>{index=Number(get('Sel').value);render()}
+  get('Reset').onclick=()=>{choices.clear();index=0;render()}
+  radios.forEach(radio=>radio.onchange=()=>{choices.set(index,radio.value);render()})
+  get('Reveal').onclick=()=>{choices.set(index,'shown');render()}
+  render()
+})()
+</script>
+
+<div class="links audit-links"><a href="https://github.com/qjia0033-dev/JobAtlas/blob/main/eval/README.md" class="more">看测试结果<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a href="https://qjia0033-dev.github.io/JobAtlas/#workspace" class="more">导入简历<svg class="ar" width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16 16 4M5 4H16V15"/></svg></a><a class="more" href="#pm">看产品案例</a></div>
+</section>
+</main>
+<footer class="bottom screen"><span><a href="https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/">江倩　·　产品设计、交互与开发</a></span><div class="rolePdf"><a id="savePDF" hidden>下载单页 PDF ↗</a><button id="print" hidden>打印</button></div></footer>
+</div>
+<script>
+const art=document.querySelectorAll('.overview .art img')
+for (const el of document.querySelectorAll('[data-asset]'))el.src=art[el.dataset.asset].src
+const titles={work:'FDE 与 AI 产品经理',fde:'Forward Deployed Engineer',pm:'AI 产品经理',check:'JobAtlas 匹配练习'}
+function display(){
+ const target=location.hash.slice(1)
+ const key=Object.hasOwn(titles,target)?target:'work'
+ document.documentElement.dataset.view=key
+ document.title='江倩 Qian Jiang · '+titles[key]+(key==='check'?'':'作品集')
+ document.getElementById('label').textContent=titles[key]
+ const canSave=['pm','fde'].includes(key)
+ const file=document.getElementById('savePDF')
+ file.hidden=!canSave
+ if(canSave) file.href='https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/'+key+'.pdf'
+ else file.removeAttribute('href')
+ document.getElementById('print').hidden=!canSave
+ for(const a of document.querySelectorAll('nav a')) {
+   if(a.hash==='#'+key) a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ }
+ for(const s of document.querySelectorAll('[data-page]'))s.hidden=s.dataset.page!==key
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',display)
+document.getElementById('print').addEventListener('click',()=>window.print())
+display()
+</script>
+</body></html>

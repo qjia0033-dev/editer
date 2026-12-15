@@ -34,3 +34,9 @@
 演示包含样例 RSS 来稿、范文和三种写法。风格匹配在浏览器内计算相似度，改写预览由所选风格和内容选项组合。添加自己的来稿可匹配范文、手改、审稿和导出。页面刷新后清空，已下载的文件保留。工程版可连接真实 RSS 和模型。配图为 AI 生成。文章库和审稿台截图来自工作台演示。风格库截图也来自演示版，双窗口截屏来自本地模拟测试。线上演示不对外发稿。试用页与文章库共用[筛选规则](../frontend/src/libraryFilter.js)，不会自动上传结果。
 
 [五轮实测](../docs/bmi/evaluation-report.md)在本机调用真实模型。[选稿试用方法](../docs/bmi/editor-pilot.md)只用于单独测量手动和筛选选稿，不把模型速度换算为工时。
+
+## 求职作品集
+
+[两个项目](https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/)包括 [AI 产品经理案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/#pm)、[FDE 案例](https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/#fde) 和[简历匹配练习](https://qjia0033-dev.github.io/newsroom-ai-portfolio/projects/#check)。前两页可下载单页 PDF。练习取自 JobAtlas 公开评测的 32 道原题，先判断旧版推荐，再对照新版与原文。
+
+主页的操作视频在访客点播放时加载。视频、投递版 PDF 和独立演示部署在 [newsroom-ai-portfolio](https://github.com/qjia0033-dev/newsroom-ai-portfolio)，对应路径是 `walkthrough.mp4`、`projects/pm.pdf`、`projects/fde.pdf` 和 `demo/index.html`。编辑工作台可通过 [数字出处](https://qjia0033-dev.github.io/newsroom-ai-portfolio/demo/#figures) 直接打开。

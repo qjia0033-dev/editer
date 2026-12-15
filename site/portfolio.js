@@ -479,3 +479,24 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   });
 });
 route();
+
+// Load video only on request. Closing the dialog stops playback.
+const walkthrough = document.querySelector('#tour')
+const player = walkthrough.querySelector('video')
+for (const button of document.querySelectorAll('[data-watch]')) {
+  button.addEventListener('click', () => {
+    if (!player.getAttribute('src')) player.src = player.dataset.file
+    walkthrough.showModal()
+    player.play().catch(error => {
+      if (error.name !== 'AbortError') {
+        const message = document.createElement('p')
+        message.setAttribute('role', 'alert')
+        message.textContent = '视频未能播放，请检查网络后重新打开。'
+        walkthrough.querySelector('[role=alert]')?.remove()
+        walkthrough.append(message)
+      }
+    })
+  })
+}
+player.addEventListener('playing',()=>walkthrough.querySelector('[role=alert]')?.remove())
+walkthrough.addEventListener('close', () => player.pause())

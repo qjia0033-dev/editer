@@ -133,7 +133,7 @@ function queueDraft(r,article,{title,content,style,reference,edited},sample) {
   article.has_rewrite=true;
   const draft = {id,article_id:id,edit_count:0,title,content,source,model:edited?"手改稿":"示例稿",
     status:"draft",submitted:true,revision_history:[],updated_at:now(),quality:{estimated_char_count:content.length},
-    editorial_review_notes:style,original:full_text,initial_title:title,
+    editorial_review_notes:style,original:full_text,source_title:article.title,initial_title:title,
     ...(sample && {suggestion:sample.suggestion,proof:sample.proof})};
   drafts.unshift({...draft,...checkDraft(draft)});
 }

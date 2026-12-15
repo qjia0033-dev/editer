@@ -270,7 +270,7 @@ export default function Pipeline({ openSource, compose = false }) {
   if (!inQueue && runs?.length) {
     if (!run || run.run_id !== selectedId) return <div className="desk-loading" role="status">{tf("正在打开来稿…","Opening story…")}</div>;
     const state = run.state || {};
-    return <Desk key={run.run_id} openSource={openSource && run.article_id === "retail"} run={run} busy={busy} act={act} position={selectedIndex}
+    return <Desk key={run.run_id} openSource={run.article_id === "retail" ? openSource : null} run={run} busy={busy} act={act} position={selectedIndex}
       count={runs.length} onQueue={()=>setInQueue(true)} onStep={i=>openRun(runs[i].run_id)}>
       {!DEMO && <><Graph run={run} st={state}/><Evidence st={state} metrics={run.metrics} /></>}
       <Timeline events={run.events || []}/>

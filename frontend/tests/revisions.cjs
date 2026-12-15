@@ -98,6 +98,21 @@ async function main() {
     await button(reviewer, "审核通过").click();
     await reviewer.locator("dialog .solid").click();
     await visible(reviewer, ".proof-note", "审核通过");
+
+    // The approved revision still points to both original occurrences after undo.
+    await button(reviewer, "数字出处").click();
+    await button(reviewer, "12").click();
+    const quotes=reviewer.locator(".figure-evidence");
+    assert.equal(await quotes.locator('[data-quote="headline"] mark').innerText(),"12");
+    assert.deepEqual(await quotes.locator('[data-quote="source"] mark').allInnerTexts(), ["12","12"]);
+    const [file]=await Promise.all([
+      reviewer.waitForEvent("download"),quotes.locator("footer button").click()
+    ]);
+    const record=JSON.parse(await require("node:fs/promises").readFile(await file.path(),"utf8"));
+    assert.equal(record.article_id,candidates[0].id);
+    assert.equal(record.revision,2);
+    assert.deepEqual(record.new,[]);
+    assert.match(record.text.source,/12 家门店/);
   } finally {
     await browser.close();
   }
